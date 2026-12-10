@@ -4,6 +4,9 @@ Newest first. Each entry is one commit or a small group of them.
 
 ## Unreleased
 
+- Scala 40 ported: original engine, meld rules, bot and their 22 tests (the meld rules live in `melds.js` now, so `rules.js` can be the plugin like every other game). Room test plays a whole match to 101 with the phones planning their turns only from what a phone can see; a browser test plays a match by tapping through draws, melds, adds, joker swaps and borrowing from the table.
+- Scala 40 phone: the original turn planner. Draw › Meld › Discard steps, an opening meter towards 40, melds checked as you pick cards, glowing melds you can add to, Undo, and nothing sent until you discard. TV: everyone's melds in their own zone, deck and discard with the last move, a side column with scores and how close each player is to being out, and leftover cards in the scores between hands.
+- Scala 40 options in the lobby: House or Classic rules, out at 101 / 201 or a single hand, and a turn timer. "How to play" follows the chosen rules.
 - Scopa ported: original engine, capture finder, scoring and bot unchanged with their 13 tests, plus a room test (host, phone, bot, privacy, Next hand between hands, wins carrying over) and a browser test that plays a whole match by tapping Hint and Play.
 - Scopa phone: tap a card to see what it takes, tap table cards to pick between captures, Hint, a "takes" tag on cards that capture, scopa highlight. After each hand, a breakdown of cards, coins, settebello, primiera and scope. TV: seats with points and scope stars round a deep-blue felt, captures linger so everyone sees what was taken, and a full score table between hands.
 - Shell: games can now pause between rounds of a match. The host gets a "Next hand" button, everyone else sees who they're waiting for. "How to play" follows the room's settings (Scopa shows Italian or French cards to match).
