@@ -176,11 +176,12 @@ Adapting the existing engines is mostly a thin `index.js` wrapper: the five stan
 
 `supabase/schema.sql` (run once in the SQL editor, see README):
 
-- `rooms` (`code` pk, `game`, `status`, `host_name`, `host_key` (public JWK), `public_state`, `sealed`, `private`, `seq`, timestamps). **RLS on**, one policy: anyone may `select`. No insert/update/delete policies.
+- `rooms` (`code` pk, `game`, `status`, `host_name`, `host_key` (public JWK), `public_state`, `sealed`, `private`, `seq`, timestamps). **RLS on** with no policies and all table grants revoked, so the API can't touch it directly. Reads go through `get_room(code)`, which returns one room by its exact code, so nobody can list rooms.
 - `room_hosts` (`code` pk → rooms, `token_hash`). **RLS on**, no policies: unreadable and unwritable from the API.
 - `create_room(code, game, token, host_key, host_name)`: `security definer`; claims a code if it's free or the old room has been idle for 12 hours; stores the token hash; also deletes rooms idle for more than 3 days.
 - `save_room(code, token, …)`: `security definer`; updates only if the token's hash matches.
-- Both functions executable by `anon` and `authenticated` only.
+- `get_room(code)`: `security definer`; one row or nothing.
+- All three functions executable by `anon` and `authenticated` only.
 - Realtime: public broadcast and presence channels, which are on by default in Supabase. No table needs to be in the realtime publication.
 
 If the SQL hasn't been run yet, the app still works over Realtime alone and says so on the host's screen ("Room isn't saved online yet"); refresh-recovery for players then depends on the host being online.
