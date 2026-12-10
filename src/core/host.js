@@ -210,8 +210,16 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
     return null;
   }
 
+  function pushBot(P) {
+    const used = new Set(R.players.map((p) => p.name));
+    const name = (P.botNames || []).find((n) => !used.has(n)) || `Bot ${R.players.length + 1}`;
+    R.players.push({ id: `p${++R.nextPid}`, name, dev: null, bot: 'normal' });
+  }
+
   function start() {
     const P = plugin();
+    // Games with fixed seats (Mahjong) fill the empty ones with bots.
+    if (P.players.fillWithBots && R.phase === 'lobby') while (R.players.length < P.players.min) pushBot(P);
     if (R.players.length < P.players.min) return `${P.name} needs at least ${P.players.min} players.`;
     if (R.players.length > P.players.max) return `${P.name} takes at most ${P.players.max} players.`;
     const r = P.start({ players: R.players.map(({ id, name, bot }) => ({ id, name, bot })), settings: settings(), prev: R.gs, rng });
@@ -227,6 +235,7 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
   let deadline = 0;
   let deadlineTotal = 0;
   let deadlineSeq = -1;
+  let deadlineKey = null;
 
   function commit() {
     R.seq++;
@@ -329,8 +338,14 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
   function updateDeadline() {
     if (R.seq === deadlineSeq) return;
     deadlineSeq = R.seq;
-    const p = R.phase === 'playing' && R.gs ? plugin().pending(R.gs) : null;
-    if (!p || !p.actors.length) { deadline = 0; deadlineTotal = 0; return; }
+    const P = plugin();
+    const p = R.phase === 'playing' && R.gs ? P.pending(R.gs) : null;
+    if (!p || !p.actors.length) { deadline = 0; deadlineTotal = 0; deadlineKey = null; return; }
+    // A game can keep one clock across several moves (Mahjong's claim window:
+    // each "pass" must not restart it) by naming the wait with clockKey.
+    const key = P.clockKey ? P.clockKey(R.gs, p) : null;
+    if (key != null && key === deadlineKey && deadline) return;
+    deadlineKey = key;
     const t = stepSeconds();
     if (t) {
       deadlineTotal = t * 1000;
@@ -353,6 +368,7 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
       const allOff = p.actors.length && p.actors.every((a) => !isOnlinePid(a));
       if (allOff !== (deadlineTotal === OFFLINE_GRACE_MS)) {
         deadlineSeq = -1;
+        deadlineKey = null;
         updateDeadline();
         broadcastSoon(0);
         emitChange();
@@ -460,14 +476,13 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
       R.settings[R.gameId] = { ...settings(), [key]: value };
       if (R.gs && P.setLive && opt.live) R.gs = P.setLive(R.gs, key, value);
       deadlineSeq = -1;
+      deadlineKey = null;
       commit();
     },
     addBot() {
       const P = plugin();
       if (R.phase !== 'lobby' || R.players.length >= P.players.max) return;
-      const used = new Set(R.players.map((p) => p.name));
-      const name = (P.botNames || []).find((n) => !used.has(n)) || `Bot ${R.players.length + 1}`;
-      R.players.push({ id: `p${++R.nextPid}`, name, dev: null, bot: 'normal' });
+      pushBot(P);
       commit();
     },
     removePlayer(pid) {
@@ -525,6 +540,7 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
     /** Push the current state out again (after the app comes back to the foreground). */
     resync() {
       deadlineSeq = -1;
+      deadlineKey = null;
       updateDeadline();
       broadcastSoon(0);
       emitChange();
@@ -540,6 +556,7 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
 
   // A restored game: the clock restarts for whoever is up.
   deadlineSeq = -1;
+  deadlineKey = null;
   updateDeadline();
   saveLocal();
   saveRemoteSoon();

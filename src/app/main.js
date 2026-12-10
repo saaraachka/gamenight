@@ -554,9 +554,11 @@ function renderOverBar(v) {
       : `<div class="waiting">Waiting for ${escapeHtml(v.room.hostName || 'the host')} ${escapeHtml(I.waiting || 'to carry on')}…</div>`);
   }
   if (!over) return;
+  // Games where every hand stands alone (Mahjong) can call it "Next hand".
+  const A = registry.get(v.room.gameId)?.again || { label: 'Deal again', waiting: 'to deal again' };
   setHtml(bar, v.isHost
-    ? '<button class="btn primary" data-do="again">Deal again</button><button class="btn ghost" data-do="lobby">Back to lobby</button>'
-    : `<div class="waiting">Waiting for ${escapeHtml(v.room.hostName || 'the host')} to deal again…</div>`);
+    ? `<button class="btn primary" data-do="again">${escapeHtml(A.label)}</button><button class="btn ghost" data-do="lobby">Back to lobby</button>`
+    : `<div class="waiting">Waiting for ${escapeHtml(v.room.hostName || 'the host')} ${escapeHtml(A.waiting)}…</div>`);
 }
 $('overBar').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-do]');
