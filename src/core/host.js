@@ -1,0 +1,537 @@
+// The host: the room creator's device. It owns the authoritative room and game
+// state, runs every move through the game's pure rules, runs the clock and the
+// bots, and broadcasts a new state after every change. Other phones and TVs
+// only render what it sends and send actions back.
+//
+// DOM-free: everything environmental (network, storage, timers, randomness) is
+// injected, so whole games run in Node tests.
+
+import { createKeyring, seal, open, isPublicJwk, keyId } from './seal.js';
+import { cleanName } from './ids.js';
+import { OFFLINE_GRACE_MS, SAVE_EVERY_MS } from './config.js';
+import { emitter } from './net/emitter.js';
+
+export const ROOM_VERSION = 1;
+
+/**
+ * @param {object} o
+ * @param {string} o.code        room code
+ * @param {string} o.token       host token (proves we own the room row)
+ * @param {object} o.registry    {get(id) -> plugin}
+ * @param {object} o.net         {openBus, db}
+ * @param {object} o.store       createStore()
+ * @param {{dev:string,name:string}} o.me
+ * @param {{publicJwk:object, privateKey:CryptoKey}} o.keys
+ * @param {string} [o.gameId]    game for a brand-new room
+ * @param {object} [o.timers]    {setTimeout, clearTimeout, setInterval, clearInterval}
+ * @param {() => number} [o.rng]
+ */
+export async function createHost({ code, token, registry, net, store, me, keys, gameId, timers = globalThis, rng = Math.random }) {
+  const ev = emitter();
+  const shared = createKeyring(keys.privateKey);
+  const selfKey = await shared(keys.publicJwk);
+  const STORE_KEY = `host:${code}`;
+  const bootId = Math.random().toString(36).slice(2, 10);
+
+  // ---------------------------------------------------------------- restore
+
+  let R = store.get(STORE_KEY)?.room || null;
+  if (!R && net.db) {
+    try {
+      const row = await net.db.getRoom(code);
+      if (row?.sealed) R = await open(selfKey, row.sealed);
+    } catch {
+      // no saved copy we can read; start fresh
+    }
+  }
+  if (!R || R.v !== ROOM_VERSION) R = newRoom();
+  R.hostDev = me.dev;
+  R.hostName = cleanName(me.name);
+  const hostSeat = R.players.find((p) => p.dev === me.dev);
+  if (hostSeat) hostSeat.name = R.hostName;
+  else R.players.unshift({ id: `p${++R.nextPid}`, name: R.hostName, dev: me.dev, bot: null });
+  R.keys[me.dev] = keys.publicJwk;
+  if (!R.settings[R.gameId]) R.settings[R.gameId] = defaultSettings(plugin());
+
+  function newRoom() {
+    const g = registry.get(gameId) ? gameId : registry.list()[0].id;
+    return {
+      v: ROOM_VERSION,
+      code,
+      gameId: g,
+      phase: 'lobby', // lobby | playing | over
+      hostDev: me.dev,
+      hostName: cleanName(me.name),
+      players: [], // {id, name, dev|null, bot: null|'normal', standIn?: true}
+      nextPid: 0,
+      settings: {}, // gameId -> {key: value}
+      keys: {}, // dev -> public JWK
+      nonces: {}, // dev -> last action nonce
+      gs: null, // the game's own state
+      seq: 0,
+      closed: false,
+    };
+  }
+
+  function plugin() {
+    return registry.get(R.gameId);
+  }
+  function settings() {
+    return { ...defaultSettings(plugin()), ...(R.settings[R.gameId] || {}) };
+  }
+
+  // ---------------------------------------------------------------- network
+
+  const bus = net.openBus({ code, meta: { pk: `host:${me.dev}`, role: 'host', dev: me.dev, name: R.hostName } });
+  let online = new Set(); // devices present on the channel
+  let tvCount = 0;
+  let netStatus = 'connecting';
+
+  bus.on('status', (s) => {
+    netStatus = s;
+    if (s === 'connected') broadcastSoon(0);
+    emitChange();
+  });
+  bus.on('presence', (list) => {
+    online = new Set(list.filter((m) => m.role === 'player' || m.role === 'host').map((m) => m.dev));
+    tvCount = list.filter((m) => m.role === 'tv').length;
+    emitChange();
+    tick();
+  });
+  bus.on('message', (m) => {
+    if (!m || typeof m !== 'object' || R.closed) return;
+    if (m.t === 'hello') onHello(m);
+    else if (m.t === 'act') onAct(m);
+    else if (m.t === 'sync') broadcastSoon(120);
+    else if (m.t === 'leave') onLeave(m);
+  });
+
+  const seatOf = (dev) => R.players.find((p) => p.dev && p.dev === dev);
+  const playerById = (pid) => R.players.find((p) => p.id === pid);
+  const isBotPid = (pid) => {
+    const p = playerById(pid);
+    return !!(p && (p.bot || p.standIn));
+  };
+  const isOnlinePid = (pid) => {
+    const p = playerById(pid);
+    if (!p) return false;
+    if (p.bot || p.standIn) return true;
+    return p.dev === me.dev || online.has(p.dev);
+  };
+
+  function reject(dev, reason) {
+    bus.send({ t: 'reject', to: dev, reason });
+  }
+
+  function onHello(m) {
+    const dev = typeof m.dev === 'string' ? m.dev.slice(0, 40) : '';
+    if (!dev || dev === me.dev || !isPublicJwk(m.key)) return;
+    const name = cleanName(m.name);
+    const seat = seatOf(dev);
+    if (seat) {
+      if (R.keys[dev] && keyId(R.keys[dev]) !== keyId(m.key)) return reject(dev, 'Another device already holds this seat.');
+      R.keys[dev] = m.key;
+      let changed = false;
+      if (seat.name !== name) {
+        seat.name = name;
+        if (R.gs && plugin().rename) R.gs = plugin().rename(R.gs, seat.id, name);
+        changed = true;
+      }
+      if (seat.standIn) {
+        delete seat.standIn; // they're back: hand the seat back from the bot
+        changed = true;
+      }
+      return changed ? commit() : broadcastSoon(0);
+    }
+    if (R.phase !== 'lobby') return reject(dev, 'This game has already started. Ask the host to go back to the lobby so you can join.');
+    if (R.players.length >= plugin().players.max) return reject(dev, `The room is full (${plugin().players.max} players for ${plugin().name}).`);
+    R.keys[dev] = m.key;
+    R.players.push({ id: `p${++R.nextPid}`, name, dev, bot: null });
+    ev.emit('joined', name);
+    commit();
+  }
+
+  async function verify(m) {
+    const dev = typeof m.dev === 'string' ? m.dev : '';
+    const seat = seatOf(dev);
+    if (!seat || !R.keys[dev]) return null;
+    try {
+      const body = await open(await shared(R.keys[dev]), m.box);
+      if (typeof body?.n !== 'number' || body.n <= (R.nonces[dev] || 0)) return null; // replayed
+      R.nonces[dev] = body.n;
+      return { seat, body };
+    } catch {
+      return null; // not sealed by this seat's device
+    }
+  }
+
+  async function onAct(m) {
+    const v = await verify(m);
+    if (!v) return;
+    const err = applyAction(v.seat.id, v.body.a);
+    if (err) {
+      bus.send({ t: 'err', to: v.seat.dev, message: err });
+      broadcastSoon(0);
+    }
+  }
+
+  async function onLeave(m) {
+    const v = await verify(m);
+    if (!v || !v.body.leave) return;
+    if (R.phase === 'lobby') {
+      R.players = R.players.filter((p) => p !== v.seat);
+      delete R.keys[v.seat.dev];
+      commit();
+    } else {
+      // Mid-game the seat stays; a bot plays it until they come back.
+      v.seat.standIn = true;
+      commit();
+    }
+  }
+
+  // ---------------------------------------------------------------- game flow
+
+  /** Returns an error string, or null when the action was applied. */
+  function applyAction(pid, raw) {
+    if (R.phase !== 'playing' || !R.gs) return 'The game is not running.';
+    const P = plugin();
+    const a = P.sanitize(raw);
+    if (!a) return 'That move was not understood.';
+    const r = P.act(R.gs, pid, a);
+    if (!r.ok) return r.error || 'Not allowed.';
+    R.gs = r.state;
+    if (P.isOver(R.gs)) R.phase = 'over';
+    commit();
+    return null;
+  }
+
+  function start() {
+    const P = plugin();
+    if (R.players.length < P.players.min) return `${P.name} needs at least ${P.players.min} players.`;
+    if (R.players.length > P.players.max) return `${P.name} takes at most ${P.players.max} players.`;
+    const r = P.start({ players: R.players.map(({ id, name, bot }) => ({ id, name, bot })), settings: settings(), prev: R.gs, rng });
+    if (!r.ok) return r.error;
+    R.gs = r.state;
+    R.phase = P.isOver(R.gs) ? 'over' : 'playing';
+    commit();
+    return null;
+  }
+
+  // ---------------------------------------------------------------- commit
+
+  let deadline = 0;
+  let deadlineTotal = 0;
+  let deadlineSeq = -1;
+
+  function commit() {
+    R.seq++;
+    updateDeadline();
+    saveLocal();
+    saveRemoteSoon();
+    broadcastSoon(0);
+    emitChange();
+    scheduleBots();
+  }
+
+  function saveLocal() {
+    store.set(STORE_KEY, { room: R, token });
+  }
+
+  // -- broadcast (coalesced: many quick changes become one message)
+  let bTimer = null;
+  let lastPriv = {};
+  function broadcastSoon(ms) {
+    if (bTimer) return;
+    bTimer = timers.setTimeout(() => {
+      bTimer = null;
+      broadcast().catch((e) => console.error('broadcast failed', e));
+    }, ms);
+  }
+
+  async function broadcast() {
+    const seq = R.seq;
+    const P = plugin();
+    const priv = {};
+    if (R.gs && R.phase !== 'lobby') {
+      await Promise.all(R.players.filter((p) => p.dev && p.dev !== me.dev && R.keys[p.dev]).map(async (p) => {
+        priv[p.dev] = await seal(await shared(R.keys[p.dev]), P.privateView(R.gs, p.id));
+      }));
+    }
+    if (seq !== R.seq) return broadcastSoon(0); // something changed while sealing
+    lastPriv = priv;
+    bus.send({ t: 'state', boot: bootId, seq, room: roomView(), priv, hostKey: keys.publicJwk, clock: clockInfo() });
+  }
+
+  function clockInfo() {
+    return deadline ? { left: Math.max(0, deadline - Date.now()), total: deadlineTotal } : null;
+  }
+
+  /** What everyone in the room may see. */
+  function roomView() {
+    const P = plugin();
+    return {
+      code,
+      gameId: R.gameId,
+      phase: R.phase,
+      hostDev: R.hostDev,
+      hostName: R.hostName,
+      players: R.players.map((p) => ({ id: p.id, name: p.name, dev: p.dev, bot: p.bot, standIn: !!p.standIn })),
+      settings: settings(),
+      game: R.gs ? P.publicView(R.gs) : null,
+      seq: R.seq,
+    };
+  }
+
+  // -- persistence in Supabase (throttled)
+  let sTimer = null;
+  let lastSave = 0;
+  let saving = false;
+  let dbError = null;
+  function saveRemoteSoon() {
+    if (!net.db || sTimer) return;
+    const wait = Math.max(0, SAVE_EVERY_MS - (Date.now() - lastSave));
+    sTimer = timers.setTimeout(saveRemote, wait);
+  }
+  async function saveRemote() {
+    sTimer = null;
+    if (saving) return saveRemoteSoon();
+    saving = true;
+    lastSave = Date.now();
+    try {
+      const ok = await net.db.saveRoom({
+        code, token, status: R.closed ? 'closed' : R.phase, game: R.gameId, host_name: R.hostName, host_key: keys.publicJwk,
+        public_state: roomView(), sealed: await seal(selfKey, R), private: lastPriv, seq: R.seq,
+      });
+      dbError = ok || net.db.missing ? null : 'The room could not be saved online.';
+    } catch (e) {
+      dbError = 'The room could not be saved online.';
+      console.warn('save_room failed', e);
+    } finally {
+      saving = false;
+      emitChange();
+    }
+  }
+
+  // ---------------------------------------------------------------- clock
+
+  function stepSeconds() {
+    const P = plugin();
+    const p = P.pending(R.gs);
+    if (!p) return 0;
+    return P.stepSeconds ? P.stepSeconds(R.gs, p, settings()) : Number(settings().timer) || 0;
+  }
+
+  function updateDeadline() {
+    if (R.seq === deadlineSeq) return;
+    deadlineSeq = R.seq;
+    const p = R.phase === 'playing' && R.gs ? plugin().pending(R.gs) : null;
+    if (!p || !p.actors.length) { deadline = 0; deadlineTotal = 0; return; }
+    const t = stepSeconds();
+    if (t) {
+      deadlineTotal = t * 1000;
+      deadline = Date.now() + deadlineTotal;
+    } else if (p.actors.every((a) => !isOnlinePid(a))) {
+      // No timer, but everyone we're waiting on is offline: don't stall forever.
+      deadlineTotal = OFFLINE_GRACE_MS;
+      deadline = Date.now() + OFFLINE_GRACE_MS;
+    } else {
+      deadline = 0;
+      deadlineTotal = 0;
+    }
+  }
+
+  function tick() {
+    if (R.phase !== 'playing' || !R.gs) return;
+    const p = plugin().pending(R.gs);
+    // Someone we're waiting on dropped offline (or came back) with the timer off.
+    if (p && !stepSeconds()) {
+      const allOff = p.actors.length && p.actors.every((a) => !isOnlinePid(a));
+      if (allOff !== (deadlineTotal === OFFLINE_GRACE_MS)) {
+        deadlineSeq = -1;
+        updateDeadline();
+        broadcastSoon(0);
+        emitChange();
+      }
+    }
+    if (deadline && Date.now() >= deadline) {
+      deadline = 0;
+      R.gs = plugin().timeout(R.gs);
+      if (plugin().isOver(R.gs)) R.phase = 'over';
+      commit();
+    }
+  }
+  const ticker = timers.setInterval(tick, 250);
+  ticker?.unref?.();
+
+  // ---------------------------------------------------------------- bots
+
+  let botTimer = null;
+  let botSeq = -1;
+  function scheduleBots() {
+    if (R.phase !== 'playing' || !R.gs) return;
+    const P = plugin();
+    const p = P.pending(R.gs);
+    const bot = p?.actors.find(isBotPid);
+    if (!bot || botSeq === R.seq) return;
+    botSeq = R.seq;
+    timers.clearTimeout(botTimer);
+    const delay = (P.botDelay ? P.botDelay(R.gs, p) : 2000) * speed + rng() * 900 * speed;
+    botTimer = timers.setTimeout(() => {
+      if (R.seq !== botSeq || R.phase !== 'playing') return;
+      const a = P.bot(R.gs, bot);
+      if (!a) return;
+      const r = P.act(R.gs, bot, a);
+      if (r.ok) {
+        R.gs = r.state;
+        if (P.isOver(R.gs)) R.phase = 'over';
+      }
+      commit();
+    }, delay);
+  }
+  let speed = 1; // tests run bots faster
+
+  // ---------------------------------------------------------------- view for the host's own screen
+
+  let changeTimer = null;
+  function emitChange() {
+    if (changeTimer) return;
+    changeTimer = timers.setTimeout(() => {
+      changeTimer = null;
+      ev.emit('update', view());
+    }, 0);
+  }
+
+  function view() {
+    const room = roomView();
+    const P = plugin();
+    const meSeat = seatOf(me.dev);
+    const mine = R.gs && meSeat ? { ...room.game, ...P.privateView(R.gs, meSeat.id) } : null;
+    return {
+      role: 'host',
+      isHost: true,
+      code,
+      status: R.closed ? 'closed' : 'joined',
+      net: netStatus,
+      room,
+      you: meSeat?.id ?? null,
+      mine,
+      clock: clockInfo() ? { ...clockInfo(), at: Date.now() } : null,
+      online: new Set([...online, me.dev]),
+      hostOnline: true,
+      paused: false,
+      tvCount,
+      dbMissing: !!net.db?.missing,
+      dbError,
+    };
+  }
+
+  // ---------------------------------------------------------------- public API
+
+  let nonce = 0;
+  const api = {
+    code,
+    on: ev.on,
+    view,
+    get room() { return R; },
+    /** The host's own move. Returns an error string or null. */
+    act(action) {
+      const seat = seatOf(me.dev);
+      if (!seat) return 'You are not seated.';
+      nonce++;
+      return applyAction(seat.id, action);
+    },
+    setGame(id) {
+      if (R.phase !== 'lobby' || !registry.get(id)) return;
+      R.gameId = id;
+      R.gs = null; // scores don't carry over between different games
+      R.settings[id] ||= defaultSettings(plugin());
+      commit();
+    },
+    setOption(key, value) {
+      const P = plugin();
+      const opt = P.options.find((o) => o.key === key);
+      if (!opt || !opt.choices.some(([v]) => v === value)) return;
+      if (R.phase !== 'lobby' && !opt.live) return;
+      R.settings[R.gameId] = { ...settings(), [key]: value };
+      if (R.gs && P.setLive && opt.live) R.gs = P.setLive(R.gs, key, value);
+      deadlineSeq = -1;
+      commit();
+    },
+    addBot() {
+      const P = plugin();
+      if (R.phase !== 'lobby' || R.players.length >= P.players.max) return;
+      const used = new Set(R.players.map((p) => p.name));
+      const name = (P.botNames || []).find((n) => !used.has(n)) || `Bot ${R.players.length + 1}`;
+      R.players.push({ id: `p${++R.nextPid}`, name, dev: null, bot: 'normal' });
+      commit();
+    },
+    removePlayer(pid) {
+      if (R.phase !== 'lobby') return;
+      const p = playerById(pid);
+      if (!p || p.dev === me.dev) return;
+      if (p.dev) {
+        reject(p.dev, 'The host removed you from the room.');
+        delete R.keys[p.dev];
+      }
+      R.players = R.players.filter((x) => x !== p);
+      commit();
+    },
+    /** Mid-game: let a bot play a seat whose phone is gone (or hand it back). */
+    setStandIn(pid, on) {
+      const p = playerById(pid);
+      if (!p || p.bot || p.dev === me.dev) return;
+      if (on) p.standIn = true;
+      else delete p.standIn;
+      commit();
+    },
+    start,
+    dealAgain() {
+      if (R.phase !== 'over') return 'The game is still running.';
+      return start();
+    },
+    toLobby() {
+      R.phase = 'lobby';
+      // Drop seats of people who left mid-game.
+      R.players = R.players.filter((p) => !p.standIn);
+      commit();
+    },
+    async endRoom() {
+      R.closed = true;
+      R.phase = 'lobby';
+      bus.send({ t: 'closed' });
+      timers.clearTimeout(sTimer);
+      sTimer = null;
+      await saveRemote();
+      store.del(STORE_KEY);
+      api.close();
+    },
+    /** Push the current state out again (after the app comes back to the foreground). */
+    resync() {
+      deadlineSeq = -1;
+      updateDeadline();
+      broadcastSoon(0);
+      emitChange();
+    },
+    setBotSpeed(f) { speed = f; },
+    close() {
+      timers.clearInterval(ticker);
+      timers.clearTimeout(botTimer);
+      timers.clearTimeout(bTimer);
+      bus.close();
+    },
+  };
+
+  // A restored game: the clock restarts for whoever is up.
+  deadlineSeq = -1;
+  updateDeadline();
+  saveLocal();
+  saveRemoteSoon();
+  broadcastSoon(0);
+  emitChange();
+  scheduleBots();
+  return api;
+}
+
+export function defaultSettings(P) {
+  return Object.fromEntries((P?.options || []).map((o) => [o.key, o.default]));
+}
