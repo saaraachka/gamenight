@@ -152,7 +152,8 @@ export default {
   timeout(state) → state                                 // default move when the clock runs out
   isOver(state) → boolean
   sanitize(rawAction) → action | null                    // never trust the wire
-  bot(state, pid) → action | null
+  bot(state, pid) → action | null | Promise<action|null>  // a Promise lets the search run in a Web Worker (Tessera);
+                                                         // an answer that arrives after the game moved on is dropped
   botDelay?(state, pending) → ms                         // pace, optional
   stepSeconds?(state, pending, settings) → s            // clock length for this wait (default: settings.timer)
   clockKey?(state, pending) → string | null              // same key as last time = keep the running deadline, so one
