@@ -494,6 +494,18 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
       if (R.phase !== 'over') return 'The game is still running.';
       return start();
     },
+    /** Games played over several rounds (a Scopa match) pause between them
+     *  until the host moves on: the plugin's `interlude`. */
+    nextRound() {
+      const P = plugin();
+      if (R.phase !== 'playing' || !R.gs || !P.interlude?.is(P.publicView(R.gs))) return 'Not between rounds.';
+      const r = P.interlude.next(R.gs, rng);
+      if (!r.ok) return r.error || 'Not allowed.';
+      R.gs = r.state;
+      if (P.isOver(R.gs)) R.phase = 'over';
+      commit();
+      return null;
+    },
     toLobby() {
       R.phase = 'lobby';
       // Drop seats of people who left mid-game.

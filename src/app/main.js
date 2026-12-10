@@ -468,7 +468,7 @@ function showHowTo() {
   const P = registry.get(V?.room?.gameId);
   if (!P?.howTo) return;
   $('howTitle').textContent = `How to play ${P.name}`;
-  setHtml($('howBody'), P.howTo());
+  setHtml($('howBody'), P.howTo(V.room.settings));
   $('howBody').scrollTop = 0;
   $('howSheet').hidden = false;
 }
@@ -544,7 +544,15 @@ async function send(action) {
 function renderOverBar(v) {
   const bar = $('overBar');
   const over = v.room.phase === 'over';
-  bar.hidden = !over;
+  // Between rounds of a longer match (a Scopa hand): the host moves things on.
+  const I = registry.get(v.room.gameId)?.interlude;
+  const between = !over && v.room.phase === 'playing' && !!v.room.game && !!I?.is(v.room.game);
+  bar.hidden = !over && !between;
+  if (between) {
+    return setHtml(bar, v.isHost
+      ? `<button class="btn primary" data-do="next">${escapeHtml(I.label)}</button><button class="btn ghost" data-do="lobby">Back to lobby</button>`
+      : `<div class="waiting">Waiting for ${escapeHtml(v.room.hostName || 'the host')} ${escapeHtml(I.waiting || 'to carry on')}…</div>`);
+  }
   if (!over) return;
   setHtml(bar, v.isHost
     ? '<button class="btn primary" data-do="again">Deal again</button><button class="btn ghost" data-do="lobby">Back to lobby</button>'
@@ -553,10 +561,10 @@ function renderOverBar(v) {
 $('overBar').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-do]');
   if (!b || !V?.isHost) return;
-  if (b.dataset.do === 'again') {
-    const err = session.dealAgain();
+  if (b.dataset.do === 'again' || b.dataset.do === 'next') {
+    const err = b.dataset.do === 'next' ? session.nextRound() : session.dealAgain();
     if (err) toast(err, 'bad');
-  } else session.toLobby();
+  } else if (V.room.phase === 'over' || confirmTwice(b, 'Tap again to end the match')) session.toLobby();
 });
 
 function renderPaused(v) {
