@@ -7,9 +7,10 @@ import { makeRegistry } from '../src/core/registry.js';
 import durak from '../src/games/durak/rules.js';
 import bigtwo from '../src/games/bigtwo/rules.js';
 import scopa from '../src/games/scopa/rules.js';
+import scala40 from '../src/games/scala40/rules.js';
 
 // The pure side of every game (the views need a browser).
-export const registry = makeRegistry([durak, bigtwo, scopa]);
+export const registry = makeRegistry([durak, bigtwo, scopa, scala40]);
 
 export function memBacking() {
   const m = new Map();
