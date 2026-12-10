@@ -6,10 +6,9 @@ import bigtwo from './bigtwo/index.js';
 import scopa from './scopa/index.js';
 import scala40 from './scala40/index.js';
 import mahjong from './mahjong/index.js';
+import tessera from './tessera/index.js';
 
-export const registry = makeRegistry([durak, bigtwo, scopa, scala40, mahjong]);
+export const registry = makeRegistry([durak, bigtwo, scopa, scala40, mahjong, tessera]);
 
 /** Shown on the home screen, greyed out, until they're ported. */
-export const COMING_SOON = [
-  { id: 'tessera', name: 'Tessera', icon: '◆', felt: '#2a2440', blurb: 'Lay runs and groups of numbered tiles. (working title)' },
-];
+export const COMING_SOON = [];
