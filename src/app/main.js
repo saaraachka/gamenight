@@ -408,7 +408,7 @@ function renderLobby(v, P) {
     </div>
     <div class="panel"><h3><span>Players</span><span>${n}/${P.players.max}</span></h3><ul class="players">${rows.join('')}</ul></div>
     ${gameSwitch}
-    <div class="panel"><h3>Rules</h3>${opts}</div>
+    <div class="panel"><h3><span>Rules</span>${P.howTo ? '<button class="link-btn" data-do="how">How to play</button>' : ''}</h3>${opts}</div>
     ${actions}
     <p class="tv-hint">Optional TV: open <b>${escapeHtml(tvUrl().replace(/^https?:\/\//, ''))}</b> and enter <b>${v.code}</b>.${v.tvCount ? ` <span class="dot on"></span> TV connected` : ''}</p>
     ${host && v.dbMissing ? '<p class="tv-hint">Heads-up: the database isn\'t set up yet, so rooms aren\'t saved online. Play works; run <b>supabase/schema.sql</b> to enable refresh recovery.</p>' : ''}
@@ -438,6 +438,7 @@ $('lobby').addEventListener('click', (e) => {
     }
     case 'share': return invite();
     case 'qr': return showQr();
+    case 'how': return showHowTo();
     case 'leave':
       if (V.isHost) {
         if (!confirmTwice(b, 'Tap again to close the room')) return;
@@ -462,6 +463,16 @@ async function invite() {
 }
 $('shareBtn').addEventListener('click', invite);
 $('codeChip').addEventListener('click', showQr);
+
+function showHowTo() {
+  const P = registry.get(V?.room?.gameId);
+  if (!P?.howTo) return;
+  $('howTitle').textContent = `How to play ${P.name}`;
+  setHtml($('howBody'), P.howTo());
+  $('howBody').scrollTop = 0;
+  $('howSheet').hidden = false;
+}
+$('howClose').addEventListener('click', () => ($('howSheet').hidden = true));
 
 function showQr() {
   if (!V) return;
@@ -570,6 +581,7 @@ function renderMenu() {
   parts.push(`<div class="menu-group"><h4>Room ${V.code}</h4>
     <button class="menu-item" data-m="invite">Invite friends<span class="state">›</span></button>
     <button class="menu-item" data-m="qr">Show QR code<span class="state">›</span></button>
+    ${P.howTo ? `<button class="menu-item" data-m="how">How to play ${escapeHtml(P.name)}<span class="state">›</span></button>` : ''}
   </div>`);
   if (host && inGame) {
     const live = P.options.filter((o) => o.live);
@@ -621,6 +633,9 @@ $('sheet').addEventListener('click', async (e) => {
     case 'qr':
       $('sheet').hidden = true;
       return showQr();
+    case 'how':
+      $('sheet').hidden = true;
+      return showHowTo();
     case 'lobby':
       if (!confirmTwice(b, 'Tap again to end this game')) return;
       $('sheet').hidden = true;

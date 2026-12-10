@@ -52,3 +52,11 @@
 .card.fresh { animation: card-in 0.28s ease-out; }
 .pair .card.def.fresh { animation: def-in 0.3s ease-out; }
 @keyframes def-in { from { transform: translate(14px, 30px) rotate(20deg) scale(1.1); opacity: 0; } to { transform: rotate(8deg); opacity: 1; } }
+
+/* Small cards inside "How to play" sheets. */
+.card.mini { --cw: 26px; display: inline-block; vertical-align: middle; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25); }
+.card.mini .pip { opacity: 0; }
+.card.mini .br { display: none; }
+.card.mini .corner b { font-size: calc(var(--cw) * 0.42); }
+.card.mini .corner i { font-size: calc(var(--cw) * 0.36); }
+.mini-row { display: inline-flex; gap: 3px; vertical-align: middle; margin: 2px 0; }

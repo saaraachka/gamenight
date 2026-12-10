@@ -158,9 +158,11 @@ export default {
 
   // views (pure)
   publicView(state) → object                             // TV + everyone; never hands
-  playerView(state, pid) → object                        // public + that player's hand + legal moves
+  privateView(state, pid) → object                       // that player's hand + legal moves (sealed to their phone)
   cues: { table(prev, next) → [cue], phone(prev, next) → [cue] }   // sounds/haptics/flash, pure
   mustAct(view) → boolean                                // drives "your turn" flash + notification
+  tally?(publicView, pid) → string                       // one line next to a name in the lobby, e.g. "durak ×2"
+  howTo?() → html                                        // optional "How to play" sheet (menu + lobby link)
 
   // UI (DOM; get a root element and a context with send(), me, nameOf, cue, say)
   createPhoneView(root, ctx) → { update(view, meta), destroy() }   // hand + compact table

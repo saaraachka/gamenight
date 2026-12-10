@@ -4,6 +4,9 @@ Newest first. Each entry is one commit or a small group of them.
 
 ## Unreleased
 
+- Big Two ported: original engine, combos and bot unchanged with their 9 tests, plus a room test (host, phone, two bots, privacy, points carrying over) and a browser test that plays a whole game by tapping Hint and Play.
+- Big Two phone: live "does this beat it" line, Hint, sort by rank or suit, the 3♦ marked on the first lead. TV: four seats round a burgundy felt, the trick in the middle, a cheat-sheet footer, score table at game over.
+- "How to play" sheet in the shell, for games that have one: from the room menu and a link in the lobby's Rules panel. Big Two's is the original's, with real mini cards.
 - Deploy: GitHub Actions workflow tests, builds and publishes to GitHub Pages. README with setup, local dev and the Supabase step.
 - Dev bench (`/dev.html`) with host, phones and TV in one tab, plus a Playwright test that plays a full Durak game through the UI, including a refresh mid-game and the host stepping away.
 - PWA: installable with manifest, icons and an offline-capable service worker.
