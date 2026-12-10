@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Game Night">
+  <meta name="theme-color" content="#101a33">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="description" content="Card and tile games with friends: one lobby, phones as hands, an optional TV.">
+  <title>Game Night</title>
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+</head>
+<body class="app">
+  <div id="boot" class="boot"><div class="spinner"></div></div>
+
+  <!-- Home: pick a game, or join -->
+  <section id="home" class="screen home" hidden>
+    <header class="home-head">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Game Night</div>
+      <button id="installBtn" class="chip" hidden>Install app</button>
+    </header>
+    <div class="home-scroll">
+      <label class="name-row">
+        <span>Your name</span>
+        <input id="nameInput" maxlength="16" autocomplete="nickname" autocorrect="off" placeholder="Name">
+      </label>
+
+      <div id="resume" class="resume" hidden></div>
+
+      <h2 class="section-title">Start a game</h2>
+      <div id="gameGrid" class="game-grid"></div>
+
+      <h2 class="section-title">Join friends</h2>
+      <form id="joinForm" class="join-card" autocomplete="off">
+        <input id="codeInput" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="4" placeholder="CODE" aria-label="Room code">
+        <button class="btn primary" type="submit">Join</button>
+      </form>
+      <p id="homeError" class="form-error" role="alert"></p>
+
+      <p class="home-foot muted">Got a TV? Open <b id="tvUrl"></b> on it and type the room code. It's optional: every phone shows the table too.</p>
+      <p id="iosHint" class="home-foot muted" hidden>Tip: in Safari, tap Share → <b>Add to Home Screen</b> to play full screen.</p>
+    </div>
+  </section>
+
+  <!-- Name prompt when arriving from an invite link -->
+  <section id="invite" class="screen center" hidden>
+    <div class="card-panel">
+      <div class="brand small"><span class="brand-mark" aria-hidden="true"></span>Game Night</div>
+      <h1 class="invite-title">Join room <span id="inviteCode" class="code-inline"></span></h1>
+      <form id="inviteForm" autocomplete="off">
+        <input id="inviteName" maxlength="16" autocomplete="nickname" autocorrect="off" placeholder="Your name" required>
+        <button class="btn primary big" type="submit">Join</button>
+      </form>
+      <p id="inviteError" class="form-error" role="alert"></p>
+      <button id="inviteHome" class="btn ghost" type="button">Back</button>
+    </div>
+  </section>
+
+  <!-- Full-screen messages: connecting, not found, removed, closed -->
+  <section id="message" class="screen center" hidden>
+    <div class="card-panel">
+      <div id="msgIcon" class="spinner"></div>
+      <h2 id="msgTitle"></h2>
+      <p id="msgText" class="muted"></p>
+      <div class="row">
+        <button id="msgRetry" class="btn" hidden>Try again</button>
+        <button id="msgHome" class="btn ghost">Home</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- A room: lobby or game -->
+  <section id="room" class="screen room" hidden>
+    <header class="room-bar">
+      <span id="netDot" class="dot on" title="Connection"></span>
+      <button id="codeChip" class="code-chip" title="Invite"><span id="barCode"></span></button>
+      <span id="barGame" class="bar-game"></span>
+      <button id="shareBtn" class="icon-btn" aria-label="Invite friends"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <button id="menuBtn" class="icon-btn" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="19" cy="12" r="2.2" fill="currentColor"/></svg></button>
+    </header>
+    <div id="netBanner" class="net-banner" hidden></div>
+
+    <div id="lobby" class="lobby" hidden></div>
+    <div id="stage" class="stage" hidden></div>
+
+    <div id="overBar" class="over-bar" hidden></div>
+
+    <div id="paused" class="paused" hidden>
+      <div class="paused-card">
+        <div class="spinner"></div>
+        <h2>Paused</h2>
+        <p id="pausedText" class="muted"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Menu sheet -->
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-panel" role="dialog" aria-label="Menu">
+      <div id="sheetBody"></div>
+      <button id="sheetClose" class="btn ghost wide">Close</button>
+    </div>
+  </div>
+
+  <!-- QR for people in the same room -->
+  <div id="qrSheet" class="sheet" hidden>
+    <div class="sheet-panel center-text">
+      <h3>Scan to join <span id="qrCode" class="code-inline"></span></h3>
+      <div id="qrBox" class="qr"></div>
+      <p id="qrUrl" class="muted small break"></p>
+      <button id="qrClose" class="btn ghost wide">Close</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="turnFlash" class="turn-flash" hidden aria-hidden="true"><div class="turn-flash-banner">Your turn</div></div>
+
+  <script type="module" src="./src/app/main.js"></script>
+</body>
+</html>
