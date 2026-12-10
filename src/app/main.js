@@ -371,7 +371,8 @@ function renderLobby(v, P) {
     const kick = host && p.dev !== room.hostDev ? `<button class="kick" data-kick="${p.id}" aria-label="Remove ${escapeHtml(p.name)}">✕</button>` : '';
     return `<li class="${p.id === v.you ? 'me' : ''}">${icon}<span class="pname">${escapeHtml(p.name)}</span>${tags ? `<small>(${tags})</small>` : ''}<span class="right">${escapeHtml(tally)}</span>${kick}</li>`;
   });
-  for (let i = n; i < P.players.min; i++) rows.push('<li class="empty">Waiting for players…</li>');
+  const fill = !!P.players.fillWithBots; // e.g. Mahjong: empty seats get bots at Start
+  for (let i = n; i < P.players.min; i++) rows.push(`<li class="empty">${fill ? 'Empty seat · a bot will sit here' : 'Waiting for players…'}</li>`);
 
   const games = registry.list();
   const gameSwitch = host && games.length > 1
@@ -387,11 +388,12 @@ function renderLobby(v, P) {
 
   let actions = '';
   if (host) {
-    const canStart = n >= P.players.min && n <= P.players.max;
+    const canStart = (fill ? n >= 1 : n >= P.players.min) && n <= P.players.max;
+    const short = P.players.min - n;
     actions = `<div class="lobby-actions">
       <button class="btn ghost" data-do="bot" ${n >= P.players.max ? 'disabled' : ''}>＋ Add a bot</button>
-      <button class="btn primary big" data-do="start" ${canStart ? '' : 'disabled'}>Start ${escapeHtml(P.name)}</button>
-      <p class="lobby-note">${n < P.players.min ? `${P.name} needs ${P.players.min} to ${P.players.max} players. Short on people? Add a bot.` : n > P.players.max ? `Too many players for ${P.name} (max ${P.players.max}).` : 'Everyone in? Start when ready.'}</p>
+      <button class="btn primary big" data-do="start" ${canStart ? '' : 'disabled'}>Start ${escapeHtml(P.name)}${fill && short > 0 ? ` · ${short} bot${short === 1 ? '' : 's'} fill in` : ''}</button>
+      <p class="lobby-note">${fill && short > 0 ? `${P.name} is for ${P.players.min}. Bots take any empty seats when you start.` : n < P.players.min ? `${P.name} needs ${P.players.min} to ${P.players.max} players. Short on people? Add a bot.` : n > P.players.max ? `Too many players for ${P.name} (max ${P.players.max}).` : 'Everyone in? Start when ready.'}</p>
     </div>`;
   } else {
     actions = `<p class="lobby-note">Waiting for ${escapeHtml(room.hostName || 'the host')} to start…</p>`;
