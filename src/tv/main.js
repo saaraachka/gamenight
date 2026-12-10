@@ -1,0 +1,183 @@
+// The optional TV screen. It is just another client in the room (role "tv"):
+// it never sees a hand, shows the room code + QR in the lobby, and the game's
+// big table view during play. Any browser works: smart TV, Fire TV (Silk),
+// a laptop on HDMI, or an iPad AirPlaying to the TV.
+
+import '../styles/shell.css';
+import '../styles/cards.css';
+import '../styles/tv.css';
+import { params } from '../core/config.js';
+import { createStore, deviceId, normalizeCode, isCode } from '../core/ids.js';
+import { loadNet } from '../core/net/index.js';
+import { createClient } from '../core/client.js';
+import { createSounds } from '../core/sound.js';
+import { keepAwake } from '../core/native.js';
+import { escapeHtml, setHtml, BOT_ICON } from '../core/ui/html.js';
+import { registry } from '../games/registry.js';
+import qrcode from '../vendor/qrcode.mjs';
+import { ROOT, inviteLink } from '../core/paths.js';
+import { registerServiceWorker } from '../core/sw-register.js';
+
+const $ = (id) => document.getElementById(id);
+const store = createStore();
+const sfx = createSounds({ where: 'table', storageKey: 'gn:sound:tv' });
+let net = null;
+let client = null;
+let V = null;
+let tableView = null;
+let tableViewId = null;
+let prevPublic = null;
+let qrFor = null;
+
+function show(id) {
+  for (const s of ['enter', 'wait', 'lobby', 'game']) $(s).hidden = s !== id;
+  document.body.classList.toggle('home-bg', id === 'enter' || id === 'wait');
+}
+
+async function boot() {
+  registerServiceWorker();
+  net = await loadNet();
+  const code = normalizeCode(params.get('room') || params.get('code'));
+  $('enterCode').value = code || store.get('tvRoom', '') || '';
+  $('enterCode').addEventListener('input', (e) => (e.target.value = normalizeCode(e.target.value)));
+  $('enterForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const c = normalizeCode($('enterCode').value);
+    if (!isCode(c)) return ($('enterError').textContent = 'Room codes are 4 letters.');
+    connect(c);
+  });
+  $('waitBack').addEventListener('click', () => {
+    client?.close();
+    client = null;
+    store.del('tvRoom');
+    show('enter');
+  });
+  if (isCode(code)) connect(code);
+  else {
+    show('enter');
+    $('enterCode').focus();
+  }
+}
+
+async function connect(code) {
+  client?.close();
+  destroyTable();
+  store.set('tvRoom', code);
+  const u = new URL(location.href);
+  u.searchParams.set('room', code);
+  history.replaceState(null, '', u);
+  $('waitTitle').textContent = `Connecting to ${code}…`;
+  $('waitText').textContent = '';
+  show('wait');
+  client = await createClient({ code, role: 'tv', net, me: { dev: deviceId(store), name: 'TV' } });
+  client.on('update', onUpdate);
+  keepAwake(true);
+}
+
+function onUpdate(v) {
+  V = v;
+  if (v.status === 'not-found') {
+    $('waitTitle').textContent = `No room ${v.code}`;
+    $('waitText').textContent = 'Check the code on the host\'s phone.';
+    return show('wait');
+  }
+  if (v.status === 'closed') {
+    $('waitTitle').textContent = 'The room has closed';
+    $('waitText').textContent = 'Thanks for playing!';
+    store.del('tvRoom');
+    return show('wait');
+  }
+  if (!v.room) {
+    $('waitTitle').textContent = `Connecting to ${v.code}…`;
+    $('waitText').textContent = v.net === 'connected' ? 'Waiting for the host…' : '';
+    return show('wait');
+  }
+  const P = registry.get(v.room.gameId);
+  document.documentElement.style.setProperty('--felt', P?.theme.felt || '#0f3b3a');
+  if (v.room.phase === 'lobby') {
+    destroyTable();
+    renderLobby(v, P);
+    show('lobby');
+  } else {
+    renderGame(v, P);
+    show('game');
+  }
+  $('paused').hidden = !v.hostAway;
+  $('pausedText').textContent = `Waiting for ${v.room.hostName || 'the host'} to come back. The game continues as soon as they reopen Game Night.`;
+}
+
+function renderLobby(v, P) {
+  const room = v.room;
+  if (qrFor !== v.code) {
+    const url = inviteLink(v.code);
+    const qr = qrcode(0, 'M');
+    qr.addData(url);
+    qr.make();
+    $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 6, scalable: true, alt: `Join link ${url}` });
+    $('joinUrl').textContent = ROOT.host + ROOT.pathname;
+    $('bigCode').innerHTML = [...v.code].map((c) => `<span>${c}</span>`).join('');
+    qrFor = v.code;
+  }
+  $('lobbyGame').textContent = P ? `${P.name}${P.native ? ` · ${P.native}` : ''}` : '';
+  $('playerCount').textContent = P ? `${room.players.length}/${P.players.max}` : '';
+  const online = (p) => p.bot || (p.dev === room.hostDev ? v.hostOnline : v.online.has(p.dev));
+  setHtml($('players'), room.players.map((p) => `<li>${p.bot ? BOT_ICON : `<span class="dot ${online(p) ? 'on' : 'off'}"></span>`}<span>${escapeHtml(p.name)}</span>${p.dev === room.hostDev ? '<span class="right">host</span>' : room.game && P?.tally ? `<span class="right">${escapeHtml(P.tally(room.game, p.id))}</span>` : ''}</li>`).join(''));
+  $('rules').textContent = P ? P.options.map((o) => `${o.label}: ${o.choices.find(([val]) => val === room.settings[o.key])?.[1] ?? ''}`).join(' · ') : '';
+  $('lobbyNote').textContent = `${room.hostName || 'The host'} starts the game from their phone.`;
+}
+
+function destroyTable() {
+  tableView?.destroy();
+  tableView = null;
+  tableViewId = null;
+  prevPublic = null;
+  $('table').innerHTML = '';
+}
+
+function renderGame(v, P) {
+  if (!v.room.game) return;
+  if (tableViewId !== v.room.gameId) {
+    destroyTable();
+    tableView = P.createTableView($('table'), {
+      isOnline: (pid) => {
+        const p = V.room.players.find((x) => x.id === pid);
+        if (!p) return false;
+        if (p.bot || p.standIn) return true;
+        return p.dev === V.room.hostDev ? V.hostOnline : V.online.has(p.dev);
+      },
+    });
+    tableViewId = v.room.gameId;
+  }
+  tableView.update(v.room.game, { clock: v.clock });
+  for (const c of P.cues.table(prevPublic, v.room.game)) sfx.cue(c);
+  prevPublic = v.room.game;
+  $('cornerGame').textContent = P.name;
+  $('cornerCode').textContent = v.code;
+}
+
+// TVs and browsers keep audio locked until someone presses a button.
+function renderSoundBtn() {
+  const b = $('soundBtn');
+  b.textContent = !sfx.unlocked ? '🔇 Tap to enable sound' : sfx.muted ? '🔇 Sound off' : '🔊 Sound on';
+  b.classList.toggle('armed', !sfx.unlocked);
+}
+$('soundBtn').addEventListener('click', async () => {
+  if (!sfx.unlocked) {
+    await sfx.unlock();
+    sfx.setMuted(false);
+  } else sfx.setMuted(!sfx.muted);
+  renderSoundBtn();
+  sfx.cue({ sound: 'place' });
+});
+window.addEventListener('pointerdown', () => sfx.unlock().then(renderSoundBtn), { once: true, capture: true });
+renderSoundBtn();
+
+$('fsBtn').addEventListener('click', () => {
+  const el = document.documentElement;
+  if (document.fullscreenElement) document.exitFullscreen?.();
+  else (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el);
+});
+document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && client?.resync());
+
+boot();
+window.__gn = { get view() { return V; } };

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#101a33">
+  <title>Game Night · TV</title>
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+</head>
+<body class="tv">
+  <section id="enter" class="tv-enter" hidden>
+    <div class="brand big"><span class="brand-mark" aria-hidden="true"></span>Game Night</div>
+    <p class="muted">TV screen · shows the table for everyone in the room</p>
+    <form id="enterForm" autocomplete="off">
+      <input id="enterCode" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="4" placeholder="CODE" aria-label="Room code">
+      <button class="btn primary big" type="submit">Show table</button>
+    </form>
+    <p id="enterError" class="form-error" role="alert"></p>
+    <p class="muted small">Create the room on a phone first, then type its 4-letter code here.</p>
+  </section>
+
+  <section id="wait" class="tv-wait" hidden>
+    <div class="spinner"></div>
+    <h2 id="waitTitle"></h2>
+    <p id="waitText" class="muted"></p>
+    <button id="waitBack" class="btn ghost">Different code</button>
+  </section>
+
+  <section id="lobby" class="tv-lobby" hidden>
+    <div class="tv-join">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Game Night</div>
+      <p class="lead">Scan to join</p>
+      <div id="qr" class="qr"></div>
+      <p class="or">or open <b id="joinUrl"></b> and enter</p>
+      <div id="bigCode" class="big-code"></div>
+    </div>
+    <div class="tv-side">
+      <div id="lobbyGame" class="tv-game-name"></div>
+      <h2>Players <span id="playerCount" class="muted"></span></h2>
+      <ul id="players" class="players"></ul>
+      <p id="rules" class="muted"></p>
+      <p id="lobbyNote" class="muted"></p>
+    </div>
+  </section>
+
+  <section id="game" class="tv-game" hidden>
+    <div id="table" class="tv-table"></div>
+    <div class="tv-corner"><span id="cornerGame"></span> · Room <b id="cornerCode"></b></div>
+  </section>
+
+  <div id="paused" class="tv-paused" hidden>
+    <div class="paused-card"><div class="spinner"></div><h2>Paused</h2><p id="pausedText" class="muted"></p></div>
+  </div>
+
+  <div class="tv-controls">
+    <button id="soundBtn" class="chip">🔇 Tap to enable sound</button>
+    <button id="fsBtn" class="chip">Full screen</button>
+  </div>
+
+  <script type="module" src="../src/tv/main.js"></script>
+</body>
+</html>
