@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Game Night · test bench</title>
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <style>
+    body { margin: 0; font: 14px system-ui, sans-serif; background: #0b1124; color: #dfe6f3; }
+    header { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 10px 14px; background: #16204a; }
+    header b { font-size: 16px; }
+    header label { display: flex; gap: 6px; align-items: center; }
+    select, button { font: inherit; padding: 6px 10px; border-radius: 8px; border: 0; }
+    button { background: #ffcf3f; font-weight: 700; cursor: pointer; }
+    .grid { display: flex; flex-wrap: wrap; gap: 14px; padding: 14px; align-items: flex-start; }
+    figure { margin: 0; display: grid; gap: 6px; }
+    figcaption { font-weight: 700; color: #9fb0d6; }
+    iframe { border: 0; border-radius: 22px; background: #101a33; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+    .phone { width: 360px; height: 740px; }
+    .tv { width: 768px; height: 432px; border-radius: 10px; }
+    .note { color: #9fb0d6; }
+  </style>
+</head>
+<body>
+  <header>
+    <b>Game Night test bench</b>
+    <label>Game <select id="game"></select></label>
+    <label>Extra phones <select id="phones"><option>0</option><option selected>1</option><option>2</option><option>3</option></select></label>
+    <label><input id="tvOn" type="checkbox" checked> TV</label>
+    <button id="go">New room</button>
+    <span class="note">Everything runs in this browser over BroadcastChannel (no internet). Add bots from the host's lobby.</span>
+  </header>
+  <div id="grid" class="grid"></div>
+  <script type="module">
+    import { registry } from './src/games/registry.js';
+    const $ = (id) => document.getElementById(id);
+    const p = new URLSearchParams(location.search);
+    $('game').innerHTML = registry.list().map((g) => `<option value="${g.id}">${g.name}</option>`).join('');
+    if (p.get('game')) $('game').value = p.get('game');
+    if (p.get('phones')) $('phones').value = p.get('phones');
+    if (p.get('tv') === '0') $('tvOn').checked = false;
+    const names = ['Ana', 'Ben', 'Cleo'];
+    function run() {
+      const code = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)]).join('');
+      const base = new URL(import.meta.env.BASE_URL, location.origin);
+      const u = (path, q) => { const x = new URL(path, base); x.searchParams.set('net', 'local'); for (const [k, v] of Object.entries(q)) x.searchParams.set(k, v); return x.href; };
+      const frames = [`<figure><figcaption>Host phone (Sam)</figcaption><iframe class="phone" src="${u('', { slot: 'h', host: $('game').value, name: 'Sam', code, ...(p.get('botspeed') ? { botspeed: p.get('botspeed') } : {}) })}"></iframe></figure>`];
+      for (let i = 0; i < Number($('phones').value); i++) {
+        frames.push(`<figure><figcaption>${names[i]}'s phone</figcaption><iframe class="phone" data-src="${u('', { slot: 'p' + i, join: code, name: names[i], autojoin: 1 })}"></iframe></figure>`);
+      }
+      if ($('tvOn').checked) frames.push(`<figure><figcaption>TV</figcaption><iframe class="tv" data-src="${u('tv/', { room: code })}"></iframe></figure>`);
+      $('grid').innerHTML = frames.join('');
+      // Let the host open the room before the others look for it.
+      setTimeout(() => document.querySelectorAll('iframe[data-src]').forEach((f) => (f.src = f.dataset.src)), 1500);
+    }
+    $('go').addEventListener('click', run);
+    run();
+  </script>
+</body>
+</html>
