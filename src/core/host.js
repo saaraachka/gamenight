@@ -399,14 +399,20 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
     const delay = (P.botDelay ? P.botDelay(R.gs, p) : 2000) * speed + rng() * 900 * speed;
     botTimer = timers.setTimeout(() => {
       if (R.seq !== botSeq || R.phase !== 'playing') return;
-      const a = P.bot(R.gs, bot);
-      if (!a) return;
-      const r = P.act(R.gs, bot, a);
-      if (r.ok) {
-        R.gs = r.state;
-        if (P.isOver(R.gs)) R.phase = 'over';
-      }
-      commit();
+      const seq = R.seq;
+      const apply = (a) => {
+        // An async bot (Tessera thinks in a Web Worker) may answer after the game moved on.
+        if (!a || R.seq !== seq || R.phase !== 'playing' || plugin() !== P) return;
+        const r = P.act(R.gs, bot, a);
+        if (r.ok) {
+          R.gs = r.state;
+          if (P.isOver(R.gs)) R.phase = 'over';
+        }
+        commit();
+      };
+      const out = P.bot(R.gs, bot);
+      if (out && typeof out.then === 'function') out.then(apply, () => {});
+      else apply(out);
     }, delay);
   }
   let speed = 1; // tests run bots faster
