@@ -66,6 +66,9 @@ export default {
   },
   cues: { table: tableCues, phone: phoneCues },
   mustAct,
-  /** One line for the lobby list, e.g. "durak ×2". */
-  tally: (gs, pid) => (gs?.losses?.[pid] ? `durak ×${gs.losses[pid]}` : ''),
+  /** One line for the lobby list from the last game's public view, e.g. "durak ×2". */
+  tally(pub, pid) {
+    const n = pub?.players?.find((p) => p.id === pid)?.losses;
+    return n ? `durak ×${n}` : '';
+  },
 };

@@ -154,15 +154,20 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
   async function verify(m) {
     const dev = typeof m.dev === 'string' ? m.dev : '';
     const seat = seatOf(dev);
-    if (!seat || !R.keys[dev]) return null;
+    if (!seat || !R.keys[dev]) return drop('unknown device', dev);
+    let body;
     try {
-      const body = await open(await shared(R.keys[dev]), m.box);
-      if (typeof body?.n !== 'number' || body.n <= (R.nonces[dev] || 0)) return null; // replayed
-      R.nonces[dev] = body.n;
-      return { seat, body };
+      body = await open(await shared(R.keys[dev]), m.box);
     } catch {
-      return null; // not sealed by this seat's device
+      return drop('not sealed by this seat', dev); // someone else, or a stale key
     }
+    if (typeof body?.n !== 'number' || body.n <= (R.nonces[dev] || 0)) return drop('replayed', dev, body?.n, R.nonces[dev]);
+    R.nonces[dev] = body.n;
+    return { seat, body };
+  }
+  function drop(why, ...info) {
+    console.debug('[host] ignored a message:', why, ...info);
+    return null;
   }
 
   async function onAct(m) {

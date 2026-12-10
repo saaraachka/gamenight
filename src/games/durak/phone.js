@@ -293,8 +293,10 @@ export function createPhoneView(root, ctx) {
                 : 'Waiting…';
       btns.push(`<div class="waiting">${hint}</div>`);
     }
-    setHtml($('actions'), btns.join(''));
-    if (busy()) for (const b of $('actions').querySelectorAll('button')) b.disabled = true;
+    // While a move is on its way the buttons are disabled; that is part of the
+    // markup so the next render (answer, error or timeout) re-enables them.
+    const html = btns.join('');
+    setHtml($('actions'), busy() ? html.replaceAll('<button ', '<button disabled ') : html);
   }
 
   function nextDefender() {
