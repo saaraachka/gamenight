@@ -4,6 +4,9 @@ Newest first. Each entry is one commit or a small group of them.
 
 ## Unreleased
 
+- Scopa ported: original engine, capture finder, scoring and bot unchanged with their 13 tests, plus a room test (host, phone, bot, privacy, Next hand between hands, wins carrying over) and a browser test that plays a whole match by tapping Hint and Play.
+- Scopa phone: tap a card to see what it takes, tap table cards to pick between captures, Hint, a "takes" tag on cards that capture, scopa highlight. After each hand, a breakdown of cards, coins, settebello, primiera and scope. TV: seats with points and scope stars round a deep-blue felt, captures linger so everyone sees what was taken, and a full score table between hands.
+- Shell: games can now pause between rounds of a match. The host gets a "Next hand" button, everyone else sees who they're waiting for. "How to play" follows the room's settings (Scopa shows Italian or French cards to match).
 - Big Two ported: original engine, combos and bot unchanged with their 9 tests, plus a room test (host, phone, two bots, privacy, points carrying over) and a browser test that plays a whole game by tapping Hint and Play.
 - Big Two phone: live "does this beat it" line, Hint, sort by rank or suit, the 3♦ marked on the first lead. TV: four seats round a burgundy felt, the trick in the middle, a cheat-sheet footer, score table at game over.
 - "How to play" sheet in the shell, for games that have one: from the room menu and a link in the lobby's Rules panel. Big Two's is the original's, with real mini cards.

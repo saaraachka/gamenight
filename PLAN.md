@@ -162,7 +162,11 @@ export default {
   cues: { table(prev, next) → [cue], phone(prev, next) → [cue] }   // sounds/haptics/flash, pure
   mustAct(view) → boolean                                // drives "your turn" flash + notification
   tally?(publicView, pid) → string                       // one line next to a name in the lobby, e.g. "durak ×2"
-  howTo?() → html                                        // optional "How to play" sheet (menu + lobby link)
+  howTo?(settings) → html                                // optional "How to play" sheet (menu + lobby link)
+  interlude?: { label, waiting, is(publicView), next(state, rng) → {ok, state} }
+                                                         // a pause between rounds inside one match (Scopa's hand
+                                                         // scoring): the host gets a button named `label`, everyone
+                                                         // else reads "Waiting for <host> <waiting>…"
 
   // UI (DOM; get a root element and a context with send(), me, nameOf, cue, say)
   createPhoneView(root, ctx) → { update(view, meta), destroy() }   // hand + compact table
