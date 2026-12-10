@@ -201,7 +201,7 @@ export function createPhoneView(root, ctx) {
     const target = S.settings.target ? ` / ${S.settings.target}` : '';
     setHtml($('overList'), (r?.rows || []).slice().sort((a, b) => a.total - b.total).map((row) => {
       const cls = [row.pid === S.you ? 'me' : '', r.knocked.includes(row.pid) ? 'knocked' : '', row.pid === S.champion ? 'champ' : ''].join(' ');
-      const left = row.hand?.length ? `<span class="left-cards">${row.hand.map((c) => cardHtml(c, { cls: 'mini' })).join('')}</span>` : '';
+      const left = row.hand?.length && row.why !== 'never opened' ? `<span class="left-cards">${row.hand.map((c) => cardHtml(c, { cls: 'mini' })).join('')}</span>` : '';
       return `<li class="${cls}"><span class="who"><span>${row.pid === S.champion ? '🏆 ' : ''}${escapeHtml(nameOf(row.pid))}</span><small>${escapeHtml(row.why)}${r.knocked.includes(row.pid) ? ' · out' : ''}</small></span>${left}<span class="right">${row.pen ? `+${row.pen}` : '—'} · <b>${row.total}</b>${target}</span></li>`;
     }).join(''));
   }
