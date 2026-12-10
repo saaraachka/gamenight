@@ -4,12 +4,12 @@ import { makeRegistry } from '../core/registry.js';
 import durak from './durak/index.js';
 import bigtwo from './bigtwo/index.js';
 import scopa from './scopa/index.js';
+import scala40 from './scala40/index.js';
 
-export const registry = makeRegistry([durak, bigtwo, scopa]);
+export const registry = makeRegistry([durak, bigtwo, scopa, scala40]);
 
 /** Shown on the home screen, greyed out, until they're ported. */
 export const COMING_SOON = [
-  { id: 'scala40', name: 'Scala 40', icon: '♣', felt: '#0f3b3a', blurb: 'Italian rummy: open with 40, meld, go out.' },
   { id: 'mahjong', name: 'Mahjong', native: '麻雀', icon: '🀄', felt: '#0f3b33', blurb: 'Hong Kong style, four players, faan scoring.' },
   { id: 'tessera', name: 'Tessera', icon: '◆', felt: '#2a2440', blurb: 'Lay runs and groups of numbered tiles. (working title)' },
 ];
