@@ -5,8 +5,10 @@ import { deviceKeys } from '../src/core/seal.js';
 import { openBus, createDb } from '../src/core/net/local.js';
 import { makeRegistry } from '../src/core/registry.js';
 import durak from '../src/games/durak/rules.js';
+import bigtwo from '../src/games/bigtwo/rules.js';
 
-export const registry = makeRegistry([durak]);
+// The pure side of every game (the views need a browser).
+export const registry = makeRegistry([durak, bigtwo]);
 
 export function memBacking() {
   const m = new Map();
