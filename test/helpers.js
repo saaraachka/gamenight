@@ -6,9 +6,10 @@ import { openBus, createDb } from '../src/core/net/local.js';
 import { makeRegistry } from '../src/core/registry.js';
 import durak from '../src/games/durak/rules.js';
 import bigtwo from '../src/games/bigtwo/rules.js';
+import scopa from '../src/games/scopa/rules.js';
 
 // The pure side of every game (the views need a browser).
-export const registry = makeRegistry([durak, bigtwo]);
+export const registry = makeRegistry([durak, bigtwo, scopa]);
 
 export function memBacking() {
   const m = new Map();
