@@ -136,7 +136,7 @@ export default {
   id: 'durak',
   name: 'Durak',
   blurb: 'Russian attack-and-defend card game',
-  players: { min: 2, max: 6, best: '3–4' },
+  players: { min: 2, max: 6, best: '3–4' },  // fillWithBots: true → Start is allowed short-handed; bots take empty seats (Mahjong)
   theme: { felt: '#0f3b3a' },                // per-game felt color; the shell does the rest
   options: [                                  // drawn by the shell's lobby, host edits them
     { key: 'transfer', label: 'Perevodnoy', help: '…', choices: [[false, 'Off'], [true, 'On']], default: false },
@@ -154,6 +154,10 @@ export default {
   sanitize(rawAction) → action | null                    // never trust the wire
   bot(state, pid) → action | null
   botDelay?(state, pending) → ms                         // pace, optional
+  stepSeconds?(state, pending, settings) → s            // clock length for this wait (default: settings.timer)
+  clockKey?(state, pending) → string | null              // same key as last time = keep the running deadline, so one
+                                                         // window shared by several players (Mahjong's 12 s to call
+                                                         // a discard) doesn't restart as each of them answers
   setLive?(state, key, value) → state                    // options marked live: true (e.g. timer mid-game)
 
   // views (pure)
@@ -167,6 +171,8 @@ export default {
                                                          // a pause between rounds inside one match (Scopa's hand
                                                          // scoring): the host gets a button named `label`, everyone
                                                          // else reads "Waiting for <host> <waiting>…"
+  again?: { label, waiting }                             // rename the end-of-game "Deal again" button, e.g. "Next
+                                                         // hand" for Mahjong, where every hand is its own game
 
   // UI (DOM; get a root element and a context with send(), me, nameOf, cue, say)
   createPhoneView(root, ctx) → { update(view, meta), destroy() }   // hand + compact table
