@@ -138,7 +138,7 @@ export function createDb() {
     kind: 'supabase',
     missing: false,
     async getRoom(code) {
-      const { data, error } = await sb.from('rooms').select('*').eq('code', code).maybeSingle();
+      const { data, error } = await sb.rpc('get_room', { p_code: code }).maybeSingle();
       if (error) {
         if (MISSING.has(error.code)) { db.missing = true; return null; }
         throw error;
