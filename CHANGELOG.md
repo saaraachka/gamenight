@@ -4,6 +4,8 @@ Newest first. Each entry is one commit or a small group of them.
 
 ## Unreleased
 
+- Rooms, reworked: **Start a room** opens a new room straight away with the code and QR big on screen and the players below. The host taps **Choose a game ›** for the room's game list (dimmed games don't fit the group), and a game opens its own page: overview, players, settings, Start, and How to play, with no other games on it. "‹ Games" goes back to the list; everyone stays in the room and their phones follow the host's pages. Players see "Sarah is choosing a game…" meanwhile; the TV says "Choosing a game…".
+- Durak has a How to play (reflecting the room's Perevodnoy and deck settings).
 - Home: two ways in. **Play solo** and **Start a room** each open the game hub. Solo games run on the phone alone (no network): tap a game and you're seated with the fewest bots it needs, can add or remove bots and set the rules, and "‹ Games" goes back to the hub. A solo game page shows only that game.
 - Rooms: one room plays any number of games. The room lobby lists every game, dims the ones that don't fit the current group ("needs 4", "max 4"), and the host taps to switch; after a game, "Back to room" returns there. The lobby says who's hosting.
 - Cats are unique per room. The picker greys out cats other people have (with their name) and updates live; the host refuses a taken cat, and someone who joins with a taken cat gets a free one and is told.

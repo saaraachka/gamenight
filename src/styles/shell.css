@@ -145,7 +145,7 @@ input:focus { box-shadow: inset 0 0 0 2px var(--accent); }
   transition: transform 0.1s;
 }
 .game-tile:active { transform: scale(0.97); }
-.game-tile .gt-icon, .room-game .gt-icon, .solo-head .gt-icon { font-size: 28px; line-height: 1; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background: #fbf7ee; color: #16181d; box-shadow: 3px 3px 0 rgba(0,0,0,.25); }
+.game-tile .gt-icon, .room-game .gt-icon, .solo-head .gt-icon, .game-head .gt-icon { font-size: 28px; line-height: 1; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background: #fbf7ee; color: #16181d; box-shadow: 3px 3px 0 rgba(0,0,0,.25); }
 .game-tile .gt-name { font-size: 19px; font-weight: 900; }
 .game-tile .gt-native { font-size: 13px; color: var(--ink-dim); font-weight: 700; margin-left: 4px; }
 .game-tile .gt-blurb { font-size: 13px; color: var(--ink-dim); line-height: 1.3; }
@@ -211,6 +211,19 @@ input:focus { box-shadow: inset 0 0 0 2px var(--accent); }
 .room-game.unfit { opacity: .45; }
 .room-games.readonly .room-game { pointer-events: none; }
 body.solo #codeChip, body.solo #shareBtn, body.solo #netDot { display: none; }
+
+/* room pages */
+.page-title { margin: 4px 0 0; font-size: 26px; }
+.page-note { margin: 0 0 4px; font-size: 14px; }
+.game-tile.unfit { opacity: .5; }
+.room-qr { width: min(56vw, 220px); aspect-ratio: 1; margin: 6px auto 2px; background: #fff; border-radius: 16px; padding: 8px; }
+.room-qr svg { width: 100%; height: 100%; display: block; }
+.game-head { display: flex; align-items: center; gap: 14px; }
+.game-head .gt-icon { flex: none; }
+.game-head h2 { margin: 0; font-size: 26px; }
+.game-head .gt-native { font-size: 15px; color: var(--ink-dim); font-weight: 600; margin-left: 4px; }
+.game-head p { margin: 4px 0 0; font-size: 14px; line-height: 1.35; }
+.panel .how-body.inline { max-height: none; padding: 0; overflow: visible; font-size: 15px; line-height: 1.5; }
 
 /* player cats */
 .me-row { display: flex; align-items: center; gap: 10px; }

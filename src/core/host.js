@@ -69,6 +69,7 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
       v: ROOM_VERSION,
       code,
       gameId: g,
+      chosen: registry.get(gameId) ? g : null, // null: the room is open, no game picked yet
       phase: 'lobby', // lobby | playing | over
       hostDev: me.dev,
       hostName: cleanName(me.name),
@@ -237,6 +238,7 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
 
   function start() {
     const P = plugin();
+    if (R.chosen === null) return 'Pick a game first.';
     // Games with fixed seats (Mahjong) fill the empty ones with bots.
     if (P.players.fillWithBots && R.phase === 'lobby') while (R.players.length < P.players.min) pushBot(P);
     if (R.players.length < P.players.min) return `${P.name} needs at least ${P.players.min} players.`;
@@ -305,6 +307,7 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
     return {
       code,
       gameId: R.gameId,
+      chosen: R.chosen === undefined ? R.gameId : R.chosen, // rooms saved before this field had a game
       phase: R.phase,
       hostDev: R.hostDev,
       hostName: R.hostName,
@@ -488,9 +491,17 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
     },
     setGame(id) {
       if (R.phase !== 'lobby' || !registry.get(id)) return;
+      R.chosen = id;
+      if (R.gameId === id) return commit();
       R.gameId = id;
       R.gs = null; // scores don't carry over between different games
       R.settings[id] ||= defaultSettings(plugin());
+      commit();
+    },
+    /** Back from a game's page to the room's game list (lobby only). */
+    unchooseGame() {
+      if (R.phase !== 'lobby' || R.chosen === null) return;
+      R.chosen = null;
       commit();
     },
     setOption(key, value) {

@@ -29,6 +29,9 @@ let net = null; // Supabase (rooms with friends)
 let soloNet = null; // in-browser bus (solo games: no network needed)
 let solo = false; // the current session is a solo game
 let hubMode = 'solo'; // which button opened the game hub
+let roomPage = 'home'; // host, before a game is picked: 'home' (code + players) or 'pick' (game list)
+let qrSvgFor = null;
+let qrSvg = '';
 let session = null; // host or client api
 let V = null; // latest view model
 let gameView = null; // the game's phone view
@@ -206,7 +209,7 @@ function setupHome() {
   $('soloBtn').addEventListener('click', () => showHub('solo'));
   $('roomBtn').addEventListener('click', () => {
     if (!requireName()) return;
-    showHub('room');
+    createRoom(); // straight into a new room; games are picked inside it
   });
   $('hubBack').addEventListener('click', () => { setUrl({}); showHome(); });
   $('hubGrid').addEventListener('click', (e) => {
@@ -320,7 +323,7 @@ async function createRoom(gameId, wantedCode = '') {
   try {
     for (let i = 0; i < 8 && !code; i++) {
       const c = (i === 0 && isCode(wantedCode)) ? wantedCode : randomCode();
-      const r = await net.db.createRoom({ code: c, game: gameId, token, hostKey: keys.publicJwk, hostName: me.name });
+      const r = await net.db.createRoom({ code: c, game: gameId || registry.list()[0].id, token, hostKey: keys.publicJwk, hostName: me.name });
       if (r === 'ok') code = c;
     }
   } catch (e) {
@@ -349,6 +352,7 @@ async function createSolo(gameId) {
 
 async function enterRoom(code, role, gameId, opts = {}) {
   closeSession();
+  roomPage = 'home';
   solo = !!opts.solo;
   document.body.classList.toggle('solo', solo);
   message({ title: solo ? 'Setting up…' : `Joining ${code}…` });
@@ -466,7 +470,7 @@ function onUpdate(v) {
 
 function renderBar(v, P) {
   $('barCode').textContent = v.code;
-  $('barGame').textContent = P ? P.name : '';
+  $('barGame').textContent = v.room && !v.room.chosen ? 'Room' : P ? P.name : '';
   const ok = v.net === 'connected';
   $('netDot').className = `dot ${ok ? 'on' : 'wait'}`;
   const banner = $('netBanner');
@@ -500,15 +504,10 @@ function renderLobby(v, P) {
     return `<li class="${p.id === v.you ? 'me' : ''}">${icon}<span class="pname">${escapeHtml(p.name)}</span>${tags ? `<small>(${tags})</small>` : ''}<span class="right">${escapeHtml(tally)}</span>${kick}</li>`;
   });
   const fill = !!P.players.fillWithBots; // e.g. Mahjong: empty seats get bots at Start
-  for (let i = n; i < P.players.min; i++) rows.push(`<li class="empty">${fill ? 'Empty seat · a bot will sit here' : 'Waiting for players…'}</li>`);
+  // Empty seats only mean something once a game is picked.
+  if (solo || room.chosen) for (let i = n; i < P.players.min; i++) rows.push(`<li class="empty">${fill ? 'Empty seat · a bot will sit here' : 'Waiting for players…'}</li>`);
 
-  // A room plays any game that fits the group; the host switches between them.
-  const fits = (g) => n <= g.players.max && (n >= g.players.min || !!g.players.fillWithBots);
   const games = registry.list();
-  const gameSwitch = !solo && games.length > 1
-    ? `<div class="panel"><h3><span>Game</span>${host ? '<small class="muted">tap to switch</small>' : ''}</h3><div class="room-games ${host ? '' : 'readonly'}" role="radiogroup" aria-label="Game">${games.map((g) => `<button class="room-game ${fits(g) ? '' : 'unfit'}" style="--tile-felt:${g.theme.felt}" data-game="${g.id}" role="radio" aria-checked="${g.id === room.gameId}"><span class="gt-icon">${g.theme.icon}</span>${escapeHtml(g.name)}<small>${fits(g) ? `${g.players.min}–${g.players.max} players` : n > g.players.max ? `max ${g.players.max}` : `needs ${g.players.min}`}</small></button>`).join('')}</div></div>`
-    : '';
-
   const opts = P.options.map((o) => {
     const cur = room.settings[o.key];
     return `<div class="opt"><div class="opt-head"><span>${escapeHtml(o.label)}</span></div>`
@@ -529,33 +528,74 @@ function renderLobby(v, P) {
     actions = `<p class="lobby-note">Waiting for ${escapeHtml(room.hostName || 'the host')} to start…</p>`;
   }
 
-  const playersPanel = `<div class="panel"><h3><span>Players</span><span>${n}/${P.players.max}</span></h3><ul class="players">${rows.join('')}</ul></div>`;
-  const rulesPanel = `<div class="panel"><h3><span>Rules</span>${P.howTo ? '<button class="link-btn" data-do="how">How to play</button>' : ''}</h3>${opts}</div>`;
-  const html = solo
-    ? `<div class="lobby-inner">
-    <button class="btn ghost back-btn" data-do="solo-back">‹ Games</button>
-    <div class="solo-head" style="--tile-felt:${P.theme.felt}"><span class="gt-icon">${P.theme.icon}</span><h2>${escapeHtml(P.name)}</h2></div>
-    ${playersPanel}
-    ${rulesPanel}
-    ${actions}
-  </div>`
-    : `<div class="lobby-inner">
+  const fits = (g) => n <= g.players.max && (n >= g.players.min || !!g.players.fillWithBots);
+  const fitNote = (g) => (fits(g) ? `${g.players.min}–${g.players.max} players` : n > g.players.max ? `Max ${g.players.max} players` : `Needs ${g.players.min}${g.players.fillWithBots ? '' : '+'}`);
+  const playersPanel = `<div class="panel"><h3><span>Players</span><span>${n}${room.chosen ? `/${P.players.max}` : ''}</span></h3><ul class="players">${rows.join('')}</ul></div>`;
+  const leaveBtn = `<button class="btn ghost" data-do="${solo ? 'solo-back' : 'leave'}">${solo ? 'Quit to games' : host ? 'Close room' : 'Leave room'}</button>`;
+
+  let html;
+  if (!solo && !room.chosen) {
+    if (host && roomPage === 'pick') {
+      // The room's game list: tap one to open its page.
+      html = `<div class="lobby-inner">
+    <button class="btn ghost back-btn" data-do="room-home">‹ Room</button>
+    <h2 class="page-title">Choose a game</h2>
+    <p class="muted page-note">${n} in the room. Dimmed games need a different number of players; you can still add bots once you're in.</p>
+    <div class="game-grid">${games.map((g) => `
+      <button class="game-tile ${fits(g) ? '' : 'unfit'}" data-game="${g.id}" style="--tile-felt:${g.theme.felt}">
+        <span class="gt-players">${escapeHtml(fitNote(g))}</span>
+        <span class="gt-icon">${g.theme.icon}</span>
+        <span class="gt-name">${escapeHtml(g.name)}${g.native ? `<span class="gt-native">${escapeHtml(g.native)}</span>` : ''}</span>
+        <span class="gt-blurb">${escapeHtml(g.blurb)}</span>
+      </button>`).join('')}</div>
+  </div>`;
+    } else {
+      // The room itself: code and QR first, then who's here.
+      const url = inviteUrl(v.code);
+      if (qrSvgFor !== url) {
+        const q = qrcode(0, 'M');
+        q.addData(url);
+        q.make();
+        qrSvg = q.createSvgTag({ cellSize: 4, margin: 4, scalable: true, alt: `Join link ${url}` });
+        qrSvgFor = url;
+      }
+      html = `<div class="lobby-inner">
     <div class="lobby-hero">
       <div class="lh-game">Room code · hosted by ${escapeHtml(room.hostName || 'the host')}</div>
       <div class="big-code">${[...v.code].map((c) => `<span>${c}</span>`).join('')}</div>
+      <div class="room-qr">${qrSvg}</div>
       <div class="invite-row">
-        <button class="btn primary" data-do="share">Invite friends</button>
-        <button class="btn ghost" data-do="qr">Show QR</button>
+        <button class="btn ghost" data-do="share">Send invite link</button>
       </div>
     </div>
     ${playersPanel}
-    ${gameSwitch}
-    ${rulesPanel}
-    ${actions}
+    ${host
+      ? '<button class="btn primary big" data-do="choose">Choose a game ›</button>'
+      : `<p class="lobby-note">${escapeHtml(room.hostName || 'The host')} is choosing a game…</p>`}
     <p class="tv-hint">Got a TV? Open <b>${escapeHtml(tvUrl().replace(/^https?:\/\//, ''))}</b> and enter <b>${v.code}</b>.${v.tvCount ? ` <span class="dot on"></span> TV connected` : ''}</p>
     ${host && v.dbMissing ? '<p class="tv-hint">Heads-up: the database isn\'t set up yet, so rooms aren\'t saved online. Play works; run <b>supabase/schema.sql</b> to enable refresh recovery.</p>' : ''}
-    <button class="btn ghost" data-do="leave">${host ? 'Close room' : 'Leave room'}</button>
+    ${leaveBtn}
   </div>`;
+    }
+  } else {
+    // One game's page: only this game. Back goes to the game list (or, solo, the hub).
+    const back = solo ? '<button class="btn ghost back-btn" data-do="solo-back">‹ Games</button>'
+      : host ? '<button class="btn ghost back-btn" data-do="unchoose">‹ Games</button>' : '';
+    const how = P.howTo ? `<div class="panel how-panel"><h3><span>How to play</span></h3><div class="how-body inline">${P.howTo(room.settings)}</div></div>` : '';
+    html = `<div class="lobby-inner">
+    ${back}
+    <div class="game-head" style="--tile-felt:${P.theme.felt}">
+      <span class="gt-icon">${P.theme.icon}</span>
+      <div><h2>${escapeHtml(P.name)}${P.native ? ` <span class="gt-native">${escapeHtml(P.native)}</span>` : ''}</h2>
+      <p class="muted">${escapeHtml(P.blurb)} · ${P.players.min}–${P.players.max} players</p></div>
+    </div>
+    ${playersPanel}
+    <div class="panel"><h3><span>Settings</span>${host ? '' : '<small class="muted">set by the host</small>'}</h3>${opts || '<p class="muted">No settings for this game.</p>'}</div>
+    ${actions}
+    ${how}
+    ${solo ? '' : `<p class="tv-hint">Room <b>${v.code}</b>${v.tvCount ? ' · <span class="dot on"></span> TV connected' : ''}</p>`}
+  </div>`;
+  }
   setHtml($('lobby'), html);
 }
 
@@ -564,7 +604,10 @@ $('lobby').addEventListener('click', (e) => {
   if (!b || !V) return;
   const P = registry.get(V.room.gameId);
   if (b.dataset.kick) return session.removePlayer?.(b.dataset.kick);
-  if (b.dataset.game) return session.setGame?.(b.dataset.game);
+  if (b.dataset.game) {
+    session.setGame?.(b.dataset.game);
+    return $('lobby').scrollTo?.(0, 0);
+  }
   if (b.dataset.opt) {
     if (!V.isHost) return;
     const o = P.options.find((x) => x.key === b.dataset.opt);
@@ -574,6 +617,9 @@ $('lobby').addEventListener('click', (e) => {
     case 'bot': return session.addBot();
     case 'cat': return openCatPicker();
     case 'solo-back': return quitSolo();
+    case 'choose': roomPage = 'pick'; renderLobby(V, P); return $('lobby').scrollTo?.(0, 0);
+    case 'room-home': roomPage = 'home'; return renderLobby(V, P);
+    case 'unchoose': roomPage = 'pick'; return session.unchooseGame?.();
     case 'start': {
       unlockAudio();
       const err = session.start();
@@ -694,14 +740,14 @@ function renderOverBar(v) {
   bar.hidden = !over && !between;
   if (between) {
     return setHtml(bar, v.isHost
-      ? `<button class="btn primary" data-do="next">${escapeHtml(I.label)}</button><button class="btn ghost" data-do="lobby">${solo ? 'Setup' : 'Back to room'}</button>`
+      ? `<button class="btn primary" data-do="next">${escapeHtml(I.label)}</button><button class="btn ghost" data-do="lobby">Game setup</button>`
       : `<div class="waiting">Waiting for ${escapeHtml(v.room.hostName || 'the host')} ${escapeHtml(I.waiting || 'to carry on')}…</div>`);
   }
   if (!over) return;
   // Games where every hand stands alone (Mahjong) can call it "Next hand".
   const A = registry.get(v.room.gameId)?.again || { label: 'Deal again', waiting: 'to deal again' };
   setHtml(bar, v.isHost
-    ? `<button class="btn primary" data-do="again">${escapeHtml(A.label)}</button><button class="btn ghost" data-do="lobby">${solo ? 'Setup' : 'Back to room'}</button>`
+    ? `<button class="btn primary" data-do="again">${escapeHtml(A.label)}</button><button class="btn ghost" data-do="lobby">Game setup</button>`
     : `<div class="waiting">Waiting for ${escapeHtml(v.room.hostName || 'the host')} ${escapeHtml(A.waiting)}…</div>`);
 }
 $('overBar').addEventListener('click', (e) => {
@@ -747,7 +793,7 @@ function renderMenu() {
     const away = V.room.players.filter((p) => !p.bot && p.dev !== V.room.hostDev && (p.standIn || !V.online.has(p.dev)));
     const awayHtml = away.map((p) => `<button class="menu-item ${p.standIn ? 'on' : ''}" data-standin="${p.id}" data-on="${p.standIn ? '' : '1'}">Bot plays for ${escapeHtml(p.name)}<span class="state">${p.standIn ? 'On' : 'Off'}</span></button>`).join('');
     parts.push(`<div class="menu-group"><h4>Host</h4>${liveHtml}${awayHtml}
-      <button class="menu-item danger" data-m="lobby">${solo ? 'Back to game setup (ends this game)' : 'Back to the room (ends this game)'}<span class="state">›</span></button>
+      <button class="menu-item danger" data-m="lobby">Back to game setup (ends this game)<span class="state">›</span></button>
     </div>`);
   }
   parts.push(`<div class="menu-group">${solo

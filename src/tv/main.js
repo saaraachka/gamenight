@@ -135,11 +135,12 @@ function renderLobby(v, P) {
   }
   const hostSeat = room.players.find((p) => p.dev === room.hostDev);
   setHtml($('hostLine'), `${hostSeat ? avatar(hostSeat, v.hostOnline) : ''}<span>Hosted by <b>${escapeHtml(room.hostName || 'the host')}</b></span>`);
-  $('lobbyGame').textContent = P ? `${P.name}${P.native ? ` · ${P.native}` : ''}` : '';
-  $('playerCount').textContent = P ? `${room.players.length}/${P.players.max}` : '';
+  const picked = !!room.chosen;
+  $('lobbyGame').textContent = !picked ? 'Choosing a game…' : P ? `${P.name}${P.native ? ` · ${P.native}` : ''}` : '';
+  $('playerCount').textContent = picked && P ? `${room.players.length}/${P.players.max}` : `${room.players.length}`;
   const online = (p) => p.bot || (p.dev === room.hostDev ? v.hostOnline : v.online.has(p.dev));
   setHtml($('players'), room.players.map((p) => `<li>${avatar(p, online(p))}<span>${escapeHtml(p.name)}</span>${p.dev === room.hostDev ? '<span class="right">host</span>' : room.game && P?.tally ? `<span class="right">${escapeHtml(P.tally(room.game, p.id))}</span>` : ''}</li>`).join(''));
-  $('rules').textContent = P ? P.options.map((o) => `${o.label}: ${o.choices.find(([val]) => val === room.settings[o.key])?.[1] ?? ''}`).join(' · ') : '';
+  $('rules').textContent = picked && P ? P.options.map((o) => `${o.label}: ${o.choices.find(([val]) => val === room.settings[o.key])?.[1] ?? ''}`).join(' · ') : '';
   $('lobbyNote').textContent = `${room.hostName || 'The host'} picks the game and starts it from their phone.`;
 }
 

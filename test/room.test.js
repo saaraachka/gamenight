@@ -230,3 +230,25 @@ test('cats are unique in a room: taken cats are refused, a joiner with a taken c
   assert.equal(new Set(cats()).size, cats().length, 'no two seats share a cat');
   host.close(); a.close();
 });
+
+test('a room opens with no game picked; the host picks, goes back, picks another', async () => {
+  const code = freshCode();
+  const N = net();
+  const H = await device('Host');
+  await N.db.createRoom({ code, game: 'durak', token: 'tok-' + code, hostKey: H.keys.publicJwk, hostName: 'Host' });
+  const host = track(await createHost({ code, token: 'tok-' + code, registry, net: N, store: H.store, me: H.me, keys: H.keys }));
+  const A = await device('Ana');
+  const a = track(await createClient({ code, role: 'player', net: N, me: A.me, keys: A.keys }));
+  await until(() => a.view().status === 'joined', { what: 'Ana seated' });
+  assert.equal(host.view().room.chosen, null);
+  assert.equal(host.start(), 'Pick a game first.');
+  host.setGame('scopa');
+  await until(() => a.view().room.chosen === 'scopa', { what: 'phone sees the pick' });
+  host.unchooseGame();
+  await until(() => a.view().room.chosen === null, { what: 'phone sees the game list again' });
+  host.setGame('durak');
+  assert.equal(host.view().room.chosen, 'durak');
+  assert.equal(host.start(), null);
+  await until(() => a.view().room.phase === 'playing', { what: 'game started' });
+  host.close(); a.close();
+});
