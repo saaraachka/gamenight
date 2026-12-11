@@ -4,7 +4,7 @@
 // Live play needs the network anyway (Supabase); this only covers the shell.
 // Bump CACHE to force every client to drop old files.
 
-const CACHE = 'gn-v1';
+const CACHE = 'gn-v2';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {
@@ -33,7 +33,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  if (/\/(assets|sounds|icons)\//.test(url.pathname) || url.pathname.endsWith('.webmanifest')) {
+  if (/\/(assets|sounds|icons|cats)\//.test(url.pathname) || url.pathname.endsWith('.webmanifest')) {
     e.respondWith((async () => {
       const hit = await caches.match(req);
       if (hit) return hit;

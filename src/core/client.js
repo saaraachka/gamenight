@@ -72,7 +72,7 @@ export async function createClient({ code, role = 'player', net, me, keys, timer
   function hello() {
     timers.clearTimeout(helloTimer);
     if (role !== 'player' || S.status === 'rejected' || S.status === 'closed') return;
-    bus.send({ t: 'hello', dev: me.dev, name, key: keys.publicJwk });
+    bus.send({ t: 'hello', dev: me.dev, name, cat: me.cat || 0, key: keys.publicJwk });
     // Repeat until the host has us (it may be reloading, or busy).
     helloTimer = timers.setTimeout(() => !seated() && hello(), HELLO_RETRY_MS);
   }
@@ -239,6 +239,10 @@ export async function createClient({ code, role = 'player', net, me, keys, timer
     resync() {
       bus.send({ t: 'sync' });
       if (!seated()) hello();
+    },
+    /** Tell the host about a new cat (me.cat has already changed). */
+    setCat() {
+      if (role === 'player' && S.status !== 'rejected' && S.status !== 'closed') bus.send({ t: 'hello', dev: me.dev, name, cat: me.cat || 0, key: keys.publicJwk });
     },
     close() {
       timers.clearTimeout(helloTimer);

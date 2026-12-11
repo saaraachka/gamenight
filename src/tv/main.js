@@ -12,11 +12,12 @@ import { loadNet } from '../core/net/index.js';
 import { createClient } from '../core/client.js';
 import { createSounds } from '../core/sound.js';
 import { keepAwake } from '../core/native.js';
-import { escapeHtml, setHtml, BOT_ICON } from '../core/ui/html.js';
+import { escapeHtml, setHtml } from '../core/ui/html.js';
 import { registry } from '../games/registry.js';
 import qrcode from '../vendor/qrcode.mjs';
 import { ROOT, inviteLink } from '../core/paths.js';
 import { registerServiceWorker } from '../core/sw-register.js';
+import { avatar } from '../core/ui/cats.js';
 
 const $ = (id) => document.getElementById(id);
 const store = createStore();
@@ -121,7 +122,7 @@ function renderLobby(v, P) {
   $('lobbyGame').textContent = P ? `${P.name}${P.native ? ` · ${P.native}` : ''}` : '';
   $('playerCount').textContent = P ? `${room.players.length}/${P.players.max}` : '';
   const online = (p) => p.bot || (p.dev === room.hostDev ? v.hostOnline : v.online.has(p.dev));
-  setHtml($('players'), room.players.map((p) => `<li>${p.bot ? BOT_ICON : `<span class="dot ${online(p) ? 'on' : 'off'}"></span>`}<span>${escapeHtml(p.name)}</span>${p.dev === room.hostDev ? '<span class="right">host</span>' : room.game && P?.tally ? `<span class="right">${escapeHtml(P.tally(room.game, p.id))}</span>` : ''}</li>`).join(''));
+  setHtml($('players'), room.players.map((p) => `<li>${avatar(p, online(p))}<span>${escapeHtml(p.name)}</span>${p.dev === room.hostDev ? '<span class="right">host</span>' : room.game && P?.tally ? `<span class="right">${escapeHtml(P.tally(room.game, p.id))}</span>` : ''}</li>`).join(''));
   $('rules').textContent = P ? P.options.map((o) => `${o.label}: ${o.choices.find(([val]) => val === room.settings[o.key])?.[1] ?? ''}`).join(' · ') : '';
   $('lobbyNote').textContent = `${room.hostName || 'The host'} starts the game from their phone.`;
 }

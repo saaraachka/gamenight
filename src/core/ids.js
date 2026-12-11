@@ -17,6 +17,21 @@ export function randomCode(length = CODE_LENGTH) {
 export const normalizeCode = (code) => String(code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, CODE_LENGTH);
 export const isCode = (code) => new RegExp(`^[A-Z]{${CODE_LENGTH}}$`).test(code || '');
 
+/** Player characters: the cat faces in public/cats, numbered 1..CAT_COUNT. 0 = none. */
+export const CAT_COUNT = 24;
+export function cleanCat(c) {
+  const n = Number(c);
+  return Number.isInteger(n) && n >= 1 && n <= CAT_COUNT ? n : 0;
+}
+/** A random cat, preferring ones nobody in `taken` has yet. */
+export function randomCat(taken = [], rng = Math.random) {
+  const used = new Set(taken);
+  const free = [];
+  for (let i = 1; i <= CAT_COUNT; i++) if (!used.has(i)) free.push(i);
+  const pool = free.length ? free : Array.from({ length: CAT_COUNT }, (_, i) => i + 1);
+  return pool[Math.floor(rng() * pool.length)];
+}
+
 export function cleanName(n, fallback = 'Player') {
   return String(n || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, MAX_NAME) || fallback;
 }

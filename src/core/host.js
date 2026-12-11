@@ -7,7 +7,7 @@
 // injected, so whole games run in Node tests.
 
 import { createKeyring, seal, open, isPublicJwk, keyId } from './seal.js';
-import { cleanName } from './ids.js';
+import { cleanName, cleanCat, randomCat } from './ids.js';
 import { OFFLINE_GRACE_MS, SAVE_EVERY_MS } from './config.js';
 import { emitter } from './net/emitter.js';
 
@@ -48,8 +48,10 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
   R.hostDev = me.dev;
   R.hostName = cleanName(me.name);
   const hostSeat = R.players.find((p) => p.dev === me.dev);
-  if (hostSeat) hostSeat.name = R.hostName;
-  else R.players.unshift({ id: `p${++R.nextPid}`, name: R.hostName, dev: me.dev, bot: null });
+  if (hostSeat) {
+    hostSeat.name = R.hostName;
+    if (cleanCat(me.cat)) hostSeat.cat = cleanCat(me.cat);
+  } else R.players.unshift({ id: `p${++R.nextPid}`, name: R.hostName, dev: me.dev, bot: null, cat: cleanCat(me.cat) || randomCat([], rng) });
   R.keys[me.dev] = keys.publicJwk;
   if (!R.settings[R.gameId]) R.settings[R.gameId] = defaultSettings(plugin());
 
@@ -62,7 +64,7 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
       phase: 'lobby', // lobby | playing | over
       hostDev: me.dev,
       hostName: cleanName(me.name),
-      players: [], // {id, name, dev|null, bot: null|'normal', standIn?: true}
+      players: [], // {id, name, dev|null, bot: null|'normal', cat: 1..24, standIn?: true}
       nextPid: 0,
       settings: {}, // gameId -> {key: value}
       keys: {}, // dev -> public JWK
@@ -137,6 +139,11 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
         if (R.gs && plugin().rename) R.gs = plugin().rename(R.gs, seat.id, name);
         changed = true;
       }
+      const cat = cleanCat(m.cat);
+      if (cat && seat.cat !== cat) {
+        seat.cat = cat;
+        changed = true;
+      }
       if (seat.standIn) {
         delete seat.standIn; // they're back: hand the seat back from the bot
         changed = true;
@@ -146,7 +153,7 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
     if (R.phase !== 'lobby') return reject(dev, 'This game has already started. Ask the host to go back to the lobby so you can join.');
     if (R.players.length >= plugin().players.max) return reject(dev, `The room is full (${plugin().players.max} players for ${plugin().name}).`);
     R.keys[dev] = m.key;
-    R.players.push({ id: `p${++R.nextPid}`, name, dev, bot: null });
+    R.players.push({ id: `p${++R.nextPid}`, name, dev, bot: null, cat: cleanCat(m.cat) || randomCat(takenCats(), rng) });
     ev.emit('joined', name);
     commit();
   }
@@ -210,10 +217,12 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
     return null;
   }
 
+  const takenCats = () => R.players.map((p) => p.cat).filter(Boolean);
+
   function pushBot(P) {
     const used = new Set(R.players.map((p) => p.name));
     const name = (P.botNames || []).find((n) => !used.has(n)) || `Bot ${R.players.length + 1}`;
-    R.players.push({ id: `p${++R.nextPid}`, name, dev: null, bot: 'normal' });
+    R.players.push({ id: `p${++R.nextPid}`, name, dev: null, bot: 'normal', cat: randomCat(takenCats(), rng) });
   }
 
   function start() {
@@ -289,7 +298,7 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
       phase: R.phase,
       hostDev: R.hostDev,
       hostName: R.hostName,
-      players: R.players.map((p) => ({ id: p.id, name: p.name, dev: p.dev, bot: p.bot, standIn: !!p.standIn })),
+      players: R.players.map((p) => ({ id: p.id, name: p.name, dev: p.dev, bot: p.bot, cat: cleanCat(p.cat), standIn: !!p.standIn })),
       settings: settings(),
       game: R.gs ? P.publicView(R.gs) : null,
       seq: R.seq,
@@ -550,6 +559,14 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
       updateDeadline();
       broadcastSoon(0);
       emitChange();
+    },
+    /** The host picked a different cat for themselves. */
+    setCat(c) {
+      const cat = cleanCat(c);
+      const seat = seatOf(me.dev);
+      if (!cat || !seat || seat.cat === cat) return;
+      seat.cat = cat;
+      commit();
     },
     setBotSpeed(f) { speed = f; },
     close() {

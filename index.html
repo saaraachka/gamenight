@@ -25,10 +25,13 @@
       <button id="installBtn" class="chip" hidden>Install app</button>
     </header>
     <div class="home-scroll">
-      <label class="name-row">
-        <span>Your name</span>
-        <input id="nameInput" maxlength="16" autocomplete="nickname" autocorrect="off" placeholder="Name">
-      </label>
+      <div class="name-row">
+        <span>You</span>
+        <div class="me-row">
+          <button id="catBtn" class="cat-btn" type="button" aria-label="Pick your cat"></button>
+          <input id="nameInput" maxlength="16" autocomplete="nickname" autocorrect="off" placeholder="Name" aria-label="Your name">
+        </div>
+      </div>
 
       <div id="resume" class="resume" hidden></div>
 
@@ -52,6 +55,8 @@
     <div class="card-panel">
       <div class="brand small"><span class="brand-mark" aria-hidden="true"></span>Game Night</div>
       <h1 class="invite-title">Join room <span id="inviteCode" class="code-inline"></span></h1>
+      <button id="inviteCat" class="cat-btn big" type="button" aria-label="Pick your cat"></button>
+      <p class="muted small cat-hint">Tap your cat to pick another</p>
       <form id="inviteForm" autocomplete="off">
         <input id="inviteName" maxlength="16" autocomplete="nickname" autocorrect="off" placeholder="Your name" required>
         <button class="btn primary big" type="submit">Join</button>
@@ -104,6 +109,18 @@
     <div class="sheet-panel" role="dialog" aria-label="Menu">
       <div id="sheetBody"></div>
       <button id="sheetClose" class="btn ghost wide">Close</button>
+    </div>
+  </div>
+
+  <!-- Character picker -->
+  <div id="catSheet" class="sheet" hidden>
+    <div class="sheet-panel" role="dialog" aria-label="Pick your cat">
+      <h3>Pick your cat</h3>
+      <div id="catGrid" class="cat-grid" role="radiogroup" aria-label="Cats"></div>
+      <div class="row">
+        <button id="catRandom" class="btn ghost" type="button">Surprise me</button>
+        <button id="catClose" class="btn primary" type="button">Done</button>
+      </div>
     </div>
   </div>
 

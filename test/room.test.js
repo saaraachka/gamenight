@@ -173,3 +173,29 @@ test('mid-game leave hands the seat to a bot; coming back takes it back', async 
   back.close();
   r.host.close();
 });
+
+test('cats: each seat gets a cat; picks travel to the host and everyone else', async () => {
+  const code = freshCode();
+  const N = net();
+  const H = await device('Host');
+  H.me.cat = 7;
+  await N.db.createRoom({ code, game: 'durak', token: 'tok-' + code, hostKey: H.keys.publicJwk, hostName: 'Host' });
+  const host = track(await createHost({ code, token: 'tok-' + code, registry, net: N, store: H.store, me: H.me, keys: H.keys, gameId: 'durak' }));
+  const P = await device('Ana');
+  P.me.cat = 12;
+  const phone = track(await createClient({ code, role: 'player', net: N, me: P.me, keys: P.keys }));
+  await until(() => phone.view().status === 'joined', { what: 'phone seated' });
+  host.addBot();
+  const seat = (v, dev) => v.room.players.find((p) => p.dev === dev);
+  assert.equal(seat(host.view(), H.me.dev).cat, 7);
+  assert.equal(seat(host.view(), P.me.dev).cat, 12);
+  const bot = host.view().room.players.find((p) => p.bot);
+  assert.ok(bot.cat >= 1 && bot.cat <= 24 && ![7, 12].includes(bot.cat), 'bots get a free cat');
+
+  P.me.cat = 3;
+  phone.setCat();
+  await until(() => seat(phone.view(), P.me.dev)?.cat === 3, { what: 'phone cat change seen by the phone' });
+  host.setCat(20);
+  await until(() => seat(phone.view(), H.me.dev)?.cat === 20, { what: 'host cat change seen by the phone' });
+  host.close(); phone.close();
+});

@@ -33,6 +33,9 @@ body.tv.home-bg { background: radial-gradient(120% 80% at 50% 0%, var(--night-2)
 .tv .players li .dot { width: 1.6vh; height: 1.6vh; }
 .tv .players li .right { margin-left: auto; color: var(--ink-dim); font-size: 2.2vh; }
 .tv .players .bot-icon { width: 3.2vh; height: 3.2vh; }
+.tv .players .avatar { width: 6vh; height: 6vh; }
+.tv .players .avatar .dot { right: 0; bottom: 0.2vh; }
+.tv .players .avatar .bot-badge { width: 2.4vh; height: 2.4vh; }
 .tv-side p { margin: 0; font-size: 2.4vh; }
 
 .tv-game { position: fixed; inset: 0; }

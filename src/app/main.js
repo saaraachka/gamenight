@@ -5,14 +5,15 @@
 import '../styles/shell.css';
 import '../styles/cards.css';
 import { APP_NAME, NET, SLOT, params } from '../core/config.js';
-import { createStore, deviceId, randomCode, randomToken, normalizeCode, isCode, cleanName } from '../core/ids.js';
+import { createStore, deviceId, randomCode, randomToken, normalizeCode, isCode, cleanName, cleanCat, randomCat } from '../core/ids.js';
+import { catImg, catGrid, avatar } from '../core/ui/cats.js';
 import { deviceKeys, cryptoAvailable } from '../core/seal.js';
 import { loadNet } from '../core/net/index.js';
 import { createHost } from '../core/host.js';
 import { createClient } from '../core/client.js';
 import { createSounds } from '../core/sound.js';
 import { haptics, notifications, notifyTurn, shareInvite, copyText, keepAwake, install, isStandalone, isIOS } from '../core/native.js';
-import { escapeHtml, setHtml, BOT_ICON, confirmTwice } from '../core/ui/html.js';
+import { escapeHtml, setHtml, confirmTwice } from '../core/ui/html.js';
 import { registry, COMING_SOON } from '../games/registry.js';
 import { registerServiceWorker } from '../core/sw-register.js';
 import qrcode from '../vendor/qrcode.mjs';
@@ -22,7 +23,7 @@ const $ = (id) => document.getElementById(id);
 const store = createStore();
 const sfx = createSounds({ storageKey: 'gn:sound' });
 
-let me = null; // {dev, name}
+let me = null; // {dev, name, cat}
 let keys = null;
 let net = null;
 let session = null; // host or client api
@@ -92,7 +93,8 @@ async function boot() {
     return message({ title: 'Needs a secure connection', text: 'Open Game Night over https (or localhost) so it can keep your cards private.', icon: 'bad' });
   }
   keys = await deviceKeys(store);
-  me = { dev: deviceId(store), name: store.get('name', '') };
+  me = { dev: deviceId(store), name: store.get('name', ''), cat: cleanCat(store.get('cat')) };
+  if (!me.cat) store.set('cat', (me.cat = randomCat())); // a random cat to start; tap it to pick another
   net = await loadNet();
   $('boot').hidden = true;
   setupHome();
@@ -115,6 +117,44 @@ async function boot() {
   showHome();
 }
 
+// ------------------------------------------------------------------ cats
+
+function renderMyCat() {
+  for (const id of ['catBtn', 'inviteCat']) $(id).innerHTML = catImg(me.cat);
+}
+
+function setCat(n) {
+  const c = cleanCat(n);
+  if (!c || c === me.cat) return;
+  me.cat = c;
+  store.set('cat', c);
+  renderMyCat();
+  $('catGrid').innerHTML = catGrid(me.cat);
+  session?.setCat?.(c); // in a room: the host updates the seat
+}
+
+function openCatPicker() {
+  $('catGrid').innerHTML = catGrid(me.cat);
+  $('catSheet').hidden = false;
+  $('catGrid').querySelector('[aria-checked="true"]')?.scrollIntoView({ block: 'nearest' });
+}
+
+function setupCats() {
+  renderMyCat();
+  $('catBtn').addEventListener('click', openCatPicker);
+  $('inviteCat').addEventListener('click', openCatPicker);
+  $('catGrid').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-cat]');
+    if (b) setCat(b.dataset.cat);
+  });
+  $('catRandom').addEventListener('click', () => {
+    const taken = (V?.room?.players || []).filter((p) => p.dev !== me.dev).map((p) => p.cat);
+    setCat(randomCat([...taken, me.cat]));
+  });
+  $('catClose').addEventListener('click', () => ($('catSheet').hidden = true));
+  $('catSheet').addEventListener('click', (e) => { if (e.target.id === 'catSheet') $('catSheet').hidden = true; });
+}
+
 function setName(n) {
   me.name = cleanName(n, '');
   store.set('name', me.name);
@@ -126,6 +166,7 @@ function setName(n) {
 function setupHome() {
   $('nameInput').value = me.name;
   $('nameInput').addEventListener('input', (e) => setName(e.target.value));
+  setupCats();
   $('tvUrl').textContent = tvUrl().replace(/^https?:\/\//, '');
 
   const tiles = registry.list().map((g) => `
@@ -365,7 +406,7 @@ function renderLobby(v, P) {
     return v.online.has(p.dev);
   };
   const rows = room.players.map((p) => {
-    const icon = p.bot ? BOT_ICON : `<span class="dot ${online(p) ? 'on' : 'off'}"></span>`;
+    const icon = avatar(p, online(p), { editable: p.id === v.you });
     const tags = [p.dev === room.hostDev ? 'host' : '', p.id === v.you ? 'you' : ''].filter(Boolean).join(', ');
     const tally = room.game && P.tally ? P.tally(room.game, p.id) : ''; // e.g. "durak ×2" from the last game
     const kick = host && p.dev !== room.hostDev ? `<button class="kick" data-kick="${p.id}" aria-label="Remove ${escapeHtml(p.name)}">✕</button>` : '';
@@ -432,6 +473,7 @@ $('lobby').addEventListener('click', (e) => {
   }
   switch (b.dataset.do) {
     case 'bot': return session.addBot();
+    case 'cat': return openCatPicker();
     case 'start': {
       unlockAudio();
       const err = session.start();
