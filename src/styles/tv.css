@@ -26,6 +26,9 @@ body.tv.home-bg { background: radial-gradient(120% 80% at 50% 0%, var(--night-2)
 .tv .big-code span { width: 8.5vh; height: 11.5vh; font-size: 7vh; border-radius: 1.2vh; display: grid; place-items: center; background: #fbf7ee; color: #16181d; font-weight: 900; box-shadow: 0 0.6vh 1.4vh rgba(0,0,0,.35); }
 .tv .big-code span:nth-child(odd) { color: #cf2234; }
 .tv-side { display: grid; gap: 2vh; align-content: center; }
+.tv-host { display: flex; align-items: center; gap: 1.4vh; font-size: 2.6vh; font-weight: 700; color: var(--ink-dim); margin-bottom: 0.6vh; }
+.tv-host .avatar { width: 6vh; height: 6vh; }
+.tv-host b { color: var(--ink); }
 .tv-game-name { font-size: 5.6vh; font-weight: 900; }
 .tv-side h2 { margin: 0; font-size: 3.4vh; }
 .tv .players { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.1vh; }

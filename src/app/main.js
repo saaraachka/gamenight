@@ -25,7 +25,10 @@ const sfx = createSounds({ storageKey: 'gn:sound' });
 
 let me = null; // {dev, name, cat}
 let keys = null;
-let net = null;
+let net = null; // Supabase (rooms with friends)
+let soloNet = null; // in-browser bus (solo games: no network needed)
+let solo = false; // the current session is a solo game
+let hubMode = 'solo'; // which button opened the game hub
 let session = null; // host or client api
 let V = null; // latest view model
 let gameView = null; // the game's phone view
@@ -107,7 +110,7 @@ async function boot() {
     if (params.get('name')) setName(params.get('name'));
     return createRoom(params.get('host'), normalizeCode(params.get('code')));
   }
-  if (saved && (!joinCode || joinCode === saved.code)) return enterRoom(saved.code, saved.role);
+  if (saved && (!joinCode || joinCode === saved.code)) return enterRoom(saved.code, saved.role, undefined, { solo: !!saved.solo });
   if (isCode(joinCode)) {
     if (store.get(`host:${joinCode}`)?.token) return enterRoom(joinCode, 'host');
     if (params.get('name')) setName(params.get('name'));
@@ -119,22 +122,56 @@ async function boot() {
 
 // ------------------------------------------------------------------ cats
 
+let catPending = 0; // when we last asked the host for a new cat
+
 function renderMyCat() {
   for (const id of ['catBtn', 'inviteCat']) $(id).innerHTML = catImg(me.cat);
+}
+
+/** cat -> name for every cat someone else in this room has. */
+function takenCats() {
+  const taken = new Map();
+  for (const p of V?.room?.players || []) if (p.cat && p.dev !== me.dev) taken.set(p.cat, p.name);
+  return taken;
+}
+
+function renderCatGrid() {
+  $('catGrid').innerHTML = catGrid(me.cat, takenCats());
 }
 
 function setCat(n) {
   const c = cleanCat(n);
   if (!c || c === me.cat) return;
+  if (takenCats().has(c)) return toast(`${takenCats().get(c)} has that cat`, 'bad');
   me.cat = c;
   store.set('cat', c);
   renderMyCat();
-  $('catGrid').innerHTML = catGrid(me.cat);
-  session?.setCat?.(c); // in a room: the host updates the seat
+  renderCatGrid();
+  if (session?.setCat) {
+    catPending = Date.now();
+    session.setCat(c); // the host has the final say: cats are unique per room
+  }
+}
+
+/** The host decides our cat (it may have been taken when we joined). Follow it,
+ *  unless we've just asked for a different one and the answer isn't back yet. */
+function syncMyCat(prev, v) {
+  const seat = v.room?.players?.find((p) => p.dev === me.dev);
+  if (!seat?.cat || seat.cat === me.cat) {
+    if (seat?.cat === me.cat) catPending = 0;
+    return;
+  }
+  if (catPending && Date.now() - catPending < 3000) return;
+  const wasSeated = prev?.room?.players?.some((p) => p.dev === me.dev);
+  if (!wasSeated && me.cat) toast('Someone already had your cat, so you got this one. Tap it to change.');
+  me.cat = seat.cat;
+  store.set('cat', me.cat);
+  catPending = 0;
+  renderMyCat();
 }
 
 function openCatPicker() {
-  $('catGrid').innerHTML = catGrid(me.cat);
+  renderCatGrid();
   $('catSheet').hidden = false;
   $('catGrid').querySelector('[aria-checked="true"]')?.scrollIntoView({ block: 'nearest' });
 }
@@ -147,10 +184,7 @@ function setupCats() {
     const b = e.target.closest('[data-cat]');
     if (b) setCat(b.dataset.cat);
   });
-  $('catRandom').addEventListener('click', () => {
-    const taken = (V?.room?.players || []).filter((p) => p.dev !== me.dev).map((p) => p.cat);
-    setCat(randomCat([...taken, me.cat]));
-  });
+  $('catRandom').addEventListener('click', () => setCat(randomCat([...takenCats().keys(), me.cat])));
   $('catClose').addEventListener('click', () => ($('catSheet').hidden = true));
   $('catSheet').addEventListener('click', (e) => { if (e.target.id === 'catSheet') $('catSheet').hidden = true; });
 }
@@ -169,25 +203,17 @@ function setupHome() {
   setupCats();
   $('tvUrl').textContent = tvUrl().replace(/^https?:\/\//, '');
 
-  const tiles = registry.list().map((g) => `
-    <button class="game-tile" data-game="${g.id}" style="--tile-felt:${g.theme.felt}">
-      <span class="gt-players">${g.players.min}–${g.players.max}</span>
-      <span class="gt-icon">${g.theme.icon}</span>
-      <span class="gt-name">${escapeHtml(g.name)}${g.native ? `<span class="gt-native">${escapeHtml(g.native)}</span>` : ''}</span>
-      <span class="gt-blurb">${escapeHtml(g.blurb)}</span>
-    </button>`);
-  const soon = COMING_SOON.map((g) => `
-    <div class="game-tile soon" style="--tile-felt:${g.felt}" aria-disabled="true">
-      <span class="gt-players">Soon</span>
-      <span class="gt-icon">${g.icon}</span>
-      <span class="gt-name">${escapeHtml(g.name)}${g.native ? `<span class="gt-native">${escapeHtml(g.native)}</span>` : ''}</span>
-      <span class="gt-blurb">${escapeHtml(g.blurb)}</span>
-    </div>`);
-  $('gameGrid').innerHTML = tiles.join('') + soon.join('');
-  $('gameGrid').addEventListener('click', (e) => {
+  $('soloBtn').addEventListener('click', () => showHub('solo'));
+  $('roomBtn').addEventListener('click', () => {
+    if (!requireName()) return;
+    showHub('room');
+  });
+  $('hubBack').addEventListener('click', () => { setUrl({}); showHome(); });
+  $('hubGrid').addEventListener('click', (e) => {
     const t = e.target.closest('[data-game]');
     if (!t) return;
-    if (!requireName()) return;
+    if (hubMode === 'solo') return createSolo(t.dataset.game);
+    if (!requireName()) return showHome();
     createRoom(t.dataset.game);
   });
 
@@ -215,6 +241,35 @@ function setupHome() {
   renderInstall();
   $('installBtn').addEventListener('click', () => install.prompt());
   $('iosHint').hidden = !(isIOS() && !isStandalone());
+}
+
+function gameTiles() {
+  const tiles = registry.list().map((g) => `
+    <button class="game-tile" data-game="${g.id}" style="--tile-felt:${g.theme.felt}">
+      <span class="gt-players">${hubMode === 'solo' ? `${Math.max(0, g.players.min - 1)}+ bot${g.players.min - 1 === 1 ? '' : 's'}` : `${g.players.min}–${g.players.max}`}</span>
+      <span class="gt-icon">${g.theme.icon}</span>
+      <span class="gt-name">${escapeHtml(g.name)}${g.native ? `<span class="gt-native">${escapeHtml(g.native)}</span>` : ''}</span>
+      <span class="gt-blurb">${escapeHtml(g.blurb)}</span>
+    </button>`);
+  const soon = COMING_SOON.map((g) => `
+    <div class="game-tile soon" style="--tile-felt:${g.felt}" aria-disabled="true">
+      <span class="gt-players">Soon</span>
+      <span class="gt-icon">${g.icon}</span>
+      <span class="gt-name">${escapeHtml(g.name)}${g.native ? `<span class="gt-native">${escapeHtml(g.native)}</span>` : ''}</span>
+      <span class="gt-blurb">${escapeHtml(g.blurb)}</span>
+    </div>`);
+  return tiles.join('') + soon.join('');
+}
+
+/** The game hub, for a solo game or for opening a room. */
+function showHub(mode) {
+  hubMode = mode;
+  $('hubTitle').textContent = mode === 'solo' ? 'Play solo' : 'Start a room';
+  $('hubNote').textContent = mode === 'solo'
+    ? 'Pick a game. Bots fill the seats you need; add more before you start.'
+    : 'Pick a game to open the room with. Once everyone\'s in, you can switch to any game that fits the group.';
+  $('hubGrid').innerHTML = gameTiles();
+  show('hub');
 }
 
 function requireName() {
@@ -277,17 +332,36 @@ async function createRoom(gameId, wantedCode = '') {
   enterRoom(code, 'host', gameId);
 }
 
-async function enterRoom(code, role, gameId) {
+/** A game on this phone only: the phone hosts over an in-browser bus, with
+ *  enough bots to play. Nothing goes over the network. */
+async function createSolo(gameId) {
+  message({ title: 'Setting up…' });
+  unlockAudio();
+  soloNet ||= await loadNet('local');
+  const code = randomCode();
+  const token = randomToken(24);
+  await soloNet.db.createRoom({ code, game: gameId, token, hostKey: keys.publicJwk, hostName: me.name || 'You' });
+  store.set(`host:${code}`, { token });
+  await enterRoom(code, 'host', gameId, { solo: true });
+  const P = registry.get(gameId);
+  if (session && P) while (session.view().room.players.length < P.players.min) session.addBot();
+}
+
+async function enterRoom(code, role, gameId, opts = {}) {
   closeSession();
-  message({ title: `Joining ${code}…` });
-  store.set('session', { code, role });
-  store.set('lastRoom', { code, role, at: Date.now() });
-  setUrl({ room: code });
+  solo = !!opts.solo;
+  document.body.classList.toggle('solo', solo);
+  message({ title: solo ? 'Setting up…' : `Joining ${code}…` });
+  store.set('session', { code, role, solo });
+  if (!solo) store.set('lastRoom', { code, role, at: Date.now() });
+  setUrl(solo ? {} : { room: code });
+  const useNet = solo ? (soloNet ||= await loadNet('local')) : net;
+  const meHere = solo && !me.name ? { ...me, name: 'You' } : me;
   try {
     if (role === 'host') {
       const token = store.get(`host:${code}`)?.token;
-      if (!token) return enterRoom(code, 'player');
-      session = await createHost({ code, token, registry, net, store, me, keys, gameId });
+      if (!token) return solo ? leaveToHome() : enterRoom(code, 'player');
+      session = await createHost({ code, token, registry, net: useNet, store, me: meHere, keys, gameId });
     } else {
       session = await createClient({ code, role: 'player', net, me, keys });
       session.on('error', (msg) => {
@@ -303,7 +377,7 @@ async function enterRoom(code, role, gameId) {
   if (role === 'host') {
     session.on('joined', (name) => toast(`${name} joined`));
     // Test bench only: ?botspeed=0.1 makes bots move ten times faster.
-    if (NET === 'local' && Number(params.get('botspeed')) > 0) session.setBotSpeed(Number(params.get('botspeed')));
+    if ((NET === 'local' || solo) && Number(params.get('botspeed')) > 0) session.setBotSpeed(Number(params.get('botspeed')));
   }
   keepAwake(true);
   onUpdate(session.view());
@@ -315,13 +389,24 @@ function closeSession() {
   V = null;
   destroyGameView();
   keepAwake(false);
+  $('catSheet').hidden = true;
 }
 
 function leaveToHome() {
+  const wasSolo = solo;
   closeSession();
+  solo = false;
+  document.body.classList.remove('solo');
   store.del('session');
   setUrl({});
-  showHome();
+  if (wasSolo) showHub('solo');
+  else showHome();
+}
+
+/** Solo: close the game and go back to the game hub. */
+async function quitSolo() {
+  await session?.endRoom?.();
+  leaveToHome();
 }
 
 // Back in the foreground: make sure we're current.
@@ -365,6 +450,8 @@ function onUpdate(v) {
   const inLobby = v.room.phase === 'lobby';
   $('lobby').hidden = !inLobby;
   $('stage').hidden = inLobby;
+  syncMyCat(prev, v);
+  if (!$('catSheet').hidden) renderCatGrid();
   if (inLobby) {
     destroyGameView();
     renderLobby(v, P);
@@ -407,7 +494,7 @@ function renderLobby(v, P) {
   };
   const rows = room.players.map((p) => {
     const icon = avatar(p, online(p), { editable: p.id === v.you });
-    const tags = [p.dev === room.hostDev ? 'host' : '', p.id === v.you ? 'you' : ''].filter(Boolean).join(', ');
+    const tags = [p.dev === room.hostDev && !solo ? 'host' : '', p.id === v.you ? 'you' : ''].filter(Boolean).join(', ');
     const tally = room.game && P.tally ? P.tally(room.game, p.id) : ''; // e.g. "durak ×2" from the last game
     const kick = host && p.dev !== room.hostDev ? `<button class="kick" data-kick="${p.id}" aria-label="Remove ${escapeHtml(p.name)}">✕</button>` : '';
     return `<li class="${p.id === v.you ? 'me' : ''}">${icon}<span class="pname">${escapeHtml(p.name)}</span>${tags ? `<small>(${tags})</small>` : ''}<span class="right">${escapeHtml(tally)}</span>${kick}</li>`;
@@ -415,9 +502,11 @@ function renderLobby(v, P) {
   const fill = !!P.players.fillWithBots; // e.g. Mahjong: empty seats get bots at Start
   for (let i = n; i < P.players.min; i++) rows.push(`<li class="empty">${fill ? 'Empty seat · a bot will sit here' : 'Waiting for players…'}</li>`);
 
+  // A room plays any game that fits the group; the host switches between them.
+  const fits = (g) => n <= g.players.max && (n >= g.players.min || !!g.players.fillWithBots);
   const games = registry.list();
-  const gameSwitch = host && games.length > 1
-    ? `<div class="panel"><h3>Game</h3><div class="game-switch">${games.map((g) => `<button class="chip" data-game="${g.id}" aria-checked="${g.id === room.gameId}">${escapeHtml(g.name)}</button>`).join('')}</div></div>`
+  const gameSwitch = !solo && games.length > 1
+    ? `<div class="panel"><h3><span>Game</span>${host ? '<small class="muted">tap to switch</small>' : ''}</h3><div class="room-games ${host ? '' : 'readonly'}" role="radiogroup" aria-label="Game">${games.map((g) => `<button class="room-game ${fits(g) ? '' : 'unfit'}" style="--tile-felt:${g.theme.felt}" data-game="${g.id}" role="radio" aria-checked="${g.id === room.gameId}"><span class="gt-icon">${g.theme.icon}</span>${escapeHtml(g.name)}<small>${fits(g) ? `${g.players.min}–${g.players.max} players` : n > g.players.max ? `max ${g.players.max}` : `needs ${g.players.min}`}</small></button>`).join('')}</div></div>`
     : '';
 
   const opts = P.options.map((o) => {
@@ -434,26 +523,36 @@ function renderLobby(v, P) {
     actions = `<div class="lobby-actions">
       <button class="btn ghost" data-do="bot" ${n >= P.players.max ? 'disabled' : ''}>＋ Add a bot</button>
       <button class="btn primary big" data-do="start" ${canStart ? '' : 'disabled'}>Start ${escapeHtml(P.name)}${fill && short > 0 ? ` · ${short} bot${short === 1 ? '' : 's'} fill in` : ''}</button>
-      <p class="lobby-note">${fill && short > 0 ? `${P.name} is for ${P.players.min}. Bots take any empty seats when you start.` : n < P.players.min ? `${P.name} needs ${P.players.min} to ${P.players.max} players. Short on people? Add a bot.` : n > P.players.max ? `Too many players for ${P.name} (max ${P.players.max}).` : 'Everyone in? Start when ready.'}</p>
+      <p class="lobby-note">${fill && short > 0 ? `${P.name} is for ${P.players.min}. Bots take any empty seats when you start.` : n < P.players.min ? `${P.name} needs ${P.players.min} to ${P.players.max} players. ${solo ? 'Add a bot.' : 'Short on people? Add a bot.'}` : n > P.players.max ? `Too many players for ${P.name} (max ${P.players.max}). Remove someone or pick another game.` : solo ? 'Ready when you are.' : 'Everyone in? Start when ready.'}</p>
     </div>`;
   } else {
     actions = `<p class="lobby-note">Waiting for ${escapeHtml(room.hostName || 'the host')} to start…</p>`;
   }
 
-  const html = `<div class="lobby-inner">
+  const playersPanel = `<div class="panel"><h3><span>Players</span><span>${n}/${P.players.max}</span></h3><ul class="players">${rows.join('')}</ul></div>`;
+  const rulesPanel = `<div class="panel"><h3><span>Rules</span>${P.howTo ? '<button class="link-btn" data-do="how">How to play</button>' : ''}</h3>${opts}</div>`;
+  const html = solo
+    ? `<div class="lobby-inner">
+    <button class="btn ghost back-btn" data-do="solo-back">‹ Games</button>
+    <div class="solo-head" style="--tile-felt:${P.theme.felt}"><span class="gt-icon">${P.theme.icon}</span><h2>${escapeHtml(P.name)}</h2></div>
+    ${playersPanel}
+    ${rulesPanel}
+    ${actions}
+  </div>`
+    : `<div class="lobby-inner">
     <div class="lobby-hero">
-      <div class="lh-game">${escapeHtml(P.name)} · room code</div>
+      <div class="lh-game">Room code · hosted by ${escapeHtml(room.hostName || 'the host')}</div>
       <div class="big-code">${[...v.code].map((c) => `<span>${c}</span>`).join('')}</div>
       <div class="invite-row">
         <button class="btn primary" data-do="share">Invite friends</button>
         <button class="btn ghost" data-do="qr">Show QR</button>
       </div>
     </div>
-    <div class="panel"><h3><span>Players</span><span>${n}/${P.players.max}</span></h3><ul class="players">${rows.join('')}</ul></div>
+    ${playersPanel}
     ${gameSwitch}
-    <div class="panel"><h3><span>Rules</span>${P.howTo ? '<button class="link-btn" data-do="how">How to play</button>' : ''}</h3>${opts}</div>
+    ${rulesPanel}
     ${actions}
-    <p class="tv-hint">Optional TV: open <b>${escapeHtml(tvUrl().replace(/^https?:\/\//, ''))}</b> and enter <b>${v.code}</b>.${v.tvCount ? ` <span class="dot on"></span> TV connected` : ''}</p>
+    <p class="tv-hint">Got a TV? Open <b>${escapeHtml(tvUrl().replace(/^https?:\/\//, ''))}</b> and enter <b>${v.code}</b>.${v.tvCount ? ` <span class="dot on"></span> TV connected` : ''}</p>
     ${host && v.dbMissing ? '<p class="tv-hint">Heads-up: the database isn\'t set up yet, so rooms aren\'t saved online. Play works; run <b>supabase/schema.sql</b> to enable refresh recovery.</p>' : ''}
     <button class="btn ghost" data-do="leave">${host ? 'Close room' : 'Leave room'}</button>
   </div>`;
@@ -474,6 +573,7 @@ $('lobby').addEventListener('click', (e) => {
   switch (b.dataset.do) {
     case 'bot': return session.addBot();
     case 'cat': return openCatPicker();
+    case 'solo-back': return quitSolo();
     case 'start': {
       unlockAudio();
       const err = session.start();
@@ -594,14 +694,14 @@ function renderOverBar(v) {
   bar.hidden = !over && !between;
   if (between) {
     return setHtml(bar, v.isHost
-      ? `<button class="btn primary" data-do="next">${escapeHtml(I.label)}</button><button class="btn ghost" data-do="lobby">Back to lobby</button>`
+      ? `<button class="btn primary" data-do="next">${escapeHtml(I.label)}</button><button class="btn ghost" data-do="lobby">${solo ? 'Setup' : 'Back to room'}</button>`
       : `<div class="waiting">Waiting for ${escapeHtml(v.room.hostName || 'the host')} ${escapeHtml(I.waiting || 'to carry on')}…</div>`);
   }
   if (!over) return;
   // Games where every hand stands alone (Mahjong) can call it "Next hand".
   const A = registry.get(v.room.gameId)?.again || { label: 'Deal again', waiting: 'to deal again' };
   setHtml(bar, v.isHost
-    ? `<button class="btn primary" data-do="again">${escapeHtml(A.label)}</button><button class="btn ghost" data-do="lobby">Back to lobby</button>`
+    ? `<button class="btn primary" data-do="again">${escapeHtml(A.label)}</button><button class="btn ghost" data-do="lobby">${solo ? 'Setup' : 'Back to room'}</button>`
     : `<div class="waiting">Waiting for ${escapeHtml(v.room.hostName || 'the host')} ${escapeHtml(A.waiting)}…</div>`);
 }
 $('overBar').addEventListener('click', (e) => {
@@ -632,7 +732,11 @@ function renderMenu() {
     <button class="menu-item ${haptics.enabled ? 'on' : ''}" data-m="haptics">Vibration<span class="state">${haptics.enabled ? 'On' : 'Off'}</span></button>
     <button class="menu-item ${notifications.wanted ? 'on' : ''}" data-m="notify">Notify me when it's my turn<span class="state">${notifications.wanted ? (notifications.state === 'denied' ? 'Blocked' : 'On') : 'Off'}</span></button>
   </div>`);
-  parts.push(`<div class="menu-group"><h4>Room ${V.code}</h4>
+  parts.push(solo
+    ? `<div class="menu-group"><h4>${escapeHtml(P.name)}</h4>
+    ${P.howTo ? `<button class="menu-item" data-m="how">How to play ${escapeHtml(P.name)}<span class="state">›</span></button>` : ''}
+  </div>`
+    : `<div class="menu-group"><h4>Room ${V.code}</h4>
     <button class="menu-item" data-m="invite">Invite friends<span class="state">›</span></button>
     <button class="menu-item" data-m="qr">Show QR code<span class="state">›</span></button>
     ${P.howTo ? `<button class="menu-item" data-m="how">How to play ${escapeHtml(P.name)}<span class="state">›</span></button>` : ''}
@@ -643,10 +747,12 @@ function renderMenu() {
     const away = V.room.players.filter((p) => !p.bot && p.dev !== V.room.hostDev && (p.standIn || !V.online.has(p.dev)));
     const awayHtml = away.map((p) => `<button class="menu-item ${p.standIn ? 'on' : ''}" data-standin="${p.id}" data-on="${p.standIn ? '' : '1'}">Bot plays for ${escapeHtml(p.name)}<span class="state">${p.standIn ? 'On' : 'Off'}</span></button>`).join('');
     parts.push(`<div class="menu-group"><h4>Host</h4>${liveHtml}${awayHtml}
-      <button class="menu-item danger" data-m="lobby">Back to lobby (ends this game)<span class="state">›</span></button>
+      <button class="menu-item danger" data-m="lobby">${solo ? 'Back to game setup (ends this game)' : 'Back to the room (ends this game)'}<span class="state">›</span></button>
     </div>`);
   }
-  parts.push(`<div class="menu-group">${host
+  parts.push(`<div class="menu-group">${solo
+    ? '<button class="menu-item danger" data-m="quit">Quit to games<span class="state">›</span></button>'
+    : host
     ? '<button class="menu-item danger" data-m="end">Close the room for everyone<span class="state">›</span></button>'
     : '<button class="menu-item danger" data-m="leave">Leave room<span class="state">›</span></button>'}</div>`);
   setHtml($('sheetBody'), parts.join(''));
@@ -694,6 +800,10 @@ $('sheet').addEventListener('click', async (e) => {
       if (!confirmTwice(b, 'Tap again to end this game')) return;
       $('sheet').hidden = true;
       return session.toLobby();
+    case 'quit':
+      if (V.room.phase !== 'lobby' && !confirmTwice(b, 'Tap again to quit this game')) return;
+      $('sheet').hidden = true;
+      return quitSolo();
     case 'end':
       if (!confirmTwice(b, 'Tap again: close for everyone')) return;
       $('sheet').hidden = true;

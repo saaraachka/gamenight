@@ -38,7 +38,11 @@ function show(id) {
 async function boot() {
   registerServiceWorker();
   net = await loadNet();
-  const code = normalizeCode(params.get('room') || params.get('code'));
+  // A bookmark of /tv/ always opens the code screen (last code filled in).
+  // ?room=ABCD still opens a room directly; a reload reconnects to the same one.
+  let live = '';
+  try { live = sessionStorage.getItem('gn:tvLive') || ''; } catch {}
+  const code = normalizeCode(params.get('room') || params.get('code') || live);
   $('enterCode').value = code || store.get('tvRoom', '') || '';
   $('enterCode').addEventListener('input', (e) => (e.target.value = normalizeCode(e.target.value)));
   $('enterForm').addEventListener('submit', (e) => {
@@ -47,12 +51,18 @@ async function boot() {
     if (!isCode(c)) return ($('enterError').textContent = 'Room codes are 4 letters.');
     connect(c);
   });
-  $('waitBack').addEventListener('click', () => {
+  const toEnter = () => {
     client?.close();
     client = null;
-    store.del('tvRoom');
+    destroyTable();
+    try { sessionStorage.removeItem('gn:tvLive'); } catch {}
+    $('roomBtn').hidden = true;
+    $('paused').hidden = true;
     show('enter');
-  });
+    $('enterCode').select();
+  };
+  $('waitBack').addEventListener('click', toEnter);
+  $('roomBtn').addEventListener('click', toEnter);
   if (isCode(code)) connect(code);
   else {
     show('enter');
@@ -64,9 +74,12 @@ async function connect(code) {
   client?.close();
   destroyTable();
   store.set('tvRoom', code);
+  try { sessionStorage.setItem('gn:tvLive', code); } catch {}
   const u = new URL(location.href);
-  u.searchParams.set('room', code);
-  history.replaceState(null, '', u);
+  u.searchParams.delete('room');
+  u.searchParams.delete('code');
+  history.replaceState(null, '', u); // keep the address bookmarkable
+  $('roomBtn').hidden = false;
   $('waitTitle').textContent = `Connecting to ${code}…`;
   $('waitText').textContent = '';
   show('wait');
@@ -86,6 +99,7 @@ function onUpdate(v) {
     $('waitTitle').textContent = 'The room has closed';
     $('waitText').textContent = 'Thanks for playing!';
     store.del('tvRoom');
+    try { sessionStorage.removeItem('gn:tvLive'); } catch {}
     return show('wait');
   }
   if (!v.room) {
@@ -119,12 +133,14 @@ function renderLobby(v, P) {
     $('bigCode').innerHTML = [...v.code].map((c) => `<span>${c}</span>`).join('');
     qrFor = v.code;
   }
+  const hostSeat = room.players.find((p) => p.dev === room.hostDev);
+  setHtml($('hostLine'), `${hostSeat ? avatar(hostSeat, v.hostOnline) : ''}<span>Hosted by <b>${escapeHtml(room.hostName || 'the host')}</b></span>`);
   $('lobbyGame').textContent = P ? `${P.name}${P.native ? ` · ${P.native}` : ''}` : '';
   $('playerCount').textContent = P ? `${room.players.length}/${P.players.max}` : '';
   const online = (p) => p.bot || (p.dev === room.hostDev ? v.hostOnline : v.online.has(p.dev));
   setHtml($('players'), room.players.map((p) => `<li>${avatar(p, online(p))}<span>${escapeHtml(p.name)}</span>${p.dev === room.hostDev ? '<span class="right">host</span>' : room.game && P?.tally ? `<span class="right">${escapeHtml(P.tally(room.game, p.id))}</span>` : ''}</li>`).join(''));
   $('rules').textContent = P ? P.options.map((o) => `${o.label}: ${o.choices.find(([val]) => val === room.settings[o.key])?.[1] ?? ''}`).join(' · ') : '';
-  $('lobbyNote').textContent = `${room.hostName || 'The host'} starts the game from their phone.`;
+  $('lobbyNote').textContent = `${room.hostName || 'The host'} picks the game and starts it from their phone.`;
 }
 
 function destroyTable() {
@@ -154,6 +170,7 @@ function renderGame(v, P) {
   prevPublic = v.room.game;
   $('cornerGame').textContent = P.name;
   $('cornerCode').textContent = v.code;
+  $('cornerHost').textContent = v.room.hostName || '';
 }
 
 // TVs and browsers keep audio locked until someone presses a button.

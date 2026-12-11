@@ -145,7 +145,7 @@ input:focus { box-shadow: inset 0 0 0 2px var(--accent); }
   transition: transform 0.1s;
 }
 .game-tile:active { transform: scale(0.97); }
-.game-tile .gt-icon { font-size: 28px; line-height: 1; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background: #fbf7ee; color: #16181d; box-shadow: 3px 3px 0 rgba(0,0,0,.25); }
+.game-tile .gt-icon, .room-game .gt-icon, .solo-head .gt-icon { font-size: 28px; line-height: 1; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background: #fbf7ee; color: #16181d; box-shadow: 3px 3px 0 rgba(0,0,0,.25); }
 .game-tile .gt-name { font-size: 19px; font-weight: 900; }
 .game-tile .gt-native { font-size: 13px; color: var(--ink-dim); font-weight: 700; margin-left: 4px; }
 .game-tile .gt-blurb { font-size: 13px; color: var(--ink-dim); line-height: 1.3; }
@@ -190,6 +190,28 @@ input:focus { box-shadow: inset 0 0 0 2px var(--accent); }
 .players li small { color: var(--ink-dim); font-weight: 600; }
 .players li .right { margin-left: auto; color: var(--ink-dim); font-size: 14px; font-weight: 600; white-space: nowrap; }
 .players li .kick { margin-left: 6px; width: 34px; height: 34px; border-radius: 50%; background: rgba(0,0,0,.2); color: var(--ink-dim); }
+/* home modes and the game hub */
+.mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0 6px; }
+.mode-card { display: grid; gap: 6px; align-content: start; text-align: left; min-height: 150px; padding: 16px; border-radius: 18px; background: linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); box-shadow: 0 8px 22px rgba(0,0,0,.3), inset 0 0 0 1px rgba(255,255,255,.1); transition: transform .1s; }
+.mode-card:active { transform: scale(0.97); }
+.mode-card svg { width: 34px; height: 34px; color: var(--accent); }
+.mode-card b { font-size: 20px; }
+.mode-card span { font-size: 13px; color: var(--ink-dim); font-weight: 600; line-height: 1.3; }
+.back-btn { min-height: 40px; padding: 0 12px; }
+.hub-title { font-size: 20px; font-weight: 800; margin-left: auto; }
+.hub-note { margin: 6px 0 12px; font-size: 14px; }
+.solo-head { display: flex; align-items: center; gap: 12px; }
+.solo-head .gt-icon { flex: none; }
+.solo-head h2 { margin: 0; font-size: 24px; }
+.room-games { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.room-game { display: grid; gap: 4px; justify-items: start; text-align: left; padding: 10px; border-radius: 14px; background: color-mix(in srgb, var(--tile-felt) 80%, black 10%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); font-weight: 800; font-size: 14px; }
+.room-game .gt-icon { transform: scale(.8); transform-origin: left center; }
+.room-game small { color: var(--ink-dim); font-weight: 600; font-size: 12px; }
+.room-game[aria-checked="true"] { box-shadow: inset 0 0 0 3px var(--accent); }
+.room-game.unfit { opacity: .45; }
+.room-games.readonly .room-game { pointer-events: none; }
+body.solo #codeChip, body.solo #shareBtn, body.solo #netDot { display: none; }
+
 /* player cats */
 .me-row { display: flex; align-items: center; gap: 10px; }
 .me-row input { flex: 1; min-width: 0; }
@@ -202,6 +224,10 @@ input:focus { box-shadow: inset 0 0 0 2px var(--accent); }
 .cat-pick { aspect-ratio: 1; padding: 4px; border-radius: 16px; background: rgba(255, 255, 255, 0.06); transition: transform 0.1s; }
 .cat-pick img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .cat-pick:active { transform: scale(0.94); }
+.cat-pick { position: relative; }
+.cat-pick.taken { cursor: not-allowed; background: rgba(0, 0, 0, 0.25); }
+.cat-pick.taken img { filter: grayscale(1) brightness(0.55); opacity: 0.6; }
+.cat-owner { position: absolute; left: 4px; right: 4px; bottom: 4px; padding: 2px 4px; border-radius: 8px; background: rgba(0, 0, 0, 0.65); font-size: 11px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cat-pick[aria-checked="true"] { background: rgba(255, 207, 63, 0.18); box-shadow: inset 0 0 0 3px var(--accent); }
 .avatar { position: relative; flex: none; width: 44px; height: 44px; display: grid; place-items: center; }
 .avatar .cat-face { width: 100%; height: 100%; object-fit: contain; }

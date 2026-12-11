@@ -35,8 +35,18 @@
 
       <div id="resume" class="resume" hidden></div>
 
-      <h2 class="section-title">Start a game</h2>
-      <div id="gameGrid" class="game-grid"></div>
+      <div class="mode-row">
+        <button id="soloBtn" class="mode-card" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8" fill="currentColor"/></svg>
+          <b>Play solo</b>
+          <span>You and some bots, right on this phone</span>
+        </button>
+        <button id="roomBtn" class="mode-card" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.4" fill="currentColor"/><circle cx="16.5" cy="9" r="3" fill="currentColor" opacity=".75"/><path d="M1.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5" fill="currentColor"/><path d="M13.5 14.2a6 6 0 0 1 9 5.3" fill="none" stroke="currentColor" stroke-width="2.2" opacity=".75" stroke-linecap="round"/></svg>
+          <b>Start a room</b>
+          <span>Friends join with a code; play any game together</span>
+        </button>
+      </div>
 
       <h2 class="section-title">Join friends</h2>
       <form id="joinForm" class="join-card" autocomplete="off">
@@ -47,6 +57,18 @@
 
       <p class="home-foot muted">Got a TV? Open <b id="tvUrl"></b> on it and type the room code. It's optional: every phone shows the table too.</p>
       <p id="iosHint" class="home-foot muted" hidden>Tip: in Safari, tap Share → <b>Add to Home Screen</b> to play full screen.</p>
+    </div>
+  </section>
+
+  <!-- Game hub: pick a game to play solo or to open a room with -->
+  <section id="hub" class="screen home" hidden>
+    <header class="home-head">
+      <button id="hubBack" class="btn ghost back-btn" type="button">‹ Back</button>
+      <div id="hubTitle" class="hub-title"></div>
+    </header>
+    <div class="home-scroll">
+      <p id="hubNote" class="muted hub-note"></p>
+      <div id="hubGrid" class="game-grid"></div>
     </div>
   </section>
 

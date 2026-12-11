@@ -1,6 +1,6 @@
 # Game Night
 
-One web app for all the card and tile games: pick a game, create a room, share the four-letter code or link, and friends join from any network. The room creator's phone runs the game; everyone else's phone shows a compact table plus their own hand. A TV is optional: open `/tv/` on any big-screen browser and type the code.
+One web app for all the card and tile games. Play solo against bots on one phone, or start a room, share the four-letter code or link, and friends join from any network; a room can switch between any games that fit the group. The room creator's phone runs the game; everyone else's phone shows a compact table plus their own hand. A TV is optional: open `/tv/` on any big-screen browser and type the code.
 
 Live: https://saaraachka.github.io/gamenight/ (TV: https://saaraachka.github.io/gamenight/tv/)
 

@@ -2,7 +2,7 @@
 // a cat fall back to the given HTML (the bot icon or the online dot).
 import { BASE } from '../paths.js';
 import { CAT_COUNT, cleanCat } from '../ids.js';
-import { BOT_ICON } from './html.js';
+import { BOT_ICON, escapeHtml } from './html.js';
 
 export const catUrl = (n) => `${BASE}cats/cat-${String(n).padStart(2, '0')}.webp`;
 
@@ -12,12 +12,16 @@ export function catImg(n, { cls = 'cat-face', fallback = '' } = {}) {
   return c ? `<img class="${cls}" src="${catUrl(c)}" alt="" draggable="false" loading="lazy">` : fallback;
 }
 
-/** The picker grid: one button per cat, the current one checked. */
-export function catGrid(current) {
+/** The picker grid: one button per cat, the current one checked. `taken`
+ *  maps cat number -> name of whoever has it; those can't be picked. */
+export function catGrid(current, taken = new Map()) {
   const cur = cleanCat(current);
   let html = '';
   for (let i = 1; i <= CAT_COUNT; i++) {
-    html += `<button type="button" class="cat-pick" data-cat="${i}" role="radio" aria-checked="${i === cur}" aria-label="Cat ${i}"><img src="${catUrl(i)}" alt="" draggable="false"></button>`;
+    const who = i === cur ? null : taken.get(i);
+    html += who
+      ? `<button type="button" class="cat-pick taken" data-cat="${i}" role="radio" aria-checked="false" aria-disabled="true" aria-label="Cat ${i}, taken by ${escapeHtml(who)}"><img src="${catUrl(i)}" alt="" draggable="false"><span class="cat-owner">${escapeHtml(who)}</span></button>`
+      : `<button type="button" class="cat-pick" data-cat="${i}" role="radio" aria-checked="${i === cur}" aria-label="Cat ${i}"><img src="${catUrl(i)}" alt="" draggable="false"></button>`;
   }
   return html;
 }

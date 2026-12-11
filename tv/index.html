@@ -16,10 +16,10 @@
     <p class="muted">TV screen · shows the table for everyone in the room</p>
     <form id="enterForm" autocomplete="off">
       <input id="enterCode" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="4" placeholder="CODE" aria-label="Room code">
-      <button class="btn primary big" type="submit">Show table</button>
+      <button class="btn primary big" type="submit">Open room</button>
     </form>
     <p id="enterError" class="form-error" role="alert"></p>
-    <p class="muted small">Create the room on a phone first, then type its 4-letter code here.</p>
+    <p class="muted small">Start a room on a phone first, then type its 4-letter code here. Bookmark this page: it always opens to the code screen.</p>
   </section>
 
   <section id="wait" class="tv-wait" hidden>
@@ -38,6 +38,7 @@
       <div id="bigCode" class="big-code"></div>
     </div>
     <div class="tv-side">
+      <div id="hostLine" class="tv-host"></div>
       <div id="lobbyGame" class="tv-game-name"></div>
       <h2>Players <span id="playerCount" class="muted"></span></h2>
       <ul id="players" class="players"></ul>
@@ -48,7 +49,7 @@
 
   <section id="game" class="tv-game" hidden>
     <div id="table" class="tv-table"></div>
-    <div class="tv-corner"><span id="cornerGame"></span> · Room <b id="cornerCode"></b></div>
+    <div class="tv-corner"><span id="cornerGame"></span> · Room <b id="cornerCode"></b> · host <span id="cornerHost"></span></div>
   </section>
 
   <div id="paused" class="tv-paused" hidden>
@@ -58,6 +59,7 @@
   <div class="tv-controls">
     <button id="soundBtn" class="chip">🔇 Tap to enable sound</button>
     <button id="fsBtn" class="chip">Full screen</button>
+    <button id="roomBtn" class="chip" hidden>Change room</button>
   </div>
 
   <script type="module" src="../src/tv/main.js"></script>

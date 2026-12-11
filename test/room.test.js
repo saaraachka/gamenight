@@ -199,3 +199,34 @@ test('cats: each seat gets a cat; picks travel to the host and everyone else', a
   await until(() => seat(phone.view(), H.me.dev)?.cat === 20, { what: 'host cat change seen by the phone' });
   host.close(); phone.close();
 });
+
+test('cats are unique in a room: taken cats are refused, a joiner with a taken cat gets a free one', async () => {
+  const code = freshCode();
+  const N = net();
+  const H = await device('Host');
+  H.me.cat = 5;
+  await N.db.createRoom({ code, game: 'durak', token: 'tok-' + code, hostKey: H.keys.publicJwk, hostName: 'Host' });
+  const host = track(await createHost({ code, token: 'tok-' + code, registry, net: N, store: H.store, me: H.me, keys: H.keys, gameId: 'durak' }));
+  const A = await device('Ana');
+  A.me.cat = 5; // same as the host's
+  const a = track(await createClient({ code, role: 'player', net: N, me: A.me, keys: A.keys }));
+  await until(() => a.view().status === 'joined', { what: 'Ana seated' });
+  const cats = () => host.view().room.players.map((p) => p.cat);
+  const seat = (dev) => host.view().room.players.find((p) => p.dev === dev);
+  assert.equal(seat(H.me.dev).cat, 5);
+  assert.notEqual(seat(A.me.dev).cat, 5, 'joiner gets a different cat');
+  const anaCat = seat(A.me.dev).cat;
+
+  host.setCat(anaCat); // taken: refused
+  assert.equal(seat(H.me.dev).cat, 5);
+  A.me.cat = 5;
+  a.setCat(); // taken by the host: refused
+  await sleep(150);
+  assert.equal(seat(A.me.dev).cat, anaCat);
+  A.me.cat = 9;
+  a.setCat(); // free: granted
+  await until(() => seat(A.me.dev).cat === 9, { what: 'free cat granted' });
+  for (let i = 0; i < 4; i++) host.addBot();
+  assert.equal(new Set(cats()).size, cats().length, 'no two seats share a cat');
+  host.close(); a.close();
+});

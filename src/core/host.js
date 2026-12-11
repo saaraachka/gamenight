@@ -47,11 +47,19 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
   if (!R || R.v !== ROOM_VERSION) R = newRoom();
   R.hostDev = me.dev;
   R.hostName = cleanName(me.name);
+  // Cats are unique in a room: a cat someone else has is refused.
+  const catTaken = (cat, except) => R.players.some((p) => p !== except && p.cat === cat);
+  const freeCat = (want, seat) => (want && !catTaken(want, seat) ? want : randomCat(R.players.filter((p) => p !== seat).map((p) => p.cat).filter(Boolean), rng));
   const hostSeat = R.players.find((p) => p.dev === me.dev);
   if (hostSeat) {
     hostSeat.name = R.hostName;
-    if (cleanCat(me.cat)) hostSeat.cat = cleanCat(me.cat);
-  } else R.players.unshift({ id: `p${++R.nextPid}`, name: R.hostName, dev: me.dev, bot: null, cat: cleanCat(me.cat) || randomCat([], rng) });
+    const want = cleanCat(me.cat);
+    if (want && !catTaken(want, hostSeat)) hostSeat.cat = want;
+  } else {
+    const seat = { id: `p${++R.nextPid}`, name: R.hostName, dev: me.dev, bot: null };
+    R.players.unshift(seat);
+    seat.cat = freeCat(cleanCat(me.cat), seat);
+  }
   R.keys[me.dev] = keys.publicJwk;
   if (!R.settings[R.gameId]) R.settings[R.gameId] = defaultSettings(plugin());
 
@@ -140,7 +148,7 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
         changed = true;
       }
       const cat = cleanCat(m.cat);
-      if (cat && seat.cat !== cat) {
+      if (cat && seat.cat !== cat && !catTaken(cat, seat)) {
         seat.cat = cat;
         changed = true;
       }
@@ -153,7 +161,9 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
     if (R.phase !== 'lobby') return reject(dev, 'This game has already started. Ask the host to go back to the lobby so you can join.');
     if (R.players.length >= plugin().players.max) return reject(dev, `The room is full (${plugin().players.max} players for ${plugin().name}).`);
     R.keys[dev] = m.key;
-    R.players.push({ id: `p${++R.nextPid}`, name, dev, bot: null, cat: cleanCat(m.cat) || randomCat(takenCats(), rng) });
+    const seat2 = { id: `p${++R.nextPid}`, name, dev, bot: null };
+    seat2.cat = freeCat(cleanCat(m.cat), seat2);
+    R.players.push(seat2);
     ev.emit('joined', name);
     commit();
   }
@@ -564,7 +574,7 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
     setCat(c) {
       const cat = cleanCat(c);
       const seat = seatOf(me.dev);
-      if (!cat || !seat || seat.cat === cat) return;
+      if (!cat || !seat || seat.cat === cat || catTaken(cat, seat)) return;
       seat.cat = cat;
       commit();
     },
