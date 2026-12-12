@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#101a33">
+  <meta name="theme-color" content="#FFFAF1">
   <title>Game Night · TV</title>
   <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -15,7 +15,7 @@
     <div class="brand big"><span class="brand-mark" aria-hidden="true"></span>Game Night</div>
     <p class="muted">TV screen · shows the table for everyone in the room</p>
     <form id="enterForm" autocomplete="off">
-      <input id="enterCode" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="4" placeholder="CODE" aria-label="Room code">
+      <input id="enterCode" class="code-input" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="4" placeholder="CODE" aria-label="Room code">
       <button class="btn primary big" type="submit">Open room</button>
     </form>
     <p id="enterError" class="form-error" role="alert"></p>
@@ -26,7 +26,7 @@
     <div class="spinner"></div>
     <h2 id="waitTitle"></h2>
     <p id="waitText" class="muted"></p>
-    <button id="waitBack" class="btn ghost">Different code</button>
+    <button id="waitBack" class="btn">Different code</button>
   </section>
 
   <section id="lobby" class="tv-lobby" hidden>
@@ -57,7 +57,7 @@
   </div>
 
   <div class="tv-controls">
-    <button id="soundBtn" class="chip">🔇 Tap to enable sound</button>
+    <button id="soundBtn" class="chip">Tap to enable sound</button>
     <button id="fsBtn" class="chip">Full screen</button>
     <button id="roomBtn" class="chip" hidden>Change room</button>
   </div>

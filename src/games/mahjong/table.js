@@ -141,7 +141,7 @@ export function createTableView(root, ctx) {
       setHtml($('goHand'), '');
       setHtml($('goFaan'), '');
     } else {
-      $('goTitle').textContent = `${nameOf(r.winner)} wins! 🀄`;
+      $('goTitle').textContent = `${nameOf(r.winner)} wins!`;
       $('goText').textContent = r.selfDrawn
         ? `Self-drawn ${tileName(r.winTile)} · everyone pays ${r.base}`
         : `On ${nameOf(r.from)}'s ${tileName(r.winTile)} · ${nameOf(r.from)} pays ${r.base * 2}`;

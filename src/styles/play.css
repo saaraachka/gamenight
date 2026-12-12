@@ -1,0 +1,122 @@
+/* Gameplay chrome shared by every game's phone view. The games keep their own
+   layout and pieces; this gives them one voice: a calm table, an opaque status
+   bar that turns yellow when it's your move, opponents shown as their cats, a
+   paper tray for your hand and tactile action buttons.
+   Selectors start with `body .game-root` so they win over the game sheets. */
+
+body .game-root { font-family: var(--font-body); color: var(--ink); }
+body .game-root b, body .game-root strong { font-weight: 700; }
+
+/* ------------------------------------------------------------ status bar */
+body .game-root :is(.dk-top, .b2-top, .sc-top, .s4-top, .mj-top, .ts-top, .kz-top, .wk-top) {
+  background: var(--paper);
+  border-bottom: 2px solid var(--line);
+  padding: 10px var(--s4);
+  min-height: 60px;
+  transition: background-color var(--t-ui) var(--ease), border-color var(--t-ui);
+}
+body .game-root :is(.dk-top, .b2-top, .sc-top, .s4-top, .mj-top, .ts-top, .kz-top, .wk-top) .turn b,
+body .game-root :is(.dk-top, .b2-top, .sc-top, .s4-top, .mj-top, .ts-top, .kz-top, .wk-top) > div > b:first-child {
+  font-family: var(--font-display); font-weight: 800; font-size: 19px; letter-spacing: var(--track-tight);
+}
+body .game-root :is(.dk-top, .b2-top, .sc-top, .s4-top, .mj-top, .ts-top, .kz-top, .wk-top) .muted { color: var(--ink-2); }
+body .game-root .must-act :is(.dk-top, .b2-top, .sc-top, .s4-top, .mj-top, .ts-top, .kz-top, .wk-top) {
+  background: var(--yellow);
+  border-bottom-color: var(--ink);
+  color: var(--ink);
+}
+body .game-root .must-act :is(.dk-top, .b2-top, .sc-top, .s4-top, .mj-top, .ts-top, .kz-top, .wk-top) .muted { color: var(--ink); opacity: 0.75; }
+
+/* timers in the status bar (each game names its own) */
+body .game-root :is(.dk-timer, .b2-timer, .sc-timer, .s4-timer, .mj-timer, .ts-timer, .kz-timer, .wk-timer, .timer) {
+  font-family: var(--font-display); font-weight: 900; font-variant-numeric: tabular-nums;
+  background: var(--card); color: var(--ink); border: 2px solid var(--ink); border-radius: var(--r-xs);
+  padding: 2px 8px; box-shadow: none;
+}
+body .game-root :is(.dk-timer, .b2-timer, .sc-timer, .s4-timer, .mj-timer, .ts-timer, .kz-timer, .wk-timer, .timer).low { background: var(--bad); color: #fff; }
+
+/* ------------------------------------------------------------ opponents */
+body .game-root .others { gap: var(--s2); padding: var(--s2) var(--s3) 0; }
+body .game-root .opp {
+  display: flex; align-items: center; gap: 6px;
+  min-height: 40px; padding: 3px 10px 3px 3px;
+  border-radius: var(--r-sm);
+  background: var(--card); color: var(--ink);
+  border: 2px solid transparent;
+  font-size: var(--fs-small); font-weight: 700;
+  box-shadow: none;
+  transition: background-color var(--t-ui) var(--ease), border-color var(--t-ui), transform var(--t-ui) var(--ease);
+}
+body .game-root .opp .opp-cat { width: 32px; height: 32px; flex: none; }
+body .game-root .opp .bot-icon { width: 20px; height: 20px; margin-left: 4px; }
+/* whose turn it is: yellow, outlined, lifted */
+body .game-root .opp.acting { background: var(--yellow); border-color: var(--ink); box-shadow: 0 2px 0 var(--ink); transform: translateY(-1px); }
+body .game-root .opp.me { background: var(--yellow-soft); }
+body .game-root .opp.me.acting { background: var(--yellow); }
+body .game-root .opp.out { opacity: 0.5; }
+body .game-root .opp.offline { border-color: var(--bad); border-style: dashed; }
+body .game-root .opp .n { color: var(--ink-2); font-variant-numeric: tabular-nums; font-weight: 700; }
+body .game-root .opp.acting .n { color: var(--ink); }
+/* a small card glyph before hand counts (no emoji) */
+body .game-root .opp .n::before {
+  content: ""; display: inline-block; width: 8px; height: 11px; margin-right: 3px; vertical-align: -1px;
+  border: 1.5px solid currentColor; border-radius: 2px;
+}
+body .game-root .opp .pts { font-family: var(--font-display); font-weight: 900; }
+body .game-root .opp .tag { background: var(--wash); color: var(--ink); border-radius: 6px; padding: 1px 6px; font-size: 11px; letter-spacing: 0.02em; }
+body .game-root .opp .tag.done { background: var(--good-soft); color: var(--ink); }
+body .game-root .opp.last { border-color: var(--bad); }
+
+/* ------------------------------------------------------------ messages */
+body .game-root .info { font-weight: 700; }
+body .game-root .info :is(.err, .bad) { display: inline-block; padding: 8px 12px; border-radius: var(--r-sm); background: var(--bad-soft); color: var(--bad-ink); }
+body .game-root .info .ok { color: var(--ink); }
+body .game-root .info .note { color: var(--ink-2); }
+body .game-root :is(.hint-chip, .chip) { --lift: 3px; }
+
+/* ------------------------------------------------------------ hand tray and actions */
+body .game-root :is(.hand-area, .rack-area) {
+  background: var(--paper);
+  border-top: var(--outline);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  box-shadow: none;
+}
+body .game-root :is(.hand-count, .hand-lbl, .rack-count) { color: var(--ink-2); font-weight: 700; }
+body .game-root .actions {
+  background: var(--paper);
+  gap: var(--s3);
+  padding: var(--s2) var(--s3) calc(var(--s2) + env(safe-area-inset-bottom, 0px));
+  box-shadow: none;
+}
+body .game-root .actions .btn { min-height: 52px; font-size: var(--fs-body); margin-bottom: var(--lift); }
+body .game-root .actions .waiting { color: var(--ink-2); font-weight: 700; }
+body .game-root .hand-area + .actions, body .game-root .rack-area + .actions { border-top: 0; }
+
+/* the selected piece in any hand: lifted, outlined in blue, deeper shadow */
+body .game-root .hand .card.sel { box-shadow: 0 0 0 3px var(--info), 0 6px 0 var(--ink); }
+
+/* ------------------------------------------------------------ round and match results */
+body .game-root .over-card { gap: var(--s3); }
+body .game-root .over-card h2 { font-family: var(--font-display); font-weight: 900; font-size: 28px; letter-spacing: var(--track-tight); line-height: 1.1; }
+body .game-root .over-card > p { color: var(--ink-2); line-height: 1.45; }
+body .game-root .over-icon { font-size: 56px; line-height: 1; display: grid; place-items: center; }
+body .game-root .over-icon .mood-cat { display: block; width: 132px; height: 132px; }
+body .game-root .over-list { gap: var(--s2); }
+body .game-root .over-list li { background: var(--card); border-radius: var(--r-md); box-shadow: none; font-weight: 700; min-height: 52px; }
+body .game-root .over-list li.me { background: var(--yellow-soft); box-shadow: inset 0 0 0 2px var(--ink); }
+body .game-root .over-list .right { color: var(--ink-2); font-weight: 700; }
+body .game-root .over-list .opp-cat, body .game-root .over-list .cat-face { width: 32px; height: 32px; flex: none; }
+
+/* ------------------------------------------------------------ TV tables: shared bits */
+body.tv :is(.overlay-card) { background: var(--paper) !important; border: 0.3vh solid var(--ink); box-shadow: 0 0.8vh 0 var(--ink) !important; }
+body.tv :is(.overlay-card) h2 { color: var(--ink) !important; font-family: var(--font-display); }
+body.tv :is(.banner) { border: 0.3vh solid var(--ink); box-shadow: 0 0.6vh 0 var(--ink) !important; font-family: var(--font-display); }
+body.tv :is(.dk-tv-over, .b2-tv-over, .sc-tv-over, .s4-tv-over, .mj-tv-over, .ts-tv-over, .kz-tv-over, .wk-tv-over) { background: rgba(41, 32, 54, 0.4) !important; }
+body.tv .go-mood { display: flex; justify-content: center; gap: 2vh; margin-bottom: 1vh; }
+body.tv .go-mood .mood-cat { width: 16vh; height: 16vh; }
+
+/* disabled buttons inside games: flat and quiet, whatever their colour */
+body .game-root .btn.btn:is(:disabled, [aria-disabled="true"]) {
+  --fill: var(--paper-2); --fg: var(--ink-3);
+  border-color: var(--line-2); box-shadow: 0 var(--lift) 0 var(--line-2); opacity: 1;
+}

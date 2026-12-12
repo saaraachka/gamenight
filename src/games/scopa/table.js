@@ -5,6 +5,7 @@
 // Adapted from the Scopa repo's table/main.js (the lobby lives in the shell).
 
 import { cardHtml, backHtml, fanHtml, pileHtml, escapeHtml, BOT_ICON, setDeckStyle, label, suitIcon } from './card-view.js';
+import { moodCat } from '../../core/ui/cats.js';
 import { setHtml, fmtClock } from '../../core/ui/html.js';
 
 const LINGER_MS = 1800; // how long a capture stays lifted on the felt
@@ -146,7 +147,7 @@ export function createTableView(root, ctx) {
     if (!show) return;
     const isOver = V.phase === 'over';
     const W = V.handResult.winners;
-    setHtml($('goCards'), isOver ? '🏆' : cardHtml('7D'));
+    setHtml($('goCards'), isOver ? `<div class="go-mood">${moodCat(ctx.catOf?.(V.winner), 'delighted', 'scopa')}</div>` : cardHtml('7D'));
     $('goTitle').textContent = isOver ? `${nameOf(V.winner)} wins the match!` : `Hand ${V.handNumber}`;
     const leader = V.players.slice().sort((a, b) => b.points - a.points)[0];
     $('goText').textContent = isOver

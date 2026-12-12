@@ -9,6 +9,7 @@
 import { cardLabel, sortBySuit, sortByRank, SUIT_SYMBOL, RED } from './cards.js';
 import { cardHtml, escapeHtml, BOT_ICON } from './card-view.js';
 import { mustAct, ordinal } from './cues.js';
+import { catImg, moodCat } from '../../core/ui/cats.js';
 import { setHtml, fmtClock } from '../../core/ui/html.js';
 
 const LINGER_MS = 2400;
@@ -134,7 +135,7 @@ export function createPhoneView(root, ctx) {
   function renderOver() {
     const me = S.you;
     const durak = S.durak;
-    $('overIcon').textContent = durak === me ? '🃏' : durak ? '🎉' : '🤝';
+    setHtml($('overIcon'), moodCat(ctx.catOf?.(me), durak === me ? 'disappointed' : durak ? 'delighted' : 'side-eye', 'durak'));
     $('overTitle').textContent = durak === me ? "You're the durak!" : durak ? `You're safe! ${nameOf(durak)} is the durak.` : 'A draw: nobody is the durak';
     const place = S.out.indexOf(me);
     $('overText').textContent = place >= 0 ? `You got out ${ordinal(place + 1)}.` : '';
@@ -195,7 +196,7 @@ export function createPhoneView(root, ctx) {
       const me = pid === S.you;
       const pl = S.players.find((x) => x.id === pid);
       const off = !me && pl && !pl.bot && !ctx.isOnline(pid) ? ' <span class="off-tag">offline</span>' : '';
-      return `<div class="mu-side ${me ? 'me' : ''}"><small>${label}</small><b>${me ? 'You' : escapeHtml(pl?.name ?? '?')}</b><span class="mu-count">${pl?.count ?? 0} card${pl?.count === 1 ? '' : 's'}${off}</span></div>`;
+      return `<div class="mu-side ${me ? 'me' : ''}">${catImg(ctx.catOf?.(pid), { cls: 'mu-cat', game: 'durak', fallback: pl?.bot ? BOT_ICON : '' })}<small>${label}</small><b>${me ? 'You' : escapeHtml(pl?.name ?? '?')}</b><span class="mu-count">${pl?.count ?? 0} card${pl?.count === 1 ? '' : 's'}${off}</span></div>`;
     };
     setHtml($('matchup'), side(S.attacker, 'Attacking')
       + `<div class="mu-arrow" aria-hidden="true">→</div>`
@@ -216,7 +217,7 @@ export function createPhoneView(root, ctx) {
       const tag = place >= 0 ? `<span class="tag">out ${ordinal(place + 1)}</span>`
         : S.done.includes(pid) ? '<span class="tag done">✓ done</span>' : '';
       const off = !pl.bot && !ctx.isOnline(pid) ? ' offline' : '';
-      html.push(`<div class="opp ${place >= 0 ? 'out' : ''}${off}">${pl.bot ? BOT_ICON : ''}${escapeHtml(pl.name)} <span class="n">${pl.count}</span>${tag}</div>`);
+      html.push(`<div class="opp ${place >= 0 ? 'out' : ''}${off}">${catImg(ctx.catOf?.(pid), { cls: 'opp-cat', game: 'durak', fallback: pl.bot ? BOT_ICON : '' })}${escapeHtml(pl.name)} <span class="n">${pl.count}</span>${tag}</div>`);
     }
     const attDone = S.attacker !== S.you && S.done.includes(S.attacker) ? `<div class="opp"><span class="tag done">✓</span>${escapeHtml(nameOf(S.attacker))} is done</div>` : '';
     setHtml($('others'), html.length || attDone ? `<span class="others-lbl">Also playing</span>${html.join('')}${attDone}` : '');

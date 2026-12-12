@@ -2,7 +2,7 @@
 
 export const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-export const BOT_ICON = '<svg class="bot-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3" fill="currentColor"/><circle cx="9" cy="13" r="1.7" fill="#0b2a22"/><circle cx="15" cy="13" r="1.7" fill="#0b2a22"/><path d="M12 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="3" r="1.5" fill="currentColor"/></svg>';
+export const BOT_ICON = '<svg class="bot-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3.5"/><path d="M12 4.5V8"/><circle cx="9.5" cy="13.5" r="1" fill="currentColor"/><circle cx="14.5" cy="13.5" r="1" fill="currentColor"/></svg>';
 
 /** Set innerHTML only when it changed (keeps focus and animations stable). */
 export function setHtml(el, html) {
@@ -25,16 +25,16 @@ export function fmtClock(ms) {
 export function confirmTwice(btn, armedText) {
   if (btn.dataset.armed) {
     delete btn.dataset.armed;
-    btn.textContent = btn.dataset.label;
+    btn.innerHTML = btn._label ?? btn.textContent;
     return true;
   }
-  btn.dataset.label = btn.textContent;
+  btn._label = btn.innerHTML;
   btn.dataset.armed = '1';
   btn.textContent = armedText;
   setTimeout(() => {
     if (!btn.dataset.armed) return;
     delete btn.dataset.armed;
-    btn.textContent = btn.dataset.label;
+    btn.innerHTML = btn._label;
   }, 4000);
   return false;
 }

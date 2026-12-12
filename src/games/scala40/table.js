@@ -8,6 +8,7 @@ import { cardLabel } from './cards.js';
 import { rulesFor } from './melds.js';
 import { targetLabel } from './engine.js';
 import { cardHtml, backHtml, fanHtml, meldHtml, escapeHtml, BOT_ICON } from './card-view.js';
+import { moodCat } from '../../core/ui/cats.js';
 import { setHtml, fmtClock } from '../../core/ui/html.js';
 
 export function createTableView(root, ctx) {
@@ -182,7 +183,7 @@ export function createTableView(root, ctx) {
     const r = V.roundResult;
     const isOver = V.phase === 'over';
     const target = V.settings.target;
-    $('hoIcon').textContent = isOver ? '🏆' : r?.winner ? '🎉' : '🤝';
+    setHtml($('hoIcon'), `<div class="go-mood">${(isOver ? V.champion : r?.winner) ? moodCat(ctx.catOf?.(isOver ? V.champion : r.winner), 'delighted', 'scala40') : ''}</div>`);
     if (isOver) {
       $('hoTitle').textContent = V.champion ? `${nameOf(V.champion)} wins!` : 'Match over';
       $('hoText').textContent = target

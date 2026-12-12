@@ -137,7 +137,7 @@ export function createTableView(root, ctx) {
     const T = V.settings.target;
     $('over').classList.toggle('champ-time', isOver);
     if (isOver) {
-      setHtml($('goIcon'), `<div class="champ-cat">${face(V.champion, 'champ-face')}<span class="crown">👑</span></div>`);
+      setHtml($('goIcon'), `<div class="champ-cat">${face(V.champion, 'champ-face')}</div>`);
       $('goTitle').textContent = `${nameOf(V.champion)} wins the match!`;
       $('goText').textContent = `${V.scores?.[V.champion] ?? player(V.champion).score} points after ${plural(V.roundNumber, 'round')}. The last round was worth ${R.points}.`;
     } else {

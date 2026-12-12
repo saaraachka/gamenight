@@ -4,6 +4,7 @@
 
 import { cardLabel } from './cards.js';
 import { cardHtml, fanHtml, escapeHtml, BOT_ICON } from './card-view.js';
+import { moodCat } from '../../core/ui/cats.js';
 import { setHtml, fmtClock } from '../../core/ui/html.js';
 
 const LINGER_MS = 2200; // how long a won trick stays up before it clears
@@ -35,7 +36,7 @@ export function createTableView(root, ctx) {
     </main>
     <div data-r="over" class="b2-tv-over" hidden>
       <div class="overlay-card">
-        <div data-r="goIcon" class="go-cards">🏆</div>
+        <div data-r="goIcon" class="go-cards"></div>
         <h2 data-r="goTitle"></h2>
         <p data-r="goText" class="muted"></p>
         <table class="scores">
@@ -143,6 +144,7 @@ export function createTableView(root, ctx) {
     const isOver = V.phase === 'over';
     $('over').hidden = !isOver;
     if (!isOver) return;
+    setHtml($('goIcon'), `<div class="go-mood">${moodCat(ctx.catOf?.(V.winner), 'delighted', 'bigtwo')}</div>`);
     $('goTitle').textContent = `${nameOf(V.winner)} wins!`;
     const leader = V.players.slice().sort((a, b) => a.points - b.points)[0];
     $('goText').textContent = V.gameNumber > 1 && leader

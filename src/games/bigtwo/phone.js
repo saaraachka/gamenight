@@ -10,6 +10,8 @@ import { cardLabel, sortBySuit, sortByRank } from './cards.js';
 import { classify, whyNot, playableCombos } from './combos.js';
 import { cardHtml, escapeHtml, BOT_ICON } from './card-view.js';
 import { mustAct } from './cues.js';
+import { catImg, moodCat } from '../../core/ui/cats.js';
+import { icon } from '../../core/ui/icons.js';
 import { setHtml, fmtClock } from '../../core/ui/html.js';
 
 export function createPhoneView(root, ctx) {
@@ -26,7 +28,7 @@ export function createPhoneView(root, ctx) {
       <section class="hand-area">
         <div class="hand-tools">
           <button data-r="sort" class="chip" type="button">Sort by suit</button>
-          <button data-r="hint" class="chip hint-chip" type="button">💡 Hint</button>
+          <button data-r="hint" class="chip hint-chip" type="button">${icon('bulb')}Hint</button>
           <button data-r="clear" class="chip" type="button" hidden>Clear</button>
           <span data-r="count" class="muted hand-count"></span>
         </div>
@@ -125,7 +127,7 @@ export function createPhoneView(root, ctx) {
     const me = S.you;
     const won = S.winner === me;
     const mine = S.result?.find((r) => r.pid === me);
-    $('overIcon').textContent = won ? '🏆' : '🃏';
+    setHtml($('overIcon'), moodCat(ctx.catOf?.(me), won ? 'delighted' : 'disappointed', 'bigtwo'));
     $('overTitle').textContent = won ? 'You win!' : `${nameOf(S.winner)} wins`;
     $('overText').textContent = won
       ? 'Out of cards first. Zero points for you.'
@@ -170,7 +172,7 @@ export function createPhoneView(root, ctx) {
       if (S.passed.includes(pid)) tags.push('<span class="tag">passed</span>');
       if (pl.count === 1) tags.push('<span class="tag warn">1 card!</span>');
       const off = !pl.bot && !ctx.isOnline(pid) ? ' offline' : '';
-      html.push(`<div class="opp ${S.turn === pid ? 'acting' : ''} ${S.passed.includes(pid) ? 'out' : ''}${off}">${pl.bot ? BOT_ICON : ''}${escapeHtml(pl.name)} <span class="n">${pl.count}</span>${tags.join('')}</div>`);
+      html.push(`<div class="opp ${S.turn === pid ? 'acting' : ''} ${S.passed.includes(pid) ? 'out' : ''}${off}">${catImg(ctx.catOf?.(pid), { cls: 'opp-cat', game: 'bigtwo', fallback: pl.bot ? BOT_ICON : '' })}${escapeHtml(pl.name)} <span class="n">${pl.count}</span>${tags.join('')}</div>`);
     }
     setHtml($('others'), html.join(''));
   }
@@ -196,7 +198,7 @@ export function createPhoneView(root, ctx) {
     if (message) return setHtml(el, `<span class="${message.tone === 'err' ? 'err' : 'note'}">${escapeHtml(message.text)}</span>`);
     const v = verdict();
     if (v) return setHtml(el, `<span class="${v.ok ? 'ok' : 'warn'}">${escapeHtml(v.text)}</span>`);
-    if (legal().myTurn) return setHtml(el, '<span class="note">Tap cards to select them. Stuck? Tap 💡 Hint.</span>');
+    if (legal().myTurn) return setHtml(el, '<span class="note">Tap cards to select them. Stuck? Tap Hint.</span>');
     setHtml(el, '');
   }
 

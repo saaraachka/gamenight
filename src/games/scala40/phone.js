@@ -12,6 +12,7 @@ import { cardLabel, sortBySuit, sortByRank } from './cards.js';
 import { analyzeMeld, simulateTurn, checkEndOfTurn, tryAdd, canSwap, meldName, jokerStandsFor, rulesFor, OPEN_POINTS } from './melds.js';
 import { cardHtml, meldHtml, escapeHtml, BOT_ICON } from './card-view.js';
 import { isMyTurn } from './cues.js';
+import { catImg, moodCat } from '../../core/ui/cats.js';
 import { setHtml, fmtClock } from '../../core/ui/html.js';
 
 const SORT_KEY = 'scala40:sort';
@@ -187,10 +188,10 @@ export function createPhoneView(root, ctx) {
     const mine = r?.rows.find((x) => x.pid === S.you);
     if (isOver) {
       const won = S.champion === S.you;
-      $('overIcon').textContent = won ? '🏆' : '🎉';
+      setHtml($('overIcon'), moodCat(ctx.catOf?.(S.you), won ? 'delighted' : 'disappointed', 'scala40'));
       $('overTitle').textContent = won ? 'You win the match!' : S.champion ? `${nameOf(S.champion)} wins the match` : 'Match over';
     } else {
-      $('overIcon').textContent = r?.winner === S.you ? '🎉' : '🃏';
+      setHtml($('overIcon'), moodCat(ctx.catOf?.(S.you), r?.winner === S.you ? 'delighted' : r?.winner ? 'disappointed' : 'shocked', 'scala40'));
       $('overTitle').textContent = r?.winner === S.you ? 'You went out!' : r?.winner ? `${nameOf(r.winner)} went out` : 'The deck ran out';
     }
     const knocked = r?.knocked?.includes(S.you);
@@ -202,7 +203,7 @@ export function createPhoneView(root, ctx) {
     setHtml($('overList'), (r?.rows || []).slice().sort((a, b) => a.total - b.total).map((row) => {
       const cls = [row.pid === S.you ? 'me' : '', r.knocked.includes(row.pid) ? 'knocked' : '', row.pid === S.champion ? 'champ' : ''].join(' ');
       const left = row.hand?.length && row.why !== 'never opened' ? `<span class="left-cards">${row.hand.map((c) => cardHtml(c, { cls: 'mini' })).join('')}</span>` : '';
-      return `<li class="${cls}"><span class="who"><span>${row.pid === S.champion ? '🏆 ' : ''}${escapeHtml(nameOf(row.pid))}</span><small>${escapeHtml(row.why)}${r.knocked.includes(row.pid) ? ' · out' : ''}</small></span>${left}<span class="right">${row.pen ? `+${row.pen}` : '—'} · <b>${row.total}</b>${target}</span></li>`;
+      return `<li class="${cls}"><span class="who"><span>${escapeHtml(nameOf(row.pid))}</span><small>${escapeHtml(row.why)}${r.knocked.includes(row.pid) ? ' · out' : ''}</small></span>${left}<span class="right">${row.pen ? `+${row.pen}` : '—'} · <b>${row.total}</b>${target}</span></li>`;
     }).join(''));
   }
 
@@ -276,7 +277,7 @@ export function createPhoneView(root, ctx) {
       const tag = pl.out ? '<span class="tag">out</span>' : pl.opened ? '<span class="tag done" title="Opened">✓</span>' : '';
       const off = !mine && !pl.bot && !ctx.isOnline(pid) ? ' offline' : '';
       const count = mine ? '' : ` <span class="n">${pl.count}</span>`;
-      html.push(`<div class="opp ${turn ? 'acting' : ''} ${pl.out ? 'out' : ''} ${mine ? 'me' : ''}${off}">${pl.bot ? BOT_ICON : ''}${mine ? 'You' : escapeHtml(pl.name)}${count}${tag}<span class="pts">${pl.score}</span></div>`);
+      html.push(`<div class="opp ${turn ? 'acting' : ''} ${pl.out ? 'out' : ''} ${mine ? 'me' : ''}${off}">${catImg(ctx.catOf?.(pl.id), { cls: 'opp-cat', game: 'scala40', fallback: pl.bot ? BOT_ICON : '' })}${mine ? 'You' : escapeHtml(pl.name)}${count}${tag}<span class="pts">${pl.score}</span></div>`);
     }
     setHtml($('others'), html.join(''));
   }

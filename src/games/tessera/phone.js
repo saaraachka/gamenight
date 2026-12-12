@@ -14,6 +14,8 @@ import { analyzeSet, meldPointsFromRack, INITIAL_MELD_POINTS } from './sets.js';
 import { sortByColor, sortByNumber } from './tiles.js';
 import { tileHtml, escapeHtml, BOT_ICON } from './tile-view.js';
 import { editCue, ordinal } from './cues.js';
+import { catImg, moodCat } from '../../core/ui/cats.js';
+import { icon } from '../../core/ui/icons.js';
 import { setHtml, fmtClock } from '../../core/ui/html.js';
 
 const ORDER_KEY = 'tessera:rackOrder';
@@ -510,7 +512,7 @@ export function createPhoneView(root, ctx) {
       const p = S.players[(start + k) % n];
       if (p.place) continue;
       const off = !p.bot && !ctx.isOnline(p.id) ? ' offline' : '';
-      chips.push(`<div class="opp ${S.currentPlayerId === p.id ? 'acting' : ''}${off}">${p.bot ? BOT_ICON : ''}${escapeHtml(p.name)} <span class="n">${p.tileCount}</span>${p.melded ? '' : '<span class="tag">no meld</span>'}</div>`);
+      chips.push(`<div class="opp ${S.currentPlayerId === p.id ? 'acting' : ''}${off}">${catImg(ctx.catOf?.(p.id), { cls: 'opp-cat', game: 'tessera', fallback: p.bot ? BOT_ICON : '' })}${escapeHtml(p.name)} <span class="n">${p.tileCount}</span>${p.melded ? '' : '<span class="tag">no meld</span>'}</div>`);
     }
     setHtml($('others'), chips.join(''));
   }
@@ -587,7 +589,7 @@ export function createPhoneView(root, ctx) {
       const where = !work ? 'Tap a spot in your rack to move it'
         : from ? (WB.movedFrom(work, selected) ? `From set ${from} · tap a spot to move it` : `In set ${from} · tap a spot to move it`)
           : 'From your rack · tap a spot to move it';
-      html = `<div class="toolbar"><span class="note">${where}</span>${canSplit ? '<button class="chip" type="button" data-act="split">✂ Split here</button>' : ''}<button class="chip" type="button" data-act="cancel">Cancel</button></div>`;
+      html = `<div class="toolbar"><span class="note">${where}</span>${canSplit ? `<button class="chip" type="button" data-act="split">${icon('scissors')}Split here</button>` : ''}<button class="chip" type="button" data-act="cancel">Cancel</button></div>`;
     } else if (work && invalidSummary()) {
       html = `<div class="note bad-note">${escapeHtml(invalidSummary())}</div>`;
     } else if (work && !S.hasMelded) {
@@ -620,7 +622,7 @@ export function createPhoneView(root, ctx) {
     const placements = r.placements || [];
     const mine = placements.find((p) => p.id === S.you);
     const d = r.deltas?.[S.you] ?? 0;
-    $('overIcon').textContent = mine?.place === 1 ? '🏆' : '◆';
+    setHtml($('overIcon'), moodCat(ctx.catOf?.(S.you), mine?.place === 1 ? 'delighted' : 'disappointed', 'tessera'));
     $('overTitle').textContent = mine?.place === 1 ? 'You won the round!' : `You finished ${ordinal(mine?.place ?? placements.length)}`;
     $('overText').textContent = `${d > 0 ? '+' : ''}${d} points this round${mine?.place === 1 || !r.winnerId ? '' : ` · ${nameOf(r.winnerId)} took the points`}.`;
     const byId = Object.fromEntries(S.players.map((p) => [p.id, p]));

@@ -12,6 +12,8 @@ import { captureOptions, matchOption, sumOf } from './capture.js';
 import { rankMoves } from './bot.js';
 import { cardHtml, escapeHtml, BOT_ICON, setDeckStyle, label } from './card-view.js';
 import { mustAct } from './cues.js';
+import { catImg, moodCat } from '../../core/ui/cats.js';
+import { icon } from '../../core/ui/icons.js';
 import { setHtml, fmtClock } from '../../core/ui/html.js';
 
 export function createPhoneView(root, ctx) {
@@ -32,7 +34,7 @@ export function createPhoneView(root, ctx) {
       <section class="hand-area">
         <div class="hand-tools">
           <span class="hand-lbl">Your hand</span>
-          <button data-r="hint" class="chip hint-chip" type="button">💡 Hint</button>
+          <button data-r="hint" class="chip hint-chip" type="button">${icon('bulb')}Hint</button>
           <button data-r="clear" class="chip" type="button" hidden>Clear</button>
         </div>
         <div data-r="hand" class="hand"></div>
@@ -156,7 +158,7 @@ export function createPhoneView(root, ctx) {
     const res = S.handResult;
     const mine = res?.rows.find((r) => r.pid === me);
     const W = res?.winners || {};
-    setHtml($('overIcon'), isOver ? (S.winner === me ? '🏆' : '🃏') : cardHtml('7D', { cls: 'icon-card' }));
+    setHtml($('overIcon'), isOver ? moodCat(ctx.catOf?.(me), S.winner === me ? 'delighted' : 'disappointed', 'scopa') : cardHtml('7D', { cls: 'icon-card' }));
     $('overTitle').textContent = isOver ? (S.winner === me ? 'You win the match!' : `${nameOf(S.winner)} wins the match`) : `Hand ${S.handNumber}: +${mine?.points ?? 0} for you`;
     const coins = S.settings.deck === 'french' ? 'diamonds' : 'coins';
     $('overText').textContent = isOver ? `First to ${S.settings.target}.` : S.tiedAtTarget ? 'Tied at the top: one more hand decides it.' : `First to ${S.settings.target} wins the match.`;
@@ -205,7 +207,7 @@ export function createPhoneView(root, ctx) {
       const stars = pl.scope ? `<span class="stars">${'★'.repeat(Math.min(pl.scope, 4))}${pl.scope > 4 ? pl.scope : ''}</span>` : '';
       const me = pid === S.you;
       const off = !me && !pl.bot && !ctx.isOnline(pid) ? ' offline' : '';
-      html.push(`<div class="opp ${S.turn === pid ? 'acting' : ''} ${me ? 'me' : ''}${off}">${pl.bot ? BOT_ICON : ''}${me ? 'You' : escapeHtml(pl.name)} <b class="pts">${pl.points}</b>${stars}<span class="n" title="Captured">${pl.captured}</span></div>`);
+      html.push(`<div class="opp ${S.turn === pid ? 'acting' : ''} ${me ? 'me' : ''}${off}">${catImg(ctx.catOf?.(pid), { cls: 'opp-cat', game: 'scopa', fallback: pl.bot ? BOT_ICON : '' })}${me ? 'You' : escapeHtml(pl.name)} <b class="pts">${pl.points}</b>${stars}<span class="n" title="Captured">${pl.captured}</span></div>`);
     }
     setHtml($('others'), html.join(''));
   }
@@ -235,7 +237,7 @@ export function createPhoneView(root, ctx) {
     if (message) return setHtml(el, `<span class="${message.tone === 'err' ? 'err' : 'note'}">${escapeHtml(message.text)}</span>`);
     const v = verdict();
     if (v) return setHtml(el, `<span class="${v.tone}">${escapeHtml(v.text)}</span>`);
-    if (legal().myTurn) return setHtml(el, '<span class="note">Tap a card in your hand. Stuck? Tap 💡 Hint.</span>');
+    if (legal().myTurn) return setHtml(el, '<span class="note">Tap a card in your hand. Stuck? Tap Hint.</span>');
     setHtml(el, '');
   }
 

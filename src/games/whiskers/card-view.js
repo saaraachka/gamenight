@@ -86,7 +86,7 @@ export function cardSvg(card) {
     centre = at(ICON[v](ink), 22, 44, 56);
   }
   return `<svg class="wk-svg" viewBox="0 0 100 140" aria-hidden="true">`
-    + `<rect x="0.5" y="0.5" width="99" height="139" rx="11" fill="${CREAM}"/>`
+    + `<rect x="1.5" y="1.5" width="97" height="137" rx="11" fill="${CREAM}" stroke="#292036" stroke-width="3"/>`
     + `<rect x="5" y="5" width="90" height="130" rx="8" fill="${bg}"/>`
     + SILHOUETTE(wild ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.2)')
     + centre
@@ -102,7 +102,7 @@ export function backSvg() {
     return at(EMBLEM.P('rgba(255,207,63,0.55)'), 50 + 32 * Math.cos(a) - 6, 70 + 44 * Math.sin(a) - 6, 12);
   }).join('');
   return `<svg class="wk-svg" viewBox="0 0 100 140" aria-hidden="true">`
-    + `<rect x="0.5" y="0.5" width="99" height="139" rx="11" fill="${CREAM}"/>`
+    + `<rect x="1.5" y="1.5" width="97" height="137" rx="11" fill="${CREAM}" stroke="#292036" stroke-width="3"/>`
     + `<rect x="5" y="5" width="90" height="130" rx="8" fill="#3a2a5c"/>`
     + `<rect x="10" y="10" width="80" height="120" rx="6" fill="none" stroke="rgba(255,207,63,0.6)" stroke-width="1.5"/>`
     + paws
