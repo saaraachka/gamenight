@@ -14,10 +14,12 @@ export const LOOKS = {
   china: [['douli', 'long-mustache'], ['silk-cap', 'gold-knot'], [null, 'chopsticks'], ['douli', null], ['silk-cap', 'long-mustache'], ['douli', 'chopsticks']],
   russia: [['ushanka', null], ['winter-ushanka', 'red-kerchief'], ['ushanka', 'blue-kerchief'], ['winter-ushanka', null], ['ushanka', 'red-kerchief'], ['winter-ushanka', 'blue-kerchief']],
   italy: [['chef-hat', 'green-kerchief'], ['coppola', 'curled-mustache'], ['chef-hat', 'red-kerchief'], ['coppola', null], ['chef-hat', 'curled-mustache'], ['coppola', 'green-kerchief']],
+  // No country for Whiskers: just a bandana, from the kerchiefs above.
+  bandana: [[null, 'red-kerchief'], [null, 'blue-kerchief'], [null, 'green-kerchief'], [null, 'blue-kerchief'], [null, 'green-kerchief'], [null, 'red-kerchief']],
   jewish: [['blue-kippah', 'payos'], ['knit-kippah', null], ['black-kippah', 'payos'], ['blue-kippah', null], ['knit-kippah', 'payos'], ['black-kippah', 'blue-kerchief']],
 };
 /** Which country's wardrobe each game uses. */
-export const GAME_LOOK = { durak: 'russia', kozel: 'russia', bigtwo: 'china', mahjong: 'china', scopa: 'italy', scala40: 'italy', tessera: 'jewish' };
+export const GAME_LOOK = { durak: 'russia', kozel: 'russia', bigtwo: 'china', mahjong: 'china', scopa: 'italy', scala40: 'italy', tessera: 'jewish', whiskers: 'bandana' };
 
 /** [headwear, detail] slugs for a cat in a game, or null outside a game. */
 export function lookFor(cat, gameId) {

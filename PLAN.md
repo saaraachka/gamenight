@@ -220,3 +220,7 @@ The rummikub repo already ships as "Tile Rummy", but its cream tiles with colore
 **Placeholder: Tessera.** Original tile design for it: dark slate tiles with a colored enamel band, four non-traditional colors (teal, coral, saffron, violet) each with its own shape mark (circle, triangle, square, diamond) so colors are distinguishable without color vision; jokers become a "wild" mosaic tile. It ports last, so there is time to change the name.
 
 Traditional games keep their names; their cards and tiles are CSS/SVG drawn and get a shared Game Night card back.
+
+## 7. Naming: Whiskers
+
+The UNO family of games (match colour or symbol, skip, reverse, +2, wild, wild +4, call out at one card) is played here as **Whiskers**, for the same reason Tile Rummy became Tessera: the rules are fair game, but UNO's name, its red/yellow/green/blue cards and the tilted white oval belong to a branded product. Whiskers has its own vocabulary (nap, zoomies, swipe, calico, "Meow!") and its own cards: four non-traditional colours (orange, teal, violet, pink) each with an emblem (paw, fish, yarn ball, mouse), a cream border round a coloured face with a cat-head silhouette behind the number, dark calicos with a patchwork cat in all four colours, and a plum back with a ring of paw prints round a cat's eye.

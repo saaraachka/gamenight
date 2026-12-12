@@ -49,6 +49,20 @@ Dominoes, the Draw game, 2–4 players, every player for themselves. The engine 
 - **Goat.** At or over the target (51 / 101 / 151, default 101) after a round's scores, you're the козёл and the match ends. Two over in the same round: the higher score is the goat; exactly tied, both are.
 - **Timer** (off by default). Runs out: draws until something fits and plays the heaviest tile that does, or passes. Drawing several tiles is still one turn on one clock.
 
+## Whiskers: rules as implemented
+
+A colour-matching shedding game for 2–8, every player for themselves. It plays like the UNO family of games but has its own name and card design (see PLAN.md, §7).
+
+- **Deck.** 108 cards in four colours, each with an emblem so they read without colour vision: paw (orange), fish (teal), yarn (violet), mouse (pink). Per colour: one 0, two each of 1–9, two naps (skip), two zoomies (reverse), two swipes (+2). Plus four calicos (wild) and four calico +4s.
+- **Deal.** 7 each. The top card is turned up; anything but a number goes back into the pile at random and the next is turned instead. The player left of the dealer starts; the deal moves one seat every round.
+- **Play.** Match the top card's colour, or its number or symbol, or play a calico (any time) and pick the next colour. A calico +4 is allowed any time too (no challenge rule).
+- **Draw.** You may draw instead of playing, even with a card that fits. If the drawn card fits you may play it or keep it; otherwise your turn ends. An empty pile is refilled from the discard (all but the top card).
+- **Actions.** Nap: the next player is skipped. Zoomies: direction flips; with two players it acts as a nap. Swipe: the next player draws 2 and is skipped. Calico +4: the next player draws 4 and is skipped.
+- **Stacking** (lobby option, off by default). A swipe can be answered with a swipe or a calico +4, a calico +4 only with another +4; the stack passes on until someone can't, and they draw the lot and lose the turn.
+- **Meow.** Playing down to one card, you call meow (the Meow! button, armed before the play). Forget, and anyone at the table can catch you until the next player acts: you draw 2. A late meow before you're caught saves you. Bots catch on their own turn most of the time, and forget to meow about one time in eight.
+- **Scoring.** The round ends the moment someone plays their last card (if it's a swipe or +4, the next player still draws, and those cards count). The winner scores every card left in the other hands: face value for numbers, 20 for naps, zoomies and swipes, 50 for calicos. First to the target (100 / 200 / 500, default 200) wins the match.
+- **Timer** (off by default). Runs out: you draw (or take the stack, or keep the card you drew) and your turn ends.
+
 ## Deployment
 
 `.github/workflows/deploy.yml` tests, builds and publishes to GitHub Pages on every push to `main` or the working branch. Pages must be set to "GitHub Actions" as its source.

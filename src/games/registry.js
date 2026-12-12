@@ -8,8 +8,9 @@ import scala40 from './scala40/index.js';
 import mahjong from './mahjong/index.js';
 import tessera from './tessera/index.js';
 import kozel from './kozel/index.js';
+import whiskers from './whiskers/index.js';
 
-export const registry = makeRegistry([durak, kozel, bigtwo, scopa, scala40, mahjong, tessera]);
+export const registry = makeRegistry([durak, kozel, bigtwo, scopa, scala40, mahjong, tessera, whiskers]);
 
 /** Shown on the home screen, greyed out, until they're ported. */
 export const COMING_SOON = [];
