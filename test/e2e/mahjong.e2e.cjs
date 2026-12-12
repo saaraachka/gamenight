@@ -58,7 +58,7 @@ const TAP = () => {
   await tv.waitForFunction(() => window.__gn?.view?.room?.players?.length === 2, null, { timeout: 10000 });
   console.log('lobby: 2 people, TV sees them; game is', await host.evaluate(() => window.__gn.view.room.gameId));
 
-  await ana.click('[data-do="how"]');
+  await ana.click('#menuBtn'); await ana.click('[data-m="how"]');
   const how = await ana.evaluate(() => ({ open: !document.getElementById('howSheet').hidden, title: document.getElementById('howTitle').textContent, minis: document.querySelectorAll('#howBody .tile.mini').length }));
   console.log('how to play:', JSON.stringify(how));
   if (how.minis < 10) throw new Error('how-to tiles missing');

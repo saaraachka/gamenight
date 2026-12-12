@@ -43,7 +43,7 @@ const TAP = () => {
   await tv.waitForFunction(() => window.__gn?.view?.room?.players?.length === 3, null, { timeout: 10000 });
   console.log('lobby: 3 players, TV sees them; game is', await host.evaluate(() => window.__gn.view.room.gameId));
 
-  await ana.click('[data-do="how"]');
+  await ana.click('#menuBtn'); await ana.click('[data-m="how"]');
   const how = await ana.evaluate(() => ({ open: !document.getElementById('howSheet').hidden, title: document.getElementById('howTitle').textContent, minis: document.querySelectorAll('#howBody .card.mini').length }));
   console.log('how to play:', JSON.stringify(how));
   if (OUT) await page.screenshot({ path: OUT + 'sc-howto.png' });

@@ -566,7 +566,7 @@ function renderLobby(v, P) {
   const rows = room.players.map((p) => {
     // Once a game is picked, everyone's cat dresses for it (Durak: ushankas…).
     const icon_ = avatar(p, online(p), { editable: p.id === v.you, game: solo || room.chosen ? room.gameId : null });
-    const tags = [p.id === v.you ? 'You' : '', p.dev === room.hostDev && !solo ? 'Host' : '', p.bot ? 'Bot' : ''].filter(Boolean).join(' · ');
+    const tags = [p.id === v.you && p.name !== 'You' ? 'You' : '', p.dev === room.hostDev && !solo ? 'Host' : '', p.bot ? 'Bot' : ''].filter(Boolean).join(' · ');
     const tally = room.game && P.tally ? P.tally(room.game, p.id) : ''; // e.g. "durak ×2" from the last game
     const kick = host && p.dev !== room.hostDev ? `<button class="kick" data-kick="${p.id}" aria-label="Remove ${escapeHtml(p.name)}">${icon('close')}</button>` : '';
     return `<li class="${p.id === v.you ? 'me' : ''}">${icon_}<span class="pname">${escapeHtml(p.name)}</span>${tags ? `<small>${tags}</small>` : ''}${tally ? `<span class="right">${escapeHtml(tally)}</span>` : ''}${kick}</li>`;

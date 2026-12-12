@@ -563,3 +563,4 @@ button.avatar:active { transform: translateY(2px); }
 }
 .lobby-inner > :last-child:not(.lobby-actions) { margin-bottom: var(--s8); }
 .lobby-inner { padding-bottom: 0; }
+.sheet-actions .btn { white-space: nowrap; padding: 0 var(--s3); }
