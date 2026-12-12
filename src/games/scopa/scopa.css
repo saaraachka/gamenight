@@ -76,8 +76,8 @@
 .sc-phone .opp { flex: none; display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 99px; background: rgba(255, 253, 248, 0.64); font-size: 14px; font-weight: 700; white-space: nowrap; }
 .sc-phone .opp .n { font-variant-numeric: tabular-nums; color: var(--ink-dim); }
 .sc-phone .opp .n::before { content: "▣ "; opacity: 0.6; }
-.sc-phone .opp .pts { color: var(--accent); font-variant-numeric: tabular-nums; }
-.sc-phone .opp .stars { color: var(--accent); font-size: 12px; letter-spacing: 0.05em; }
+.sc-phone .opp .pts { color: var(--ink); font-variant-numeric: tabular-nums; }
+.sc-phone .opp .stars { color: var(--ink); font-size: 12px; letter-spacing: 0.05em; }
 .sc-phone .opp.acting { box-shadow: inset 0 0 0 2px var(--accent); background: rgba(255, 207, 63, 0.18); }
 .sc-phone .opp.me { box-shadow: inset 0 0 0 2px rgba(41, 32, 54, 0.455); }
 .sc-phone .opp.me.acting { box-shadow: inset 0 0 0 2px var(--accent); }
@@ -131,7 +131,7 @@
 .sc-phone .breakdown li { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px; background: rgba(255, 253, 248, 0.6); font-weight: 700; font-size: 16px; text-align: left; color: var(--ink-dim); }
 .sc-phone .breakdown li.got { color: var(--ink); background: rgba(255, 210, 63, 0.12); }
 .sc-phone .breakdown li .right { margin-left: auto; font-size: 14px; text-align: right; }
-.sc-phone .breakdown li b { color: var(--accent); margin-left: 4px; }
+.sc-phone .breakdown li b { color: var(--ink); margin-left: 4px; }
 .sc-phone .over-list li { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: rgba(255, 253, 248, 0.62); font-weight: 700; font-size: 16px; text-align: left; }
 .sc-phone .over-list li.me { box-shadow: inset 0 0 0 2px var(--accent); }
 .sc-phone .over-list .right { margin-left: auto; color: var(--ink-dim); font-size: 14px; }
@@ -142,7 +142,7 @@
 .sc-table .arena { position: relative; height: 100%; display: grid; grid-template-rows: auto 1fr auto; padding: 1.6vh 2.4vw 1.4vh; gap: 1.2vh; }
 .sc-table .arena-head { display: flex; align-items: center; gap: 2vw; min-height: 5vh; }
 .sc-table .status { flex: 1; min-width: 0; font-size: 3vh; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sc-table .status em { font-style: normal; color: var(--accent); }
+.sc-table .status em { font-style: normal; color: var(--ink); }
 .sc-table .hand-info { font-size: 2vh; color: var(--ink-dim); font-weight: 700; }
 .sc-table .clock { font-size: 3.4vh; font-weight: 900; font-variant-numeric: tabular-nums; padding: 0.4vh 1.8vh; border-radius: 99px; background: rgba(255, 253, 248, 0.72); }
 .sc-table .clock.low { background: var(--bad); color: #fff; animation: sc-pulse 1s infinite; }
@@ -161,10 +161,10 @@
 .sc-table .seat .name span:not(.dot) { overflow: hidden; text-overflow: ellipsis; }
 .sc-table .seat .name .dot { width: 1.4vh; height: 1.4vh; }
 .sc-table .seat .name .bot-icon { width: 3vh; height: 3vh; }
-.sc-table .seat .name .pts { margin-left: 1.4vh; font-size: 3.4vh; color: var(--accent); font-variant-numeric: tabular-nums; }
+.sc-table .seat .name .pts { margin-left: 1.4vh; font-size: 3.4vh; color: var(--ink); font-variant-numeric: tabular-nums; }
 .sc-table .seat .name .pts small { font-size: 0.55em; color: var(--ink-dim); font-weight: 700; }
 .sc-table .seat .meta { display: flex; gap: 1vh; align-items: center; font-size: 2.1vh; color: var(--ink-dim); flex-wrap: wrap; min-height: 2.6vh; }
-.sc-table .scope-stars { color: var(--accent); font-size: 2.4vh; letter-spacing: 0.1em; }
+.sc-table .scope-stars { color: var(--ink); font-size: 2.4vh; letter-spacing: 0.1em; }
 .sc-table .seat-cards { display: flex; align-items: center; gap: 2vh; margin-left: auto; }
 .sc-table .seat-left .seat-cards, .sc-table .seat-right .seat-cards { margin: 0; }
 .sc-table .seat .fan .card { --cw: 4.6vh; }
@@ -203,7 +203,7 @@
 
 .sc-table .sc-tv-over { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(4, 18, 26, 0.74);   animation: fade 0.3s ease-out; }
 .sc-table .overlay-card { width: min(1100px, 86vw); padding: 3.4vh 3vw; border-radius: 3vh; background: var(--felt); box-shadow: 0 0.6vh 0 var(--ink); text-align: center; animation: pop-in 0.35s cubic-bezier(0.2, 1.3, 0.5, 1); }
-.sc-table .overlay-card h2 { margin: 0; font-size: 5.4vh; font-weight: 900; color: var(--accent); }
+.sc-table .overlay-card h2 { margin: 0; font-size: 5.4vh; font-weight: 900; color: var(--ink); }
 .sc-table .overlay-card p { font-size: 2.4vh; margin: 1vh 0 2.4vh; }
 .sc-table .overlay-card p.small { font-size: 1.9vh; margin: 1.4vh 0 0; }
 .sc-table .go-cards { font-size: 7vh; line-height: 1; margin-bottom: 1vh; }
@@ -212,7 +212,7 @@
 .sc-table .scores th { font-size: 1.7vh; color: var(--ink-dim); font-weight: 700; padding: 1vh; }
 .sc-table .scores td { padding: 1.2vh 1vh; border-top: 1px solid rgba(41, 32, 54, 0.13); font-weight: 700; }
 .sc-table .scores td:first-child, .sc-table .scores th:first-child { text-align: left; }
-.sc-table .scores .winner td, .sc-table .scores td.won { color: var(--accent); }
+.sc-table .scores .winner td, .sc-table .scores td.won { color: var(--ink); }
 .sc-table .scores td i { font-style: normal; font-size: 0.65em; font-weight: 900; padding: 0.1em 0.5em; border-radius: 99px; background: rgba(255, 210, 63, 0.18); vertical-align: 0.15em; }
 .sc-table .scores td.total { font-size: 1.15em; font-weight: 900; }
 
@@ -221,6 +221,6 @@
 .sc-rules .combo-list { list-style: none; padding: 0; }
 .sc-rules .combo-list li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 10px; border-radius: 10px; background: rgba(255, 253, 248, 0.62); }
 .sc-rules .order-line { font-size: 18px; font-weight: 800; letter-spacing: 0.04em; text-align: center; padding: 8px; border-radius: 12px; background: rgba(255, 253, 248, 0.64); }
-.sc-rules .order-line b { color: var(--accent); }
+.sc-rules .order-line b { color: var(--ink); }
 .sc-rules .order-line.suits .si { width: 1.6em; height: 1.6em; margin: 0 0.2em; }
 .sc-rules .small-note { color: var(--ink-dim); font-size: 13px; text-align: center; margin-top: -2px; }

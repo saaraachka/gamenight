@@ -4,7 +4,7 @@
 
 import { cardLabel } from './cards.js';
 import { cardHtml, fanHtml, escapeHtml, BOT_ICON } from './card-view.js';
-import { moodCat } from '../../core/ui/cats.js';
+import { moodCat, catImg } from '../../core/ui/cats.js';
 import { setHtml, fmtClock } from '../../core/ui/html.js';
 
 const LINGER_MS = 2200; // how long a won trick stays up before it clears
@@ -81,7 +81,7 @@ export function createTableView(root, ctx) {
       if (!p) { el.className = `seat seat-${spot}`; setHtml(el, ''); continue; }
       const acting = V.phase === 'playing' && V.turn === pid;
       const passed = V.passed.includes(pid);
-      const icon = p.bot ? BOT_ICON : `<span class="dot ${online(pid) ? 'on' : 'off'}"></span>`;
+      const icon = catImg(ctx.catOf?.(p.id), { cls: 'seat-cat', game: 'bigtwo', fallback: p.bot ? BOT_ICON : '' }) + (p.bot ? '' : `<span class="dot ${online(pid) ? 'on' : 'off'}"></span>`);
       const tags = [];
       if (acting) tags.push(`<span class="role turn">${V.last ? 'To play' : 'Leads'}</span>`);
       if (passed) tags.push('<span class="role passed">Passed</span>');

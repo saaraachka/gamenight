@@ -108,7 +108,7 @@
 
 .ts-phone .finished-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 14px; background: rgba(255, 253, 248, 0.6); font-size: 14px; font-weight: 700; }
 .ts-phone .finished-strip .fin { display: inline-flex; align-items: center; gap: 6px; }
-.ts-phone .finished-strip .fin.me { color: var(--accent); }
+.ts-phone .finished-strip .fin.me { color: var(--ink); }
 
 .ts-phone .board-area { --tw: 32px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 12px 12px 16px; }
 .ts-phone .sets { display: flex; flex-wrap: wrap; gap: 16px 12px; align-items: flex-start; padding-top: 6px; }
@@ -121,7 +121,7 @@
 .ts-phone .board-empty { color: var(--ink-dim); padding: 16px 4px; font-size: 15px; }
 .ts-phone .new-set { display: none; margin-top: 14px; padding: 16px; border-radius: 12px; border: 2px dashed rgba(41, 32, 54, 0.325); color: var(--ink-dim); font-weight: 700; text-align: center; }
 .ts-phone .my-turn .new-set { display: block; }
-.ts-phone .new-set.drop-target, .ts-phone .set.drop-target, .ts-phone .rack-area.drop-target .rack { background: rgba(255, 207, 63, 0.2); border-color: var(--accent); }
+.ts-phone .new-set.drop-target, .ts-phone .set.drop-target, .ts-phone .rack-area.drop-target .rack { background: rgba(255, 207, 63, 0.2); border-color: var(--ink); }
 
 /* Rack tiles drag straight away; board tiles let a swipe scroll the board until a press-and-hold lifts them. */
 .ts-phone .tile { touch-action: none; }
@@ -223,15 +223,15 @@
 .ts-table .board { position: relative; min-width: 0; min-height: 0; padding: 1vh 0.6vw; overflow: hidden; display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 1.6vh; }
 .ts-table .board-head { display: flex; align-items: center; gap: 2vw; min-height: 7vh; }
 .ts-table .turn-name { flex: 1; min-width: 0; font-size: 4.4vh; font-weight: 900; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ts-table .turn-name span { color: var(--accent); }
+.ts-table .turn-name span { color: var(--ink); }
 .ts-table .turn-name .bot-icon { width: 4.2vh; height: 4.2vh; vertical-align: -0.6vh; margin-right: 1vh; }
 .ts-table .turn-clock { font-size: 4.4vh; font-weight: 900; font-variant-numeric: tabular-nums; padding: 0.4vh 2vh; border-radius: 1.4vh; background: rgba(255, 253, 248, 0.67); }
 .ts-table .turn-clock.low { background: var(--bad); color: #fff; animation: blink 1s infinite; }
-.ts-table .pending-timer { padding: 0.6vh 1.6vh; border-radius: 99px; background: rgba(255, 207, 63, 0.16); color: var(--accent); font-size: 2vh; font-weight: 800; white-space: nowrap; }
+.ts-table .pending-timer { padding: 0.6vh 1.6vh; border-radius: 99px; background: rgba(255, 207, 63, 0.16); color: var(--ink); font-size: 2vh; font-weight: 800; white-space: nowrap; }
 
 .ts-table .last-play { display: flex; align-items: center; gap: 1.2vh; flex-wrap: wrap; min-width: 0; padding: 1vh 1.6vh; border-radius: 1.6vh; background: rgba(255, 253, 248, 0.64); font-size: 2.4vh; font-weight: 700; color: var(--ink-dim); }
 .ts-table .last-play b { color: var(--ink); }
-.ts-table .last-play .lp-label { font-size: 1.7vh; font-weight: 800; color: var(--accent); }
+.ts-table .last-play .lp-label { font-size: 1.7vh; font-weight: 800; color: var(--ink); }
 .ts-table .last-play .lp-tiles { --tw: 3.6vh; display: inline-flex; gap: 0.4vh; flex-wrap: wrap; }
 .ts-table .last-play .lp-more { font-size: 2vh; }
 
@@ -262,7 +262,7 @@
 
 .ts-table .ts-tv-over { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(14, 10, 26, 0.74);   animation: fade 0.3s ease-out; }
 .ts-table .overlay-card { width: min(1100px, 84vw); max-height: 90vh; overflow-y: auto; padding: 4vh 4vw; border-radius: 3vh; background: var(--felt); box-shadow: 0 0.6vh 0 var(--ink); text-align: center; animation: pop-in 0.35s cubic-bezier(0.2, 1.3, 0.5, 1); }
-.ts-table .overlay-card h2 { margin: 0; font-size: 6vh; font-weight: 900; color: var(--accent); }
+.ts-table .overlay-card h2 { margin: 0; font-size: 6vh; font-weight: 900; color: var(--ink); }
 .ts-table .overlay-card > p { font-size: 2.4vh; margin: 1vh 0 3vh; }
 .ts-table .overlay-card > p.small { font-size: 1.9vh; margin: 2.4vh 0 0; }
 .ts-table .scores { width: 100%; border-collapse: collapse; font-size: 2.8vh; font-variant-numeric: tabular-nums; }
@@ -272,7 +272,7 @@
 .ts-table .scores td.place { width: 1%; padding-right: 2vh; }
 .ts-table .scores .medal { font-size: 2vh; height: 2.2em; min-width: 2.6em; }
 .ts-table .scores .finish { color: var(--ink-dim); font-weight: 600; }
-.ts-table .scores .win td { color: var(--accent); }
+.ts-table .scores .win td { color: var(--ink); }
 .ts-table .scores .pos { color: var(--good); }
 .ts-table .scores .neg { color: var(--bad-ink); }
 .ts-table .scores .bot-icon { width: 2.4vh; height: 2.4vh; vertical-align: -0.3vh; }

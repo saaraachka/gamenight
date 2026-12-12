@@ -2,7 +2,7 @@
    Scoped under .kz so other games can't collide. A dark walnut table from
    the plugin's theme; ivory tiles with black pips and a brass pin. */
 
-.kz { --ink-dim: #d2bf9f; --end-L: #4cc9f0; --end-R: #ff9f43; }
+.kz { --end-L: #4cc9f0; --end-R: #ff9f43; }
 
 /* ================================================================ tiles */
 
@@ -63,7 +63,7 @@
 .kz-phone .opp .bot-icon { width: 18px; height: 18px; margin-left: 4px; }
 .kz-phone .opp .n { font-variant-numeric: tabular-nums; color: var(--ink-dim); }
 .kz-phone .opp .n::before { content: "▮"; margin-right: 2px; opacity: 0.7; }
-.kz-phone .opp .pts { color: var(--accent); font-variant-numeric: tabular-nums; }
+.kz-phone .opp .pts { color: var(--ink); font-variant-numeric: tabular-nums; }
 .kz-phone .opp .passed { font-size: 11px; color: var(--bad-ink); }
 .kz-phone .opp.acting { box-shadow: inset 0 0 0 2px var(--accent); background: rgba(255, 207, 63, 0.18); }
 .kz-phone .opp.me { box-shadow: inset 0 0 0 2px rgba(41, 32, 54, 0.455); }
@@ -127,7 +127,7 @@
 .kz-table .arena { position: relative; height: 100%; display: grid; grid-template-rows: auto 1fr auto; padding: 1.4vh 2vw 1.2vh; gap: 1.2vh; }
 .kz-table .arena-head { display: flex; align-items: center; gap: 2vw; min-height: 5vh; }
 .kz-table .status { flex: 1; min-width: 0; font-size: 3.2vh; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.kz-table .status em { font-style: normal; color: var(--accent); }
+.kz-table .status em { font-style: normal; color: var(--ink); }
 .kz-table .round-info { font-size: 2vh; color: var(--ink-dim); font-weight: 700; padding-right: 1vw; }
 .kz-table .clock { font-size: 3.4vh; font-weight: 900; font-variant-numeric: tabular-nums; padding: 0.4vh 1.8vh; border-radius: 99px; background: rgba(255, 253, 248, 0.72); }
 .kz-table .clock.low { background: var(--bad); color: #fff; animation: kz-pulse 1s infinite; }
@@ -158,7 +158,7 @@
 .kz-table .bz-text span { font-size: 2vh; color: var(--ink-dim); font-weight: 700; }
 
 .kz-table .scoreboard { min-height: 0; padding: 1.6vh 2vh; border-radius: 2vh; background: rgba(255, 253, 248, 0.64); overflow: hidden; }
-.kz-table .scoreboard h3 { margin: 0 0 1.2vh; font-size: 1.9vh; color: var(--accent); }
+.kz-table .scoreboard h3 { margin: 0 0 1.2vh; font-size: 1.9vh; color: var(--ink); }
 .kz-table .scoreboard h3 .muted { text-transform: none; letter-spacing: 0; font-weight: 600; }
 .kz-table .scoreboard ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.4vh; }
 .kz-table .scoreboard li { display: grid; grid-template-columns: 1fr auto; gap: 0.6vh 1vh; font-size: 2.6vh; font-weight: 800; }
@@ -176,7 +176,7 @@
 .kz-table .seat .who { display: grid; gap: 0.6vh; min-width: 0; flex: 1; }
 .kz-table .seat .name { display: flex; align-items: baseline; gap: 1vh; font-size: 3vh; font-weight: 900; min-width: 0; }
 .kz-table .seat .name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.kz-table .seat .name .pts { margin-left: auto; color: var(--accent); font-variant-numeric: tabular-nums; }
+.kz-table .seat .name .pts { margin-left: auto; color: var(--ink); font-variant-numeric: tabular-nums; }
 .kz-table .seat .meta { display: flex; gap: 1vh; align-items: center; flex-wrap: wrap; font-size: 1.9vh; color: var(--ink-dim); min-height: 4vh; }
 .kz-table .kz-backs { display: inline-flex; }
 .kz-table .kz-backs .kz-tile { width: 1.9vh; height: 3.8vh; }
@@ -207,7 +207,7 @@
 /* Round over and the goat. */
 .kz-table .kz-tv-over { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(26, 14, 4, 0.74);   animation: fade 0.3s ease-out; }
 .kz-table .overlay-card { width: min(1200px, 88vw); max-height: 92vh; overflow: hidden; padding: 3vh 3vw; border-radius: 3vh; background: var(--felt); box-shadow: 0 0.6vh 0 var(--ink); text-align: center; animation: pop-in 0.35s cubic-bezier(0.2, 1.3, 0.5, 1); }
-.kz-table .overlay-card h2 { margin: 0; font-size: 5vh; font-weight: 900; color: var(--accent); }
+.kz-table .overlay-card h2 { margin: 0; font-size: 5vh; font-weight: 900; color: var(--ink); }
 .kz-table .overlay-card p { font-size: 2.4vh; margin: 1vh 0 2vh; }
 .kz-table .overlay-card p.small { font-size: 1.9vh; margin: 1.2vh 0 0; }
 .kz-table .go-icon { display: grid; place-items: center; margin-bottom: 1vh; }

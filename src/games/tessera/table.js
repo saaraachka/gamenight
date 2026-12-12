@@ -7,6 +7,7 @@
 import { tileHtml, escapeHtml, BOT_ICON } from './tile-view.js';
 import { ordinal } from './cues.js';
 import { INITIAL_MELD_POINTS } from './sets.js';
+import { catImg } from '../../core/ui/cats.js';
 import { setHtml, fmtClock } from '../../core/ui/html.js';
 
 const REASONS = {
@@ -84,7 +85,7 @@ export function createTableView(root, ctx) {
       const done = p.place != null;
       return `<li class="player ${current ? 'current' : ''} ${done ? 'finished' : ''}">
         <div class="row">
-          ${p.bot ? BOT_ICON : `<span class="dot ${online ? 'on' : 'off'}"></span>`}
+          ${catImg(ctx.catOf?.(p.id), { cls: 'seat-cat', game: 'tessera', fallback: p.bot ? BOT_ICON : '' })}${p.bot ? '' : `<span class="dot ${online ? 'on' : 'off'}"></span>`}
           <span class="name">${escapeHtml(p.name)}</span>
           ${done ? medal(p.place) : `<span class="count" title="${p.tileCount} tiles">${p.tileCount}<small></small></span>`}
         </div>

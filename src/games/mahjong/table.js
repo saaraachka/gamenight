@@ -8,6 +8,7 @@
 import { tileName, WIND_NAME, WIND_CHAR } from './tiles.js';
 import { tileHtml, meldHtml, wallRowHtml, escapeHtml, BOT_ICON } from './tile-view.js';
 import { CLAIM_SECONDS } from './engine.js';
+import { catImg } from '../../core/ui/cats.js';
 import { setHtml, fmtClock } from '../../core/ui/html.js';
 
 const CLAIM_LABEL = { win: 'MAHJONG!', pung: 'PUNG!', kong: 'KONG!', chow: 'CHOW!' };
@@ -85,7 +86,7 @@ export function createTableView(root, ctx) {
     const acting = V.phase === 'playing' && V.stage === 'discard' && V.turn === pid;
     const on = p.bot || ctx.isOnline(pid);
     const w = V.seatWind[pid];
-    const icon = p.bot ? BOT_ICON : `<span class="dot ${on ? 'on' : 'off'}"></span>`;
+    const icon = catImg(ctx.catOf?.(p.id), { cls: 'seat-cat', game: 'mahjong', fallback: p.bot ? BOT_ICON : '' }) + (p.bot ? '' : `<span class="dot ${on ? 'on' : 'off'}"></span>`);
     const tags = [];
     if (acting) tags.push('<span class="role turn">To discard</span>');
     if (V.dealer === pid) tags.push('<span class="role dealer">Dealer</span>');

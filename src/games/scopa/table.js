@@ -5,7 +5,7 @@
 // Adapted from the Scopa repo's table/main.js (the lobby lives in the shell).
 
 import { cardHtml, backHtml, fanHtml, pileHtml, escapeHtml, BOT_ICON, setDeckStyle, label, suitIcon } from './card-view.js';
-import { moodCat } from '../../core/ui/cats.js';
+import { moodCat, catImg } from '../../core/ui/cats.js';
 import { setHtml, fmtClock } from '../../core/ui/html.js';
 
 const LINGER_MS = 1800; // how long a capture stays lifted on the felt
@@ -89,7 +89,7 @@ export function createTableView(root, ctx) {
       const p = pid && V.players.find((x) => x.id === pid);
       if (!p) { el.className = `seat seat-${spot}`; setHtml(el, ''); continue; }
       const acting = V.phase === 'playing' && V.turn === pid;
-      const icon = p.bot ? BOT_ICON : `<span class="dot ${online(pid) ? 'on' : 'off'}"></span>`;
+      const icon = catImg(ctx.catOf?.(p.id), { cls: 'seat-cat', game: 'scopa', fallback: p.bot ? BOT_ICON : '' }) + (p.bot ? '' : `<span class="dot ${online(pid) ? 'on' : 'off'}"></span>`);
       const tags = [];
       if (acting) tags.push('<span class="role turn">To play</span>');
       if (V.dealer === pid) tags.push('<span class="role dealer">Dealer</span>');

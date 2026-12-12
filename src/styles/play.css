@@ -120,3 +120,13 @@ body .game-root .btn.btn:is(:disabled, [aria-disabled="true"]) {
   --fill: var(--paper-2); --fg: var(--ink-3);
   border-color: var(--line-2); box-shadow: 0 var(--lift) 0 var(--line-2); opacity: 1;
 }
+
+/* TV seats: each player is their cat */
+body.tv .seat-cat { width: 5.4vh; height: 5.4vh; flex: none; display: inline-block; vertical-align: middle; }
+body.tv .side-seat .seat-cat { width: 4.4vh; height: 4.4vh; }
+body.tv .name .dot { width: 1.2vh; height: 1.2vh; margin-left: -1.4vh; align-self: flex-end; }
+body.tv :is(.status em, .turn-name span) { background: var(--yellow); border-radius: 0.3em; padding: 0 0.25em; }
+/* the TV's own buttons stay out of the way during play */
+body.tv.in-game .tv-controls { opacity: 0; transition: opacity var(--t-ui); }
+body.tv.in-game .tv-controls:hover, body.tv.in-game .tv-controls:focus-within, body.tv.in-game .tv-controls:has(.armed) { opacity: 1; }
+body.tv.in-game .tv-controls:has(.armed) .chip:not(.armed) { display: none; }

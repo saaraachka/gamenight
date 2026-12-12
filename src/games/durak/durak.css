@@ -91,7 +91,7 @@
 .dk-table .arena { position: relative; display: grid; grid-template-rows: auto auto 1fr auto; min-width: 0; min-height: 0; padding: 1.6vh 2.4vw 2vh; gap: 1.2vh; }
 .dk-table .arena-head { display: flex; align-items: center; gap: 2vw; min-height: 5vh; }
 .dk-table .status { flex: 1; min-width: 0; font-size: 2.8vh; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dk-table .status em { font-style: normal; color: var(--accent); }
+.dk-table .status em { font-style: normal; color: var(--ink); }
 .dk-table .clock { font-size: 3.4vh; font-weight: 900; font-variant-numeric: tabular-nums; padding: 0.4vh 1.8vh; border-radius: 99px; background: rgba(255, 253, 248, 0.72); }
 .dk-table .clock.low { background: var(--bad); color: #fff; animation: pulse 1s infinite; }
 @keyframes pulse { 50% { transform: scale(1.06); } }
@@ -165,7 +165,7 @@
 
 .dk-table .dk-tv-over { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(5, 20, 20, 0.72);   animation: fade 0.3s ease-out; }
 .dk-table .overlay-card { width: min(900px, 80vw); padding: 4vh 4vw; border-radius: 3vh; background: var(--felt); box-shadow: 0 0.6vh 0 var(--ink); text-align: center; animation: pop-in 0.35s cubic-bezier(0.2, 1.3, 0.5, 1); }
-.dk-table .overlay-card h2 { margin: 0; font-size: 6vh; font-weight: 900; color: var(--accent); }
+.dk-table .overlay-card h2 { margin: 0; font-size: 6vh; font-weight: 900; color: var(--ink); }
 .dk-table .overlay-card p { font-size: 2.4vh; margin: 1vh 0 3vh; }
 .dk-table .go-cards { font-size: 7vh; line-height: 1; margin-bottom: 1vh; }
 .dk-table .scores { width: 100%; border-collapse: collapse; font-size: 2.8vh; font-variant-numeric: tabular-nums; }

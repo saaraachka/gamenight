@@ -2,7 +2,7 @@
    Scoped under .wk so other games can't collide. A midnight-plum table from
    the plugin's theme; the cards are drawn in SVG (card-view.js). */
 
-.wk { --ink-dim: #c9bde0; --hue: #ffcf3f; }
+.wk { --hue: #ffcf3f; }
 
 /* ================================================================ cards */
 
@@ -40,7 +40,7 @@
 .wk-phone .opp .bot-icon { width: 18px; height: 18px; margin-left: 4px; }
 .wk-phone .opp .n { font-variant-numeric: tabular-nums; color: var(--ink-dim); }
 .wk-phone .opp .n::before { content: "▯"; margin-right: 2px; opacity: 0.8; }
-.wk-phone .opp .pts { color: var(--accent); font-variant-numeric: tabular-nums; }
+.wk-phone .opp .pts { color: var(--ink); font-variant-numeric: tabular-nums; }
 .wk-phone .opp.last .n { color: #ff9fb6; font-weight: 900; }
 .wk-phone .opp.acting { box-shadow: inset 0 0 0 2px var(--accent); background: rgba(255, 207, 63, 0.18); }
 .wk-phone .opp.me { box-shadow: inset 0 0 0 2px rgba(41, 32, 54, 0.455); }
@@ -120,7 +120,7 @@
 .wk-table .arena { position: relative; height: 100%; display: grid; grid-template-rows: auto 1fr auto; padding: 1.4vh 2vw 1.2vh; gap: 1.2vh; }
 .wk-table .arena-head { display: flex; align-items: center; gap: 2vw; min-height: 5vh; }
 .wk-table .status { flex: 1; min-width: 0; font-size: 3.2vh; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wk-table .status em { font-style: normal; color: var(--accent); }
+.wk-table .status em { font-style: normal; color: var(--ink); }
 .wk-table .round-info { font-size: 2vh; color: var(--ink-dim); font-weight: 700; padding-right: 1vw; }
 .wk-table .clock { font-size: 3.4vh; font-weight: 900; font-variant-numeric: tabular-nums; padding: 0.4vh 1.8vh; border-radius: 99px; background: rgba(255, 253, 248, 0.72); }
 .wk-table .clock.low { background: var(--bad); color: #fff; animation: wk-ping 1s infinite; }
@@ -157,14 +157,14 @@
 
 .wk-table .side { min-height: 0; display: grid; }
 .wk-table .scoreboard { min-height: 0; padding: 1.6vh 2vh; border-radius: 2vh; background: rgba(255, 253, 248, 0.64); overflow: hidden; }
-.wk-table .scoreboard h3 { margin: 0 0 1.2vh; font-size: 1.9vh; color: var(--accent); }
+.wk-table .scoreboard h3 { margin: 0 0 1.2vh; font-size: 1.9vh; color: var(--ink); }
 .wk-table .scoreboard h3 .muted { text-transform: none; letter-spacing: 0; font-weight: 600; }
 .wk-table .scoreboard ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.4vh; }
 .wk-table .scoreboard li { display: grid; grid-template-columns: 1fr auto; gap: 0.6vh 1vh; font-size: 2.6vh; font-weight: 800; }
 .wk-table .scoreboard li .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wk-table .scoreboard li b { font-variant-numeric: tabular-nums; }
 .wk-table .scoreboard li .bar { grid-column: 1 / -1; height: 1vh; }
-.wk-table .scoreboard li.champ b { color: var(--accent); }
+.wk-table .scoreboard li.champ b { color: var(--ink); }
 
 .wk-table .seats { display: grid; grid-template-columns: repeat(min(var(--n, 4), 4), minmax(0, 1fr)); gap: 1vh 1.4vw; }
 .wk-table .seat { display: flex; align-items: center; gap: 1.4vh; padding: 1vh 1.6vh; border-radius: 2vh; background: rgba(255, 253, 248, 0.64); min-width: 0; transition: box-shadow 0.25s, background 0.25s; }
@@ -174,7 +174,7 @@
 .wk-table .seat .who { display: grid; gap: 0.6vh; min-width: 0; flex: 1; }
 .wk-table .seat .name { display: flex; align-items: baseline; gap: 1vh; font-size: 2.8vh; font-weight: 900; min-width: 0; }
 .wk-table .seat .name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wk-table .seat .name .pts { margin-left: auto; color: var(--accent); font-variant-numeric: tabular-nums; }
+.wk-table .seat .name .pts { margin-left: auto; color: var(--ink); font-variant-numeric: tabular-nums; }
 .wk-table .seat .meta { display: flex; gap: 1vh; align-items: center; flex-wrap: wrap; font-size: 1.9vh; color: var(--ink-dim); min-height: 3.6vh; }
 .wk-table .seat .count { font-weight: 700; }
 .wk-table .seat.last .count { color: #ff9fb6; font-weight: 900; }
@@ -193,7 +193,7 @@
 
 .wk-table .wk-tv-over { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(16, 10, 28, 0.76);   animation: fade 0.3s ease-out; }
 .wk-table .overlay-card { width: min(1200px, 88vw); max-height: 92vh; overflow: hidden; padding: 3vh 3vw; border-radius: 3vh; background: var(--felt); box-shadow: 0 0.6vh 0 var(--ink); text-align: center; animation: pop-in 0.35s cubic-bezier(0.2, 1.3, 0.5, 1); }
-.wk-table .overlay-card h2 { margin: 0; font-size: 5vh; font-weight: 900; color: var(--accent); }
+.wk-table .overlay-card h2 { margin: 0; font-size: 5vh; font-weight: 900; color: var(--ink); }
 .wk-table .overlay-card p { font-size: 2.4vh; margin: 1vh 0 2vh; }
 .wk-table .overlay-card p.small { font-size: 1.9vh; margin: 1.2vh 0 0; }
 .wk-table .go-icon { display: grid; place-items: center; margin-bottom: 1vh; }

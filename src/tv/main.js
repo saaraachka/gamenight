@@ -14,6 +14,7 @@ import { createSounds } from '../core/sound.js';
 import { keepAwake } from '../core/native.js';
 import { escapeHtml, setHtml } from '../core/ui/html.js';
 import { icon } from '../core/ui/icons.js';
+import { createReactor } from '../core/ui/reactions.js';
 import { registry } from '../games/registry.js';
 import qrcode from '../vendor/qrcode.mjs';
 import { ROOT, inviteLink } from '../core/paths.js';
@@ -28,6 +29,7 @@ let client = null;
 let V = null;
 let tableView = null;
 let tableViewId = null;
+let reactor = null;
 let prevPublic = null;
 let qrFor = null;
 
@@ -151,6 +153,8 @@ function renderLobby(v, P) {
 function destroyTable() {
   tableView?.destroy();
   tableView = null;
+  reactor?.destroy();
+  reactor = null;
   tableViewId = null;
   prevPublic = null;
   $('table').innerHTML = '';
@@ -170,8 +174,10 @@ function renderGame(v, P) {
       },
     });
     tableViewId = v.room.gameId;
+    reactor = createReactor($('table'), (pid) => V?.room?.players.find((x) => x.id === pid)?.cat || null);
   }
   tableView.update(v.room.game, { clock: v.clock });
+  reactor?.update(prevPublic, v.room.game);
   for (const c of P.cues.table(prevPublic, v.room.game)) sfx.cue(c);
   prevPublic = v.room.game;
   $('cornerGame').textContent = P.name;

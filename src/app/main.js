@@ -8,6 +8,7 @@ import { APP_NAME, NET, SLOT, params } from '../core/config.js';
 import { createStore, deviceId, randomCode, randomToken, normalizeCode, isCode, cleanName, cleanCat, randomCat } from '../core/ids.js';
 import { catImg, catGrid, avatar, mascotImg } from '../core/ui/cats.js';
 import { icon } from '../core/ui/icons.js';
+import { createReactor } from '../core/ui/reactions.js';
 import { deviceKeys, cryptoAvailable } from '../core/seal.js';
 import { loadNet } from '../core/net/index.js';
 import { createHost } from '../core/host.js';
@@ -37,6 +38,7 @@ let session = null; // host or client api
 let V = null; // latest view model
 let gameView = null; // the game's phone view
 let gameViewId = null;
+let reactor = null; // cat reactions on this phone's table
 let prevMine = null;
 let prevPublic = null;
 
@@ -740,6 +742,8 @@ $('qrSheet').addEventListener('click', (e) => e.target.id === 'qrSheet' && ($('q
 function destroyGameView() {
   gameView?.destroy();
   gameView = null;
+  reactor?.destroy();
+  reactor = null;
   gameViewId = null;
   prevMine = null;
   prevPublic = null;
@@ -767,8 +771,10 @@ function renderStage(v, P) {
       },
     });
     gameViewId = v.room.gameId;
+    reactor = createReactor(root, (pid) => V?.room?.players.find((x) => x.id === pid)?.cat || null);
   }
   gameView.update(v.mine, { clock: v.clock, sending: v.sending });
+  reactor?.update(prevPublic, v.room.game);
   // Sounds: this phone's own cues; the table's too when no TV is in the room.
   for (const c of P.cues.phone(prevMine, v.mine)) cue(c);
   if (!v.tvCount) for (const c of P.cues.table(prevPublic, v.room.game)) sfx.cue(c);
