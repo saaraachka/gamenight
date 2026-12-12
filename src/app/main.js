@@ -176,7 +176,6 @@ function syncMyCat(prev, v) {
 function openCatPicker() {
   renderCatGrid();
   $('catSheet').hidden = false;
-  $('catGrid').querySelector('[aria-checked="true"]')?.scrollIntoView({ block: 'nearest' });
 }
 
 function setupCats() {
@@ -506,7 +505,7 @@ function renderLobby(v, P) {
   });
   const fill = !!P.players.fillWithBots; // e.g. Mahjong: empty seats get bots at Start
   // Empty seats only mean something once a game is picked.
-  if (solo || room.chosen) for (let i = n; i < P.players.min; i++) rows.push(`<li class="empty">${fill ? 'Empty seat · a bot will sit here' : 'Waiting for players…'}</li>`);
+  if (solo || room.chosen) for (let i = n; i < P.players.min; i++) rows.push(`<li class="empty">${fill ? 'Empty seat<br>a bot sits here' : 'Waiting for a player…'}</li>`);
 
   const games = registry.list();
   const opts = P.options.map((o) => {
@@ -531,7 +530,7 @@ function renderLobby(v, P) {
 
   const fits = (g) => n <= g.players.max && (n >= g.players.min || !!g.players.fillWithBots);
   const fitNote = (g) => (fits(g) ? `${g.players.min}–${g.players.max} players` : n > g.players.max ? `Max ${g.players.max} players` : `Needs ${g.players.min}${g.players.fillWithBots ? '' : '+'}`);
-  const playersPanel = `<div class="panel"><h3><span>Players</span><span>${n}${room.chosen ? `/${P.players.max}` : ''}</span></h3><ul class="players">${rows.join('')}</ul></div>`;
+  const playersPanel = `<div class="panel"><h3><span>Players</span><span>${n}${room.chosen ? `/${P.players.max}` : ''}</span></h3><ul class="players tiles">${rows.join('')}</ul></div>`;
   const leaveBtn = `<button class="btn ghost" data-do="${solo ? 'solo-back' : 'leave'}">${solo ? 'Quit to games' : host ? 'Close room' : 'Leave room'}</button>`;
 
   let html;
