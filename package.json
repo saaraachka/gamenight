@@ -13,6 +13,8 @@
   },
   "license": "MIT",
   "dependencies": {
+    "@fontsource/dm-sans": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1",
     "@supabase/supabase-js": "^2.120.0"
   },
   "devDependencies": {

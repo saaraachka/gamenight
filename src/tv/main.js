@@ -13,11 +13,13 @@ import { createClient } from '../core/client.js';
 import { createSounds } from '../core/sound.js';
 import { keepAwake } from '../core/native.js';
 import { escapeHtml, setHtml } from '../core/ui/html.js';
+import { icon } from '../core/ui/icons.js';
+import { createReactor } from '../core/ui/reactions.js';
 import { registry } from '../games/registry.js';
 import qrcode from '../vendor/qrcode.mjs';
 import { ROOT, inviteLink } from '../core/paths.js';
 import { registerServiceWorker } from '../core/sw-register.js';
-import { avatar } from '../core/ui/cats.js';
+import { avatar, mascotImg } from '../core/ui/cats.js';
 
 const $ = (id) => document.getElementById(id);
 const store = createStore();
@@ -27,6 +29,7 @@ let client = null;
 let V = null;
 let tableView = null;
 let tableViewId = null;
+let reactor = null;
 let prevPublic = null;
 let qrFor = null;
 
@@ -108,7 +111,9 @@ function onUpdate(v) {
     return show('wait');
   }
   const P = registry.get(v.room.gameId);
-  document.documentElement.style.setProperty('--felt', P?.theme.felt || '#0f3b3a');
+  if (v.room.chosen || v.room.phase !== 'lobby') document.body.dataset.game = v.room.gameId;
+  else delete document.body.dataset.game;
+  document.body.classList.toggle('in-game', v.room.phase !== 'lobby');
   if (v.room.phase === 'lobby') {
     destroyTable();
     renderLobby(v, P);
@@ -137,7 +142,7 @@ function renderLobby(v, P) {
   }
   const hostSeat = room.players.find((p) => p.dev === room.hostDev);
   setHtml($('hostLine'), `${hostSeat ? avatar(hostSeat, v.hostOnline, { game }) : ''}<span>Hosted by <b>${escapeHtml(room.hostName || 'the host')}</b></span>`);
-  $('lobbyGame').textContent = !picked ? 'Choosing a game…' : P ? `${P.name}${P.native ? ` · ${P.native}` : ''}` : '';
+  setHtml($('lobbyGame'), !picked ? '<span class="tv-choosing">Choosing a game…</span>' : P ? `<span>${escapeHtml(P.name)}${P.native ? `<small>${escapeHtml(P.native)}</small>` : ''}</span>${mascotImg(P.id, 'tv-mascot')}` : '');
   $('playerCount').textContent = picked && P ? `${room.players.length}/${P.players.max}` : `${room.players.length}`;
   const online = (p) => p.bot || (p.dev === room.hostDev ? v.hostOnline : v.online.has(p.dev));
   setHtml($('players'), room.players.map((p) => `<li>${avatar(p, online(p), { game })}<span>${escapeHtml(p.name)}</span>${p.dev === room.hostDev ? '<span class="right">host</span>' : room.game && P?.tally ? `<span class="right">${escapeHtml(P.tally(room.game, p.id))}</span>` : ''}</li>`).join(''));
@@ -148,6 +153,8 @@ function renderLobby(v, P) {
 function destroyTable() {
   tableView?.destroy();
   tableView = null;
+  reactor?.destroy();
+  reactor = null;
   tableViewId = null;
   prevPublic = null;
   $('table').innerHTML = '';
@@ -167,8 +174,10 @@ function renderGame(v, P) {
       },
     });
     tableViewId = v.room.gameId;
+    reactor = createReactor($('table'), (pid) => V?.room?.players.find((x) => x.id === pid)?.cat || null);
   }
   tableView.update(v.room.game, { clock: v.clock });
+  reactor?.update(prevPublic, v.room.game);
   for (const c of P.cues.table(prevPublic, v.room.game)) sfx.cue(c);
   prevPublic = v.room.game;
   $('cornerGame').textContent = P.name;
@@ -179,7 +188,7 @@ function renderGame(v, P) {
 // TVs and browsers keep audio locked until someone presses a button.
 function renderSoundBtn() {
   const b = $('soundBtn');
-  b.textContent = !sfx.unlocked ? '🔇 Tap to enable sound' : sfx.muted ? '🔇 Sound off' : '🔊 Sound on';
+  b.innerHTML = !sfx.unlocked ? `${icon('mute')}Tap to enable sound` : sfx.muted ? `${icon('mute')}Sound off` : `${icon('sound')}Sound on`;
   b.classList.toggle('armed', !sfx.unlocked);
 }
 $('soundBtn').addEventListener('click', async () => {

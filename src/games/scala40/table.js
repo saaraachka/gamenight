@@ -8,6 +8,7 @@ import { cardLabel } from './cards.js';
 import { rulesFor } from './melds.js';
 import { targetLabel } from './engine.js';
 import { cardHtml, backHtml, fanHtml, meldHtml, escapeHtml, BOT_ICON } from './card-view.js';
+import { moodCat, catImg } from '../../core/ui/cats.js';
 import { setHtml, fmtClock } from '../../core/ui/html.js';
 
 export function createTableView(root, ctx) {
@@ -77,7 +78,7 @@ export function createTableView(root, ctx) {
       if (!p) return '';
       const turn = V.turn?.pid === pid;
       const on = p.bot || online(pid);
-      const icon = p.bot ? BOT_ICON : `<span class="dot ${on ? 'on' : 'off'}"></span>`;
+      const icon = catImg(ctx.catOf?.(p.id), { cls: 'seat-cat', game: 'scala40', fallback: p.bot ? BOT_ICON : '' }) + (p.bot ? '' : `<span class="dot ${on ? 'on' : 'off'}"></span>`);
       const badge = p.out ? '<span class="role out">Out</span>'
         : p.opened ? '<span class="role opened">✓ Opened</span>'
           : '<span class="role closed">Needs 40</span>';
@@ -182,7 +183,7 @@ export function createTableView(root, ctx) {
     const r = V.roundResult;
     const isOver = V.phase === 'over';
     const target = V.settings.target;
-    $('hoIcon').textContent = isOver ? '🏆' : r?.winner ? '🎉' : '🤝';
+    setHtml($('hoIcon'), `<div class="go-mood">${(isOver ? V.champion : r?.winner) ? moodCat(ctx.catOf?.(isOver ? V.champion : r.winner), 'delighted', 'scala40') : ''}</div>`);
     if (isOver) {
       $('hoTitle').textContent = V.champion ? `${nameOf(V.champion)} wins!` : 'Match over';
       $('hoText').textContent = target

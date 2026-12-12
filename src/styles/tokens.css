@@ -1,0 +1,131 @@
+/* Game Night design tokens. Everything else reads from these.
+
+   The look: flat, opaque surfaces on warm paper, one ink colour for text and
+   outlines, solid offset shadows on things you can press, and one pastel per
+   game that follows it from the home grid to the lobby, the table and the
+   results. No gradients, blurs or glows. */
+
+@import '@fontsource/nunito/700.css';
+@import '@fontsource/nunito/800.css';
+@import '@fontsource/nunito/900.css';
+@import '@fontsource/nunito/500.css';
+@import '@fontsource/dm-sans/500.css';
+@import '@fontsource/dm-sans/700.css';
+
+:root {
+  /* ---------------------------------------------------------------- colour */
+  --paper: #FFFAF1;          /* app background */
+  --paper-2: #F6EFE2;        /* recessed areas, wells, disabled fills */
+  --card: #FFFFFF;           /* raised surfaces: inputs, list rows, sheets' inner cards */
+  --ink: #292036;            /* text, outlines, shadows */
+  --ink-2: #5E566B;          /* secondary text */
+  --ink-3: #8D8698;          /* tertiary text, placeholders */
+  --line: rgba(41, 32, 54, 0.14);   /* hairlines between informational content */
+  --line-2: rgba(41, 32, 54, 0.28); /* dashed empty seats, quiet outlines */
+  --wash: rgba(41, 32, 54, 0.06);   /* very light ink wash on a surface */
+
+  --yellow: #FFCF48;         /* primary action */
+  --yellow-soft: #FFE9A6;
+  --yellow-deep: #E0A800;
+
+  --good: #2F9E66;           /* online, valid, done */
+  --good-soft: #CDEBD9;
+  --bad: #E0464E;            /* errors, danger, timers running out */
+  --bad-soft: #FFD6D9;
+  --bad-ink: #B3262F;        /* red text on light surfaces */
+  --info: #3F7FD6;           /* selected-but-not-confirmed (multi-select) */
+  --info-soft: #D6E7FB;
+
+  /* Game accents. Each game element sets --g from these via [data-game]. */
+  --durak: #F9BC90;
+  --bigtwo: #BCB7F3;
+  --scopa: #AEDAC3;
+  --scala40: #FFB9C3;
+  --mahjong: #9ED4EE;
+  --tessera: #F5DC8C;
+  --kozel: #E3CFAE;          /* wheat: walnut dominoes */
+  --whiskers: #C9E3A0;       /* pistachio */
+
+  --g: var(--yellow);
+
+  /* Card suits (unchanged: these carry meaning). */
+  --c-red: #CF2234;
+  --c-black: #16181D;
+
+  /* ---------------------------------------------------------------- type */
+  --font-display: "Nunito", ui-rounded, "SF Pro Rounded",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC",
+    "Arial Hebrew", "Noto Sans Hebrew", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  /* DM Sans has no Cyrillic; Nunito (next in line) covers it in the same spirit. */
+  --font-body: "DM Sans", "Nunito",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC",
+    "Arial Hebrew", "Noto Sans Hebrew", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font: var(--font-body);
+
+  --fs-hero: 34px;           /* main headings, 32–36 */
+  --fs-title: 23px;          /* game titles, 22–24 */
+  --fs-section: 19px;        /* section headings, 18–20 */
+  --fs-body: 16px;           /* 15–16 */
+  --fs-small: 14px;          /* secondary, 12–14 */
+  --fs-micro: 12px;
+  --track-tight: -0.02em;
+
+  /* ---------------------------------------------------------------- space (4px grid) */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px;
+  --margin: 20px;            /* mobile screen margin */
+  --gap: 12px;               /* between components */
+  --pad: 16px;               /* inside cards */
+  --section: 28px;           /* between major sections */
+  --touch: 44px;
+
+  /* ---------------------------------------------------------------- shape */
+  --r-lg: 20px;              /* large interactive components */
+  --r-md: 16px;
+  --r-sm: 12px;              /* small controls */
+  --r-xs: 8px;
+  --radius: var(--r-md);
+  --bw: 2px;                 /* outline weight */
+  --outline: var(--bw) solid var(--ink);
+  --lift: 4px;               /* shadow depth of pressable things */
+  --shadow: 0 var(--lift) 0 var(--ink);
+  --shadow-sm: 0 3px 0 var(--ink);
+  --shadow-press: 0 1px 0 var(--ink);
+  --press: 3px;              /* how far a pressed control travels */
+
+  /* ---------------------------------------------------------------- motion */
+  --t-fast: 120ms;
+  --t-ui: 160ms;
+  --t-react: 280ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.3, 1);
+  --ease-pop: cubic-bezier(0.25, 1.4, 0.5, 1);
+
+  /* ---------------------------------------------------------------- legacy names the game views use */
+  --ink-dim: var(--ink-2);
+  --accent: var(--yellow);
+  --night: var(--paper);
+  --night-2: var(--card);
+  /* The play surface: a calm, lightly tinted table so cards and tiles lead. */
+  --felt: color-mix(in srgb, var(--g) 26%, #F3EDE3);
+  --felt-dark: color-mix(in srgb, var(--g) 34%, #E6DED1);
+  --felt-light: color-mix(in srgb, var(--g) 14%, #FBF7F0);
+  --g-soft: color-mix(in srgb, var(--g) 45%, var(--paper));
+  --g-deep: color-mix(in srgb, var(--g) 62%, var(--ink));
+  color-scheme: light;
+}
+
+[data-game="durak"] { --g: var(--durak); }
+[data-game="bigtwo"] { --g: var(--bigtwo); }
+[data-game="scopa"] { --g: var(--scopa); }
+[data-game="scala40"] { --g: var(--scala40); }
+[data-game="mahjong"] { --g: var(--mahjong); }
+[data-game="tessera"] { --g: var(--tessera); }
+[data-game="kozel"] { --g: var(--kozel); }
+[data-game="whiskers"] { --g: var(--whiskers); }
+/* The derived shades are re-evaluated where --g changes. */
+[data-game] {
+  --felt: color-mix(in srgb, var(--g) 26%, #F3EDE3);
+  --felt-dark: color-mix(in srgb, var(--g) 34%, #E6DED1);
+  --felt-light: color-mix(in srgb, var(--g) 14%, #FBF7F0);
+  --g-soft: color-mix(in srgb, var(--g) 45%, var(--paper));
+  --g-deep: color-mix(in srgb, var(--g) 62%, var(--ink));
+}

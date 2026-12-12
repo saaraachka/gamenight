@@ -15,7 +15,7 @@ import { handTileHtml, miniTile, escapeHtml, BOT_ICON } from './tile-view.js';
 import { GOAT_SVG, FISH_SVG } from './art.js';
 import { sortHand, label } from './tiles.js';
 import { mustAct } from './cues.js';
-import { catImg } from '../../core/ui/cats.js';
+import { catImg, moodCat } from '../../core/ui/cats.js';
 import { setHtml, fmtClock, plural } from '../../core/ui/html.js';
 
 export function createPhoneView(root, ctx) {
@@ -128,11 +128,11 @@ export function createPhoneView(root, ctx) {
     const won = R?.winners.includes(me);
     const goat = S.goat?.includes(me);
     if (isOver) {
-      setHtml($('overIcon'), goat ? `<div class="goat-me">${GOAT_SVG}</div>` : '🎉');
+      setHtml($('overIcon'), goat ? `<div class="goat-me">${GOAT_SVG}</div>` : moodCat(ctx.catOf?.(me), 'delighted', 'kozel'));
       $('overTitle').textContent = goat ? 'Козёл! You are the goat' : `${(S.goat || []).map(nameOf).join(' & ')} ${S.goat?.length > 1 ? 'are the goats' : 'is the goat'}!`;
       $('overText').textContent = goat ? `You went over ${S.settings.target}. Better luck next match.` : `Over ${S.settings.target} after ${plural(S.roundNumber, 'round')}. You're safe.`;
     } else {
-      setHtml($('overIcon'), R?.kind === 'fish' ? `<div class="mini-fish">${FISH_SVG}</div>` : won ? '🏆' : miniTile('6-6', 'big'));
+      setHtml($('overIcon'), R?.kind === 'fish' ? `<div class="mini-fish">${FISH_SVG}</div>` : won ? moodCat(ctx.catOf?.(me), 'delighted', 'kozel') : moodCat(ctx.catOf?.(me), 'disappointed', 'kozel'));
       $('overTitle').textContent = R?.kind === 'fish'
         ? (won ? 'Fish! You had the fewest pips' : `Fish! ${R.winners.map(nameOf).join(' & ')} ${R.winners.length > 1 ? 'tie' : 'wins'}`)
         : (won ? 'You went out!' : `${nameOf(R?.out)} went out`);

@@ -13,7 +13,7 @@
 import { cardHtml, cardFace, backHtml, colorChip, emblemSvg, escapeHtml, BOT_ICON, HUE } from './card-view.js';
 import { sortHand, label, isWild, COLORS, COLOR_NAME } from './cards.js';
 import { mustAct } from './cues.js';
-import { catImg } from '../../core/ui/cats.js';
+import { catImg, moodCat } from '../../core/ui/cats.js';
 import { setHtml, fmtClock, plural } from '../../core/ui/html.js';
 
 export function createPhoneView(root, ctx) {
@@ -121,11 +121,11 @@ export function createPhoneView(root, ctx) {
     const won = R?.winner === me;
     const mine = R?.rows.find((r) => r.pid === me);
     if (isOver) {
-      setHtml($('overIcon'), S.champion === me ? '🏆' : '🐾');
+      setHtml($('overIcon'), moodCat(ctx.catOf?.(me), S.champion === me ? 'delighted' : 'disappointed', 'whiskers'));
       $('overTitle').textContent = S.champion === me ? 'You win the match!' : `${nameOf(S.champion)} wins the match!`;
       $('overText').textContent = `${S.champion === me ? 'You' : nameOf(S.champion)} reached ${S.settings.target} after ${plural(S.roundNumber, 'round')}.`;
     } else {
-      setHtml($('overIcon'), won ? '🎉' : cardFace(S.top, 'big'));
+      setHtml($('overIcon'), won ? moodCat(ctx.catOf?.(me), 'delighted', 'whiskers') : cardFace(S.top, 'big'));
       $('overTitle').textContent = won ? 'You went out!' : `${nameOf(R?.winner)} went out`;
       $('overText').textContent = won ? `+${R.points} points for you.` : `${nameOf(R?.winner)} scores ${R?.points} from everyone’s cards${mine?.value ? `, ${mine.value} of them yours` : ''}.`;
     }

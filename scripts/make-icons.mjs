@@ -21,7 +21,7 @@ for (const [name, size, full] of sizes) {
   // Maskable/iOS icons get a full-bleed background and the art scaled into the safe zone.
   const inner = full ? Math.round(size * 0.8) : size;
   await page.setViewportSize({ width: size, height: size });
-  await page.setContent(`<html><body style="margin:0;background:${full ? '#141d45' : 'transparent'};display:grid;place-items:center;width:${size}px;height:${size}px">
+  await page.setContent(`<html><body style="margin:0;background:${full ? '#FFCF48' : 'transparent'};display:grid;place-items:center;width:${size}px;height:${size}px">
     <div style="width:${inner}px;height:${inner}px">${svg.replace('<svg ', `<svg width="${inner}" height="${inner}" `)}</div></body></html>`);
   await page.screenshot({ path: dir + name, omitBackground: !full });
   console.log('wrote', name);

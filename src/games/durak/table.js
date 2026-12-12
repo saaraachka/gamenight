@@ -5,6 +5,7 @@
 import { cardLabel, SUIT_SYMBOL, SUIT_NAME, RED } from './cards.js';
 import { cardHtml, backHtml, fanHtml, escapeHtml, BOT_ICON } from './card-view.js';
 import { ordinal } from './cues.js';
+import { moodCat, catImg } from '../../core/ui/cats.js';
 import { setHtml, fmtClock } from '../../core/ui/html.js';
 
 const LINGER_MS = 2600;
@@ -77,7 +78,7 @@ export function createTableView(root, ctx) {
   function seat(pid, cls = '') {
     const p = V.players.find((x) => x.id === pid);
     if (!p) return { cls, html: '' };
-    const icon = p.bot ? BOT_ICON : `<span class="dot ${online(pid) ? 'on' : 'off'}"></span>`;
+    const icon = catImg(ctx.catOf?.(p.id), { cls: 'seat-cat', game: 'durak', fallback: p.bot ? BOT_ICON : '' }) + (p.bot ? '' : `<span class="dot ${online(pid) ? 'on' : 'off'}"></span>`);
     const acting = !!V.pending?.actors.includes(pid);
     const count = p.count ? `${p.count} card${p.count === 1 ? '' : 's'}` : 'no cards';
     return {
@@ -180,7 +181,7 @@ export function createTableView(root, ctx) {
     $('over').hidden = !isOver;
     if (!isOver) return;
     const durak = V.durak;
-    $('goIcon').textContent = durak ? '🃏' : '🤝';
+    setHtml($('goIcon'), `<div class="go-mood">${V.order.filter((pid) => pid !== durak).map((pid) => moodCat(ctx.catOf?.(pid), durak ? 'delighted' : 'side-eye', 'durak')).join('')}${durak ? moodCat(ctx.catOf?.(durak), 'disappointed', 'durak') : ''}</div>`);
     $('goTitle').textContent = durak ? `${nameOf(durak)} is the durak!` : 'A draw: nobody is the durak';
     $('goText').textContent = durak ? 'Last one holding cards.' : 'The last players went out on the same bout.';
     const losses = (pid) => V.players.find((p) => p.id === pid)?.losses ?? 0;

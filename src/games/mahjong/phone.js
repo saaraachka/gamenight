@@ -13,6 +13,8 @@ import { sortTiles, tileName, without, WIND_NAME, WIND_CHAR } from './tiles.js';
 import { waitingTiles, shanten, rankDiscards } from './hand.js';
 import { tileHtml, meldHtml, escapeHtml, BOT_ICON } from './tile-view.js';
 import { mustAct } from './cues.js';
+import { catImg, moodCat } from '../../core/ui/cats.js';
+import { icon } from '../../core/ui/icons.js';
 import { setHtml, fmtClock } from '../../core/ui/html.js';
 
 const CLAIM_NAME = { win: 'Mahjong!', pung: 'Pung', kong: 'Kong', chow: 'Chow' };
@@ -35,7 +37,7 @@ export function createPhoneView(root, ctx) {
       <section class="hand-area">
         <div data-r="mySets" class="my-sets"></div>
         <div class="hand-tools">
-          <button data-r="hint" class="chip hint-chip" type="button">💡 Hint</button>
+          <button data-r="hint" class="chip hint-chip" type="button">${icon('bulb')}Hint</button>
           <button data-r="clear" class="chip" type="button" hidden>Clear</button>
           <span data-r="handCount" class="muted hand-count"></span>
         </div>
@@ -154,12 +156,12 @@ export function createPhoneView(root, ctx) {
     const won = S.winner === me;
     const delta = r.payments?.[me] || 0;
     if (r.draw) {
-      $('overIcon').textContent = '🀫';
+      setHtml($('overIcon'), moodCat(ctx.catOf?.(me), 'sleepy', 'mahjong'));
       $('overTitle').textContent = 'Draw game';
       $('overText').textContent = 'The wall ran out. Nobody pays.';
       setHtml($('overHand'), '');
     } else {
-      $('overIcon').textContent = won ? '🏆' : '🀄';
+      setHtml($('overIcon'), moodCat(ctx.catOf?.(me), won ? 'delighted' : 'disappointed', 'mahjong'));
       $('overTitle').textContent = won ? 'Mahjong! You win' : `${nameOf(S.winner)} wins`;
       const how = r.selfDrawn ? 'self-drawn' : `on ${r.from === me ? 'your' : `${nameOf(r.from)}'s`} discard`;
       $('overText').textContent = `${r.faan} faan, ${how}. ${delta > 0 ? `You get +${delta}.` : delta < 0 ? `You pay ${-delta}.` : 'You pay nothing.'}`;
@@ -223,7 +225,7 @@ export function createPhoneView(root, ctx) {
       const sets = S.melds[pid].length;
       const w = S.seatWind[pid];
       const off = !pl.bot && !ctx.isOnline(pid) ? ' offline' : '';
-      html.push(`<div class="opp ${acting ? 'acting' : ''}${off}"><span class="wind ${S.dealer === pid ? 'dealer' : ''}">${WIND_CHAR[w - 1]}</span>${pl.bot ? BOT_ICON : ''}${escapeHtml(pl.name)} <span class="n">${pl.count}</span>${sets ? `<span class="tag">${sets} set${sets === 1 ? '' : 's'}</span>` : ''}</div>`);
+      html.push(`<div class="opp ${acting ? 'acting' : ''}${off}"><span class="wind ${S.dealer === pid ? 'dealer' : ''}">${WIND_CHAR[w - 1]}</span>${catImg(ctx.catOf?.(pid), { cls: 'opp-cat', game: 'mahjong', fallback: pl.bot ? BOT_ICON : '' })}${escapeHtml(pl.name)} <span class="n">${pl.count}</span>${sets ? `<span class="tag">${sets} set${sets === 1 ? '' : 's'}</span>` : ''}</div>`);
     }
     setHtml($('others'), html.join(''));
   }
@@ -288,7 +290,7 @@ export function createPhoneView(root, ctx) {
     }
     const c = coach();
     if (c) return setHtml(el, `<span class="${c.ok ? 'ok' : 'warn'}">${c.html}</span>`);
-    if (L.myTurn) return setHtml(el, '<span class="note">Tap a tile to pick it. Stuck? Tap 💡 Hint.</span>');
+    if (L.myTurn) return setHtml(el, '<span class="note">Tap a tile to pick it. Stuck? Tap Hint.</span>');
     setHtml(el, '');
   }
 
@@ -311,13 +313,13 @@ export function createPhoneView(root, ctx) {
     const L = legal();
     const btns = [];
     if (L.myTurn && !busy()) {
-      if (L.canWin) btns.push('<button class="btn win" data-do="win">🀄 Mahjong!</button>');
+      if (L.canWin) btns.push('<button class="btn win" data-do="win">Mahjong!</button>');
       for (const k of L.kongs) btns.push(`<button class="btn kong" data-do="kong" data-tile="${k.tile}">Kong ${tileRow([k.tile])}</button>`);
       const label = selTile ? `Discard ${tileRow([selTile])}` : 'Discard';
       btns.push(`<button class="btn primary" data-do="discard" ${selTile ? '' : 'disabled'}>${label}</button>`);
     } else if (claimOpen()) {
       for (const o of L.claim) {
-        if (o.claim === 'win') btns.push('<button class="btn win" data-do="claim" data-claim="win">🀄 Mahjong!</button>');
+        if (o.claim === 'win') btns.push('<button class="btn win" data-do="claim" data-claim="win">Mahjong!</button>');
         else if (o.claim === 'chow') btns.push(`<button class="btn call" data-do="claim" data-claim="chow" data-tiles="${o.tiles.join(',')}">Chow ${tileRow(sortTiles([...o.tiles, S.claimTile.tile]))}</button>`);
         else btns.push(`<button class="btn call" data-do="claim" data-claim="${o.claim}">${CLAIM_NAME[o.claim]} ${tileRow(new Array(o.claim === 'kong' ? 4 : 3).fill(S.claimTile.tile))}</button>`);
       }
