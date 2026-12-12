@@ -10,9 +10,10 @@ import scopa from '../src/games/scopa/rules.js';
 import scala40 from '../src/games/scala40/rules.js';
 import mahjong from '../src/games/mahjong/rules.js';
 import tessera from '../src/games/tessera/rules.js';
+import kozel from '../src/games/kozel/rules.js';
 
 // The pure side of every game (the views need a browser).
-export const registry = makeRegistry([durak, bigtwo, scopa, scala40, mahjong, tessera]);
+export const registry = makeRegistry([durak, bigtwo, scopa, scala40, mahjong, tessera, kozel]);
 
 export function memBacking() {
   const m = new Map();
