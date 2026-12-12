@@ -497,7 +497,8 @@ function renderLobby(v, P) {
     return v.online.has(p.dev);
   };
   const rows = room.players.map((p) => {
-    const icon = avatar(p, online(p), { editable: p.id === v.you });
+    // Once a game is picked, everyone's cat dresses for it (Durak: ushankas…).
+    const icon = avatar(p, online(p), { editable: p.id === v.you, game: solo || room.chosen ? room.gameId : null });
     const tags = [p.dev === room.hostDev && !solo ? 'host' : '', p.id === v.you ? 'you' : ''].filter(Boolean).join(', ');
     const tally = room.game && P.tally ? P.tally(room.game, p.id) : ''; // e.g. "durak ×2" from the last game
     const kick = host && p.dev !== room.hostDev ? `<button class="kick" data-kick="${p.id}" aria-label="Remove ${escapeHtml(p.name)}">✕</button>` : '';

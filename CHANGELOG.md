@@ -4,6 +4,7 @@ Newest first. Each entry is one commit or a small group of them.
 
 ## Unreleased
 
+- Cat outfits from the Figma Wardrobe: once a game is picked, every cat dresses for its country, in the lobby and on the TV. Durak: ushankas and kerchiefs. Big Two and Mahjong: douli, silk caps, mustaches, chopsticks. Scopa and Scala 40: chef hats, coppolas, curled mustaches. Tessera: kippahs and payos. Each country has six looks; a cat's look follows its number, so different cats wear different things. 17 transparent layers in public/cats/wear.
 - Rooms, reworked: **Start a room** opens a new room straight away with the code and QR big on screen and the players below. The host taps **Choose a game ›** for the room's game list (dimmed games don't fit the group), and a game opens its own page: overview, players, settings, Start, and How to play, with no other games on it. "‹ Games" goes back to the list; everyone stays in the room and their phones follow the host's pages. Players see "Sarah is choosing a game…" meanwhile; the TV says "Choosing a game…".
 - Durak has a How to play (reflecting the room's Perevodnoy and deck settings).
 - Home: two ways in. **Play solo** and **Start a room** each open the game hub. Solo games run on the phone alone (no network): tap a game and you're seated with the fewest bots it needs, can add or remove bots and set the rules, and "‹ Games" goes back to the hub. A solo game page shows only that game.

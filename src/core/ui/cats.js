@@ -6,10 +6,35 @@ import { BOT_ICON, escapeHtml } from './html.js';
 
 export const catUrl = (n) => `${BASE}cats/cat-${String(n).padStart(2, '0')}.webp`;
 
-/** <img> for a cat, or `fallback` when there is none. */
-export function catImg(n, { cls = 'cat-face', fallback = '' } = {}) {
+// Outfits from the Figma "Wardrobe": every game has a country, and each
+// country has six looks (headwear + detail, either can be empty). A cat
+// wears look number (cat - 1) % 6, so different cats look different.
+const WEAR = (slug) => `${BASE}cats/wear/${slug}.webp`;
+export const LOOKS = {
+  china: [['douli', 'long-mustache'], ['silk-cap', 'gold-knot'], [null, 'chopsticks'], ['douli', null], ['silk-cap', 'long-mustache'], ['douli', 'chopsticks']],
+  russia: [['ushanka', null], ['winter-ushanka', 'red-kerchief'], ['ushanka', 'blue-kerchief'], ['winter-ushanka', null], ['ushanka', 'red-kerchief'], ['winter-ushanka', 'blue-kerchief']],
+  italy: [['chef-hat', 'green-kerchief'], ['coppola', 'curled-mustache'], ['chef-hat', 'red-kerchief'], ['coppola', null], ['chef-hat', 'curled-mustache'], ['coppola', 'green-kerchief']],
+  jewish: [['blue-kippah', 'payos'], ['knit-kippah', null], ['black-kippah', 'payos'], ['blue-kippah', null], ['knit-kippah', 'payos'], ['black-kippah', 'blue-kerchief']],
+};
+/** Which country's wardrobe each game uses. */
+export const GAME_LOOK = { durak: 'russia', bigtwo: 'china', mahjong: 'china', scopa: 'italy', scala40: 'italy', tessera: 'jewish' };
+
+/** [headwear, detail] slugs for a cat in a game, or null outside a game. */
+export function lookFor(cat, gameId) {
+  const set = LOOKS[GAME_LOOK[gameId]];
+  const c = cleanCat(cat);
+  return set && c ? set[(c - 1) % set.length] : null;
+}
+
+/** A cat face, dressed for `game` if given; `fallback` when there's no cat. */
+export function catImg(n, { cls = 'cat-face', fallback = '', game = null } = {}) {
   const c = cleanCat(n);
-  return c ? `<img class="${cls}" src="${catUrl(c)}" alt="" draggable="false" loading="lazy">` : fallback;
+  if (!c) return fallback;
+  const face = `<img src="${catUrl(c)}" alt="" draggable="false" loading="lazy">`;
+  const look = lookFor(c, game);
+  if (!look) return `<span class="${cls} cat-stack">${face}</span>`;
+  const layers = look.filter(Boolean).map((w) => `<img src="${WEAR(w)}" alt="" draggable="false" loading="lazy">`).join('');
+  return `<span class="${cls} cat-stack dressed">${face}${layers}</span>`;
 }
 
 /** The picker grid: one button per cat, the current one checked. `taken`
@@ -29,8 +54,8 @@ export function catGrid(current, taken = new Map()) {
 /** A player's face for lists: their cat with an online dot (people) or a bot
  *  badge (bots). Seats from before cats existed show just the dot / bot icon.
  *  `editable` makes it a button (data-do="cat") for the player's own row. */
-export function avatar(p, online, { editable = false } = {}) {
-  const face = catImg(p.cat, { fallback: p.bot ? BOT_ICON : '' });
+export function avatar(p, online, { editable = false, game = null } = {}) {
+  const face = catImg(p.cat, { fallback: p.bot ? BOT_ICON : '', game });
   const badge = p.bot
     ? (cleanCat(p.cat) ? BOT_ICON.replace('class="bot-icon"', 'class="bot-icon bot-badge"') : '')
     : `<span class="dot ${online ? 'on' : 'off'}"></span>`;
