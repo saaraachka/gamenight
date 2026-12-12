@@ -700,6 +700,7 @@ function renderStage(v, P) {
       send: (a) => send(a),
       cue,
       store,
+      catOf: (pid) => V.room.players.find((x) => x.id === pid)?.cat || null,
       isOnline: (pid) => {
         const p = V.room.players.find((x) => x.id === pid);
         if (!p) return false;

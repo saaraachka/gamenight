@@ -26,6 +26,8 @@ npm run build && npx vite preview --port 4173 &
 node test/e2e/bench.e2e.cjs
 ```
 
+Each game has its own browser test next to it (`test/e2e/<game>.e2e.cjs`, e.g. `kozel.e2e.cjs`); set `SHOTS=/some/dir/` to save screenshots along the way.
+
 ## How it fits together
 
 - `src/core/`: rooms, host and client, transports (`net/supabase.js`, `net/local.js`), sealing of private hands, sounds, haptics and native hooks.
@@ -33,6 +35,19 @@ node test/e2e/bench.e2e.cjs
 - `src/games/<id>/`: one folder per game. `rules.js` is pure and runs in Node; `index.js` adds the phone and table views. Register it in `src/games/registry.js`.
 
 See `PLAN.md` for the architecture, plugin interface and port order, and `CHANGELOG.md` for what changed.
+
+## Kozel (Козёл): rules as implemented
+
+Dominoes, the Draw game, 2–4 players, every player for themselves. The engine keeps scores per *side* (each player is their own side for now), so a 2v2 team mode only needs to pair players up.
+
+- **Set and deal.** Double-six, 28 tiles. 7 each; the rest go face down into the bazaar (14 with two players, 7 with three, none with four).
+- **Lead.** Whoever holds the 1-1 opens with it; otherwise the lowest double (0-0, then 2-2, …); with no doubles dealt at all, the heaviest tile. The leader has to open with that tile. This applies to every round.
+- **Play.** One tile per turn, matching an open end. Doubles lie crosswise, and the line carries on straight from them: there are only ever two ends. A tile that fits both (different) ends asks which.
+- **Can't play.** Draw from the bazaar one tile at a time until something fits. Bazaar empty and nothing fits: pass.
+- **Round end.** Someone lays their last tile ("out"), or nobody can play any more, counting every hand and the bazaar (рыба, fish; checked after every play, so a blocked line ends the round at once). On a fish, the fewest pips win; a tie for fewest means all of them win and score nothing.
+- **Scoring.** Everyone except the winner(s) adds the pips left in their hand. Lobby option, on by default: a hand of the 0-0 alone counts 25.
+- **Goat.** At or over the target (51 / 101 / 151, default 101) after a round's scores, you're the козёл and the match ends. Two over in the same round: the higher score is the goat; exactly tied, both are.
+- **Timer** (off by default). Runs out: draws until something fits and plays the heaviest tile that does, or passes. Drawing several tiles is still one turn on one clock.
 
 ## Deployment
 

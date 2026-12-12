@@ -40,6 +40,7 @@ Every game is the same kind of static site, written by the same hand, and they s
 | **Big Two** | 2–4 | Timer off/15/30/60s | standard | Live "does it beat the table" line, hint button, rules sheet. Burgundy felt. |
 | **Mahjong** (HK) | 4 (bots fill seats) | Timer, minimum faan 0/1/3 | standard | Claim window (12s) for pung/chow/kong/win; faan scoring; seat winds; tile art in `tile-view.js`. |
 | **Scopa** | 2–4 | Play to 11/16/21, Italian/French cards, timer | standard + `nextHand` | Capture choices, primiera, scopa banners. Deep-blue felt. |
+| **Kozel** (new, no original repo) | 2–4 | Goat at 51/101/151, 0-0 alone = 25, timer | standard + `nextRound` | Dominoes, the Draw game. Snake layout (`layout.js`), fish and goat moments, scores kept per side for a later 2v2 mode. Walnut felt. |
 
 ## 2. Architecture
 
@@ -175,7 +176,7 @@ export default {
   again?: { label, waiting }                             // rename the end-of-game "Deal again" button, e.g. "Next
                                                          // hand" for Mahjong, where every hand is its own game
 
-  // UI (DOM; get a root element and a context with send(), me, nameOf, cue, say)
+  // UI (DOM; get a root element and a context with send(), cue, store, isOnline(pid), catOf(pid))
   createPhoneView(root, ctx) → { update(view, meta), destroy() }   // hand + compact table
   createTableView(root, ctx) → { update(publicView, meta), destroy() }   // TV / big table
 }
