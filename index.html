@@ -22,45 +22,53 @@
   <section id="home" class="screen home" hidden>
     <div class="home-scroll">
       <header class="home-head">
-        <button id="catBtn" class="profile" type="button" aria-label="Your cat and name">
-          <span id="catFace" class="profile-cat"></span>
-          <span class="profile-text"><small>Playing as</small><b id="meName"></b></span>
-        </button>
         <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Game Night</div>
+        <button id="installBtn" class="btn small" hidden>Install app</button>
       </header>
+
+      <div class="me-row">
+        <button id="catBtn" class="me-cat" type="button" aria-label="Pick your cat"><span id="catFace" class="profile-cat"></span><span class="me-edit"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span></button>
+        <label class="field"><span>Your name</span>
+          <input id="nameInput" maxlength="16" autocomplete="nickname" autocorrect="off" placeholder="Name">
+        </label>
+      </div>
 
       <div id="resume" class="resume" hidden></div>
 
-      <h1 class="hero-title">What's the game?</h1>
-      <div id="homeGrid" class="game-grid"></div>
+      <div class="mode-row">
+        <button id="soloBtn" class="mode-card mc-solo" type="button">
+          <span id="soloCats" class="mc-cats" aria-hidden="true"></span>
+          <span class="mc-text"><b>Play solo</b><span>You and some bots, right on this phone</span></span>
+        </button>
+        <button id="roomBtn" class="mode-card mc-room" type="button">
+          <span id="roomCats" class="mc-cats" aria-hidden="true"></span>
+          <span class="mc-text"><b>Start a room</b><span>Friends join with a code; play any game together</span></span>
+        </button>
+      </div>
+
+      <section class="join-section">
+        <h2 class="section-title">Join friends</h2>
+        <form id="joinForm" class="join-row" autocomplete="off">
+          <input id="codeInput" class="code-input" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="4" placeholder="CODE" aria-label="Room code">
+          <button class="btn primary" type="submit">Join</button>
+        </form>
+        <p id="homeError" class="form-error" role="alert"></p>
+      </section>
 
       <footer class="home-foot">
-        <p>Got a TV? Open <b id="tvUrl"></b> on it and type the room code. Every phone shows the table too.</p>
+        <p>Got a TV? Open <b id="tvUrl"></b> on it and type the room code. It's optional: every phone shows the table too.</p>
         <p id="iosHint" hidden>In Safari, tap Share, then <b>Add to Home Screen</b> to play full screen.</p>
-        <button id="installBtn" class="btn small" hidden>Install app</button>
       </footer>
-    </div>
-    <div class="home-dock">
-      <button id="joinBtn" class="btn primary big" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M15.5 5.6a3 3 0 0 1 0 5.8"/><path d="M17.5 14.8c1.6.6 2.7 2.2 3 4.7"/></svg>Join friends</button>
     </div>
   </section>
 
-  <!-- One game: what it is, then play with bots or open a room -->
-  <section id="hub" class="screen intro" hidden>
-    <div class="intro-scroll">
-      <div class="intro-bar"><button id="hubBack" class="btn back-btn" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Games</button></div>
-      <div id="hubHero" class="intro-hero"></div>
-      <div class="intro-body">
-        <p id="hubNote" class="intro-blurb"></p>
-        <section id="hubHow" class="how-panel"></section>
-      </div>
-    </div>
-    <div class="intro-dock">
-      <div class="pair-btns">
-        <button id="soloBtn" class="btn big" type="button">Play with bots</button>
-        <button id="roomBtn" class="btn primary big" type="button">Start a room</button>
-      </div>
-      <p id="hubError" class="form-error" role="alert"></p>
+  <!-- Game hub: pick a game to play solo -->
+  <section id="hub" class="screen home" hidden>
+    <div class="home-scroll">
+      <header class="home-head"><button id="hubBack" class="btn back-btn" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button></header>
+      <h1 id="hubTitle" class="hero-title">Play solo</h1>
+      <p id="hubNote" class="hub-note"></p>
+      <div id="hubGrid" class="game-grid"></div>
     </div>
   </section>
 
@@ -125,14 +133,10 @@
     </div>
   </div>
 
-  <!-- You: name and cat -->
+  <!-- Character picker -->
   <div id="catSheet" class="sheet" hidden>
     <div class="sheet-panel" role="dialog" aria-labelledby="catTitle">
       <h3 id="catTitle">Pick your cat</h3>
-      <label id="nameField" class="field"><span>Your name</span>
-        <input id="nameInput" maxlength="16" autocomplete="nickname" autocorrect="off" placeholder="What should friends call you?">
-      </label>
-      <p id="homeError" class="form-error" role="alert"></p>
       <div id="catGrid" class="cat-grid" role="radiogroup" aria-label="Cats"></div>
       <div class="sheet-actions">
         <button id="catRandom" class="btn" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3.5c4 0 5 10 9 10H20"/><path d="M4 17h3.5c1.4 0 2.4-1.2 3.2-2.8M13.3 9.8C14 8.2 15 7 16.5 7H20"/><path d="M17.5 4.5L20 7l-2.5 2.5M17.5 14.5L20 17l-2.5 2.5"/></svg>Surprise me</button>
@@ -141,22 +145,6 @@
     </div>
   </div>
 
-  <!-- Join friends: room code -->
-  <div id="joinSheet" class="sheet" hidden>
-    <div class="sheet-panel" role="dialog" aria-labelledby="joinTitle">
-      <div class="sheet-head"><h3 id="joinTitle">Join friends</h3><button id="joinClose" class="icon-btn" type="button" aria-label="Close"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-      <form id="joinForm" class="section" autocomplete="off">
-        <label id="joinNameField" class="field" hidden><span>Your name</span>
-          <input id="joinName" maxlength="16" autocomplete="nickname" autocorrect="off" placeholder="What should friends call you?">
-        </label>
-        <label class="field"><span>Room code from the host's screen</span>
-          <input id="codeInput" class="code-input" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="4" placeholder="ABCD">
-        </label>
-        <p id="joinError" class="form-error" role="alert"></p>
-        <button class="btn primary big wide" type="submit">Join room</button>
-      </form>
-    </div>
-  </div>
 
   <!-- How to play (games that have one) -->
   <div id="howSheet" class="how-sheet" hidden role="dialog" aria-labelledby="howTitle">
