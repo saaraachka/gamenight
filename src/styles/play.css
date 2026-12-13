@@ -11,8 +11,8 @@ body .game-root b, body .game-root strong { font-weight: 700; }
 body .game-root :is(.dk-top, .b2-top, .sc-top, .s4-top, .mj-top, .ts-top, .kz-top, .wk-top) {
   background: var(--paper);
   border-bottom: 2px solid var(--line);
-  padding: 10px var(--s4);
-  min-height: 60px;
+  padding: 8px var(--s4);
+  min-height: 52px;
   transition: background-color var(--t-ui) var(--ease), border-color var(--t-ui);
 }
 body .game-root :is(.dk-top, .b2-top, .sc-top, .s4-top, .mj-top, .ts-top, .kz-top, .wk-top) .turn b,
@@ -39,7 +39,7 @@ body .game-root :is(.dk-timer, .b2-timer, .sc-timer, .s4-timer, .mj-timer, .ts-t
 body .game-root .others { gap: var(--s2); padding: var(--s2) var(--s3) 0; }
 body .game-root .opp {
   display: flex; align-items: center; gap: 6px;
-  min-height: 40px; padding: 3px 10px 3px 3px;
+  min-height: 36px; padding: 2px 10px 2px 2px;
   border-radius: var(--r-sm);
   background: var(--card); color: var(--ink);
   border: 2px solid transparent;
@@ -47,7 +47,7 @@ body .game-root .opp {
   box-shadow: none;
   transition: background-color var(--t-ui) var(--ease), border-color var(--t-ui), transform var(--t-ui) var(--ease);
 }
-body .game-root .opp .opp-cat { width: 32px; height: 32px; flex: none; }
+body .game-root .opp .opp-cat { width: 28px; height: 28px; flex: none; }
 body .game-root .opp .bot-icon { width: 20px; height: 20px; margin-left: 4px; }
 /* whose turn it is: yellow, outlined, lifted */
 body .game-root .opp.acting { background: var(--yellow); border-color: var(--ink); box-shadow: 0 2px 0 var(--ink); transform: translateY(-1px); }

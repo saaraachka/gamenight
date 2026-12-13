@@ -368,7 +368,8 @@ export function createPhoneView(root, ctx) {
     const handEl = $('hand');
     handEl.style.setProperty('--cardw', `${cw}px`);
     // Squeeze cards together as the hand grows so more fit per row.
-    const perRow = (n) => Math.floor((vw - 24 - cw) / (cw * (1 - n))) + 1;
+    // Room left for cards: the tray's side padding, the hand's left padding (one overlap) and a little slack.
+    const perRow = (n) => Math.floor((vw - 32 - cw * (1 + n)) / (cw * (1 - n))) + 1;
     let overlap = 0.12;
     while (overlap < 0.55 && perRow(overlap) < Math.min(sorted.length, 8)) overlap += 0.04;
     handEl.style.setProperty('--overlap', overlap.toFixed(2));

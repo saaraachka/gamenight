@@ -45,13 +45,13 @@
 /* Draw › Meld › Discard: where you are in your turn. */
 .s4-phone .steps { display: flex; align-items: center; gap: 4px; padding: 8px 10px 0; }
 .s4-phone .steps:empty { display: none; }
-.s4-phone .step { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; padding: 7px 8px; border-radius: 12px; background: rgba(255, 253, 248, 0.64); color: var(--ink-dim); transition: background 0.2s, color 0.2s, box-shadow 0.2s; }
+.s4-phone .step { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; padding: 5px 8px; border-radius: 12px; background: rgba(255, 253, 248, 0.64); color: var(--ink-dim); transition: background 0.2s, color 0.2s, box-shadow 0.2s; }
 .s4-phone .step .num { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: rgba(41, 32, 54, 0.084); font-weight: 900; font-size: 13px; }
 .s4-phone .step .txt { display: grid; min-width: 0; line-height: 1.15; }
 .s4-phone .step b { font-size: 14px; }
 .s4-phone .step small { font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .s4-phone .step.now { background: var(--accent); color: var(--ink); box-shadow: 0 4px 0 var(--ink); }
-.s4-phone .step.now .num { background: #1c1a10; color: var(--ink); }
+.s4-phone .step.now .num { background: var(--ink); color: var(--yellow); }
 .s4-phone .step.done { color: var(--good); }
 .s4-phone .step.done .num { background: rgba(61, 220, 132, 0.2); }
 .s4-phone .step.locked { opacity: 0.55; }
@@ -73,8 +73,8 @@
 .s4-phone .opp .bot-icon { width: 16px; height: 16px; }
 
 /* Deck and discard: big tap targets when it's your turn to draw. */
-.s4-phone .piles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 10px 0; }
-.s4-phone .pile-btn { --cardw: 36px; display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 14px; background: rgba(255, 253, 248, 0.64); color: var(--ink); text-align: left; min-height: 64px; border: 0; font: inherit; transition: background 0.15s, box-shadow 0.15s; }
+.s4-phone .piles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 6px 10px 0; }
+.s4-phone .pile-btn { --cardw: 30px; display: flex; align-items: center; gap: 10px; padding: 4px 10px; border-radius: 14px; background: rgba(255, 253, 248, 0.64); color: var(--ink); text-align: left; min-height: 52px; border: 0; font: inherit; transition: background 0.15s, box-shadow 0.15s; }
 .s4-phone .pile-btn:disabled { cursor: default; opacity: 1; }
 .s4-phone .pile-btn b { display: block; font-size: 15px; }
 .s4-phone .pile-btn small { display: block; font-size: 12px; color: var(--ink-dim); font-weight: 600; line-height: 1.2; }
@@ -125,7 +125,7 @@
 .s4-phone .hand-area { background: rgba(255, 253, 248, 0.7); padding: 8px 10px 10px; border-top-left-radius: 18px; border-top-right-radius: 18px; }
 .s4-phone .hand-tools { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .s4-phone .hand-count { margin-left: auto; font-size: 13px; font-weight: 700; }
-.s4-phone .hand { --cardw: 64px; display: flex; flex-wrap: wrap; row-gap: 14px; padding: 16px 0 10px calc(var(--cardw) * var(--overlap, 0.3)); max-height: calc((var(--cardw) * 1.42 + 10px) * 2.6 + 20px); overflow-y: auto; overscroll-behavior: contain; }
+.s4-phone .hand { --cardw: 64px; display: flex; flex-wrap: wrap; row-gap: 10px; padding: 14px 0 6px calc(var(--cardw) * var(--overlap, 0.3)); max-height: calc((var(--cardw) * 1.42 + 10px) * 2.6 + 20px); overflow-y: auto; overscroll-behavior: contain; }
 .s4-phone .hand .card { margin-left: calc(var(--cw) * var(--overlap, 0.3) * -1); cursor: pointer; }
 .s4-phone .hand .card.sel { transform: translateY(-14px); box-shadow: 0 0 0 4px var(--info), 0 4px 0 var(--ink); z-index: 2; }
 .s4-phone .hand-empty { color: var(--ink-dim); font-size: 15px; padding: 18px 4px; }
