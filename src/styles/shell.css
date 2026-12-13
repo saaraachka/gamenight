@@ -25,6 +25,14 @@ body.app {
   font-size: var(--fs-body);
 }
 body.in-game { background: var(--felt); }
+/* Installed on iPhone, the page runs under the status bar (black-translucent, which
+   keeps the app full height). The status bar's text is white there, so give it a dark
+   strip. In a browser the inset is 0 and this draws nothing. */
+body.app::before {
+  content: ''; position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--ink); pointer-events: none;
+}
 
 h1, h2, h3, h4, .display { font-family: var(--font-display); font-weight: 800; letter-spacing: var(--track-tight); }
 b, strong { font-weight: 700; }
