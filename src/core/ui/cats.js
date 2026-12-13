@@ -35,7 +35,7 @@ export function lookFor(cat, gameId) {
 }
 
 /** A cat face, dressed for `game` if given; `fallback` when there's no cat. */
-export function catImg(n, { cls = 'cat-face', fallback = '', game = null, eager = false } = {}) {
+export function catImg(n, { cls = 'cat-face', fallback = '', game = null, eager = true } = {}) {
   const c = cleanCat(n);
   if (!c) return fallback;
   const lazy = eager ? '' : ' loading="lazy"';
