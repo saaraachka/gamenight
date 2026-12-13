@@ -442,8 +442,9 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
   // ---------------------------------------------------------------- view for the host's own screen
 
   let changeTimer = null;
+  let shut = false; // close() was called: this screen has moved on
   function emitChange() {
-    if (changeTimer) return;
+    if (changeTimer || shut) return;
     changeTimer = timers.setTimeout(() => {
       changeTimer = null;
       ev.emit('update', view());
@@ -591,6 +592,9 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
     },
     setBotSpeed(f) { speed = f; },
     close() {
+      shut = true;
+      timers.clearTimeout(changeTimer);
+      changeTimer = null;
       timers.clearInterval(ticker);
       timers.clearTimeout(botTimer);
       timers.clearTimeout(bTimer);

@@ -252,3 +252,14 @@ test('a room opens with no game picked; the host picks, goes back, picks another
   await until(() => a.view().room.phase === 'playing', { what: 'game started' });
   host.close(); a.close();
 });
+
+test('a closed host sends no more updates (leaving a room shows where you went, not "closed")', async () => {
+  const { host, phone } = await setup({ bots: 0 });
+  const late = [];
+  host.on('update', (v) => late.push(v));
+  await host.endRoom(); // ends with an update still pending
+  host.close();
+  await sleep(50);
+  assert.equal(late.length, 0, 'no update after close');
+  phone.close();
+});

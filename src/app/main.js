@@ -30,7 +30,7 @@ let keys = null;
 let net = null; // Supabase (rooms with friends)
 let soloNet = null; // in-browser bus (solo games: no network needed)
 let solo = false; // the current session is a solo game
-let hubGame = null; // the game whose intro page is open
+let hubMode = 'solo'; // which button opened the game hub
 let roomPage = 'home'; // host, before a game is picked: 'home' (code + players) or 'pick' (game list)
 let qrSvgFor = null;
 let qrSvg = '';
@@ -141,9 +141,10 @@ let catPending = 0; // when we last asked the host for a new cat
 function renderMyCat() {
   $('catFace').innerHTML = catImg(me.cat, { eager: true });
   $('inviteCat').innerHTML = catImg(me.cat, { eager: true });
-  const n = $('meName');
-  n.classList.toggle('unset', !me.name);
-  n.innerHTML = `${escapeHtml(me.name || 'Add name')}${icon('edit')}`;
+  // The home screen's two ways to play: you alone with bots, or you and friends.
+  const friends = [7, 13, 4, 15].filter((c) => c !== me.cat).slice(0, 2);
+  $('soloCats').innerHTML = catImg(me.cat, { eager: true });
+  $('roomCats').innerHTML = [friends[0], me.cat, friends[1]].map((c) => catImg(c, { eager: true })).join('');
 }
 
 /** cat -> name for every cat someone else in this room has. */
@@ -188,15 +189,9 @@ function syncMyCat(prev, v) {
   renderMyCat();
 }
 
-/** The "you" sheet: name (on the home screen only) and cat. */
-function openCatPicker({ focusName = false } = {}) {
+function openCatPicker() {
   renderCatGrid();
-  const withName = !$('home').hidden || !$('hub').hidden;
-  $('nameField').hidden = !withName;
-  $('catTitle').textContent = withName ? 'You' : 'Pick your cat';
-  if (!withName) $('homeError').textContent = '';
   $('catSheet').hidden = false;
-  if (focusName && withName) $('nameInput').focus();
 }
 
 function setupCats() {
@@ -208,11 +203,7 @@ function setupCats() {
     if (b) setCat(b.dataset.cat);
   });
   $('catRandom').addEventListener('click', () => setCat(randomCat([...takenCats().keys(), me.cat])));
-  $('catClose').addEventListener('click', () => {
-    $('catSheet').hidden = true;
-    $('homeError').textContent = '';
-    if (me.name) $('hubError').textContent = '';
-  });
+  $('catClose').addEventListener('click', () => ($('catSheet').hidden = true));
   $('catSheet').addEventListener('click', (e) => { if (e.target.id === 'catSheet') $('catSheet').hidden = true; });
 }
 
@@ -220,7 +211,6 @@ function setName(n) {
   me.name = cleanName(n, '');
   store.set('name', me.name);
   if (document.activeElement !== $('nameInput')) $('nameInput').value = me.name;
-  if ($('meName')) renderMyCat();
 }
 
 // ------------------------------------------------------------------ home
@@ -231,38 +221,27 @@ function setupHome() {
   $('nameInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
   setupCats();
   $('tvUrl').textContent = tvUrl().replace(/^https?:\/\//, '');
-  $('homeGrid').innerHTML = gameCards();
-  $('homeGrid').addEventListener('click', (e) => {
-    const t = e.target.closest('[data-game]');
-    if (t) showHub(t.dataset.game);
-  });
 
-  // A game's page: play it with bots on this phone, or open a room with it.
-  $('soloBtn').addEventListener('click', () => hubGame && createSolo(hubGame));
+  $('soloBtn').addEventListener('click', () => showHub('solo'));
   $('roomBtn').addEventListener('click', () => {
-    if (!me.name) {
-      $('hubError').textContent = 'Add your name first, so friends know who you are.';
-      return openCatPicker({ focusName: true, from: 'hub' });
-    }
-    createRoom(hubGame);
+    if (!requireName()) return;
+    createRoom(); // straight into a new room; games are picked inside it
   });
   $('hubBack').addEventListener('click', () => { setUrl({}); showHome(); });
+  $('hubGrid').addEventListener('click', (e) => {
+    const t = e.target.closest('[data-game]');
+    if (!t) return;
+    if (hubMode === 'solo') return createSolo(t.dataset.game);
+    if (!requireName()) return showHome();
+    createRoom(t.dataset.game);
+  });
 
-  // Join friends: a code (and a name, if we don't have one yet).
-  $('joinBtn').addEventListener('click', openJoin);
-  $('joinClose').addEventListener('click', () => ($('joinSheet').hidden = true));
-  $('joinSheet').addEventListener('click', (e) => { if (e.target.id === 'joinSheet') $('joinSheet').hidden = true; });
-  $('codeInput').addEventListener('input', (e) => { e.target.value = normalizeCode(e.target.value); $('joinError').textContent = ''; });
+  $('codeInput').addEventListener('input', (e) => { e.target.value = normalizeCode(e.target.value); $('homeError').textContent = ''; });
   $('joinForm').addEventListener('submit', (e) => {
     e.preventDefault();
-    if (!me.name) {
-      const n = cleanName($('joinName').value, '');
-      if (!n) return ($('joinError').textContent = 'Add your name, so friends know who you are.');
-      setName(n);
-    }
     const code = normalizeCode($('codeInput').value);
-    if (!isCode(code)) return ($('joinError').textContent = 'Room codes are 4 letters.');
-    $('joinSheet').hidden = true;
+    if (!isCode(code)) return ($('homeError').textContent = 'Room codes are 4 letters.');
+    if (!requireName()) return;
     enterRoom(code, store.get(`host:${code}`)?.token ? 'host' : 'player');
   });
 
@@ -283,55 +262,39 @@ function setupHome() {
   $('iosHint').hidden = !(isIOS() && !isStandalone());
 }
 
-function openJoin() {
-  $('joinNameField').hidden = !!me.name;
-  $('joinError').textContent = '';
-  $('joinSheet').hidden = false;
-  setTimeout(() => (me.name ? $('codeInput') : $('joinName')).focus(), 50);
-}
-
 const playerCount = (g) => (g.players.min === g.players.max ? `${g.players.min}` : `${g.players.min}–${g.players.max}`);
 
 /** One game card: accent colour, player-count badge, the game's mascot, its name. */
-function gameCard(g, { note = '', unfit = false } = {}) {
-  return `<button class="game-card${unfit ? ' unfit' : ''}" data-game="${g.id}" aria-label="${escapeHtml(g.name)}, ${playerCount(g)} players">
-      <span class="gc-count">${icon('person')}${playerCount(g)}</span>
-      ${note ? `<span class="gc-note">${escapeHtml(note)}</span>` : ''}
+function gameCard(g, { note = '', unfit = false, count = playerCount(g) } = {}) {
+  return `<button class="game-card${unfit ? ' unfit' : ''}" data-game="${g.id}" aria-label="${escapeHtml(g.name)}, ${count} players">
+      <span class="gc-count">${icon('person')}${note ? escapeHtml(note) : count}</span>
       ${mascotImg(g.id, 'gc-cat')}
       <span class="gc-name"><b>${escapeHtml(g.name)}</b>${g.native ? `<small lang="${g.nativeLang || ''}">${escapeHtml(g.native)}</small>` : ''}</span>
     </button>`;
 }
 
-function gameCards() {
-  return registry.list().map((g) => gameCard(g)).join('');
+/** The game hub, for a solo game or for opening a room. */
+function showHub(mode) {
+  hubMode = mode;
+  setGameTheme(null);
+  $('hubTitle').textContent = mode === 'solo' ? 'Play solo' : 'Start a room';
+  $('hubNote').textContent = mode === 'solo'
+    ? 'Pick a game. Bots fill the seats you need; add more before you start.'
+    : 'Pick a game to open the room with. Once everyone\'s in, you can switch to any game that fits the group.';
+  $('hubGrid').innerHTML = registry.list().map((g) => gameCard(g)).join('');
+  $('hub').querySelector('.home-scroll').scrollTop = 0;
+  show('hub');
 }
 
-const defaultSettings = (P) => Object.fromEntries(P.options.map((o) => [o.key, o.default ?? o.choices[0][0]]));
-
-/** A game's page, before there's a room: what it is and how to play. */
-function showHub(gameId) {
-  const P = registry.get(gameId);
-  if (!P) return showHome();
-  hubGame = gameId;
-  setGameTheme(gameId);
-  $('hubError').textContent = '';
-  $('hubHero').innerHTML = `<div class="ih-text">
-      <h1>${escapeHtml(P.name)}</h1>
-      ${P.native ? `<span class="ih-native">${escapeHtml(P.native)}</span>` : ''}
-      <div class="ih-meta"><span class="tag">${icon('person')}${playerCount(P)} players</span>${P.players.fillWithBots ? '<span class="tag">Bots fill empty seats</span>' : ''}</div>
-    </div>
-    ${mascotImg(gameId, 'ih-cat')}`;
-  $('hubNote').textContent = P.blurb;
-  $('hubHow').innerHTML = P.howTo
-    ? `<div class="section-head"><h2>How to play</h2></div><div class="how-body inline">${P.howTo(defaultSettings(P))}</div>`
-    : '';
-  $('hub').querySelector('.intro-scroll').scrollTop = 0;
-  show('hub');
+function requireName() {
+  if (me.name) return true;
+  $('homeError').textContent = 'Enter your name first.';
+  $('nameInput').focus();
+  return false;
 }
 
 function showHome() {
   $('homeError').textContent = '';
-  hubGame = null;
   setGameTheme(null);
   renderMyCat();
   const last = store.get('lastRoom');
@@ -449,13 +412,12 @@ function closeSession() {
 
 function leaveToHome() {
   const wasSolo = solo;
-  const wasGame = V?.room?.gameId;
   closeSession();
   solo = false;
   document.body.classList.remove('solo');
   store.del('session');
   setUrl({});
-  if (wasSolo && wasGame) showHub(wasGame);
+  if (wasSolo) showHub('solo');
   else showHome();
 }
 
@@ -648,6 +610,7 @@ function renderLobby(v, P) {
       </div>
       ${mascotImg(P.id, 'gh-cat')}
     </div>
+    <p class="lobby-blurb">${escapeHtml(P.blurb)}</p>
     ${playersPanel}
     <section class="section"><div class="section-head"><h2>Settings</h2>${host ? '' : '<small>Set by the host</small>'}</div>${opts ? `<div class="settings">${opts}</div>` : '<p class="muted">No settings for this game.</p>'}</section>
     ${how}
