@@ -10,7 +10,7 @@
 //   ctx.send(action) -> Promise<boolean>   ctx.cue({sound, haptic})
 //   ctx.isOnline(pid)   ctx.catOf(pid)
 
-import { cardHtml, cardFace, backHtml, colorChip, emblemSvg, escapeHtml, BOT_ICON, HUE } from './card-view.js';
+import { cardHtml, cardFace, backHtml, colorChip, escapeHtml, BOT_ICON, HUE } from './card-view.js';
 import { sortHand, label, isWild, COLORS, COLOR_NAME } from './cards.js';
 import { mustAct } from './cues.js';
 import { catImg } from '../../core/ui/cats.js';
@@ -223,7 +223,7 @@ export function createPhoneView(root, ctx) {
     const Lg = legal();
     let html = '';
     if (Lg.myTurn && sel) {
-      html = COLORS.map((c) => `<button class="btn colour" data-color="${c}" style="--hue:${HUE[c]}">${emblemSvg(c)}<span>${COLOR_NAME[c]}</span></button>`).join('');
+      html = COLORS.map((c) => `<button class="btn colour" data-color="${c}" style="--hue:${HUE[c]}">${COLOR_NAME[c]}</button>`).join('');
     } else if (Lg.myTurn && Lg.canKeep) {
       html = '<button class="btn" data-do="keep">Keep it</button>';
     } else if (Lg.myTurn && Lg.take) {

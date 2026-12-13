@@ -48,7 +48,7 @@ test('108 cards, all distinct, the right mix', () => {
   assert.equal(points('Xa'), 50);
   assert.equal(handPoints(d), 4 * (2 * 45) + 4 * 6 * 20 + 8 * 50);
   assert.deepEqual(sortHand(['Xa', 'M3a', 'P9b', 'Wb', 'PNa', 'P2a']), ['P2a', 'P9b', 'PNa', 'M3a', 'Wb', 'Xa']);
-  assert.equal(label('FDa'), 'fish swipe +2');
+  assert.equal(label('FDa'), 'teal swipe +2');
   assert.equal(label('Xb'), 'calico +4');
 });
 

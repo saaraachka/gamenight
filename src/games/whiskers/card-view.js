@@ -1,8 +1,7 @@
 // Whiskers cards, drawn as SVG. Every card is a cat: a cream border, a
-// coloured face, and a cat-head silhouette behind the number or symbol. Each
-// colour has its own emblem in the corners (paw, fish, yarn, mouse), so the
-// colours can be told apart without colour vision. Calicos are dark, with a
-// patchwork cat in all four colours.
+// coloured face (orange, teal, purple or pink), and a cat-head silhouette
+// behind the number or symbol. Calicos are dark, with a patchwork cat in all
+// four colours.
 
 import { colorOf, valueOf, isWild, COLOR_NAME, label } from './cards.js';
 import { escapeHtml } from '../../core/ui/html.js';
@@ -13,14 +12,7 @@ export const HUE = { P: '#ef8a2b', F: '#16a596', Y: '#8b5bd9', M: '#e0507f' };
 const DARK = '#241f2e';
 const CREAM = '#fbf5e9';
 
-// ---------------------------------------------------------------- emblems (0..100 box)
-
-const EMBLEM = {
-  P: (f) => `<g fill="${f}"><ellipse cx="50" cy="66" rx="22" ry="18"/><ellipse cx="22" cy="42" rx="9" ry="12" transform="rotate(-24 22 42)"/><ellipse cx="40" cy="25" rx="9" ry="12" transform="rotate(-6 40 25)"/><ellipse cx="60" cy="25" rx="9" ry="12" transform="rotate(6 60 25)"/><ellipse cx="78" cy="42" rx="9" ry="12" transform="rotate(24 78 42)"/></g>`,
-  F: (f, bg) => `<g fill="${f}"><path d="M10 50 C26 22 60 22 74 50 C60 78 26 78 10 50Z"/><path d="M70 50 L94 28 L88 50 L94 72Z"/><circle cx="28" cy="45" r="5" fill="${bg}"/></g>`,
-  Y: (f, bg) => `<g><circle cx="50" cy="50" r="34" fill="${f}"/><g fill="none" stroke="${bg}" stroke-width="4.5" stroke-linecap="round"><path d="M22 38 Q50 52 78 36"/><path d="M18 56 Q50 72 82 54"/><path d="M32 80 Q46 60 70 78"/><path d="M36 18 Q30 50 42 82"/></g><path d="M80 70 Q96 78 88 96" fill="none" stroke="${f}" stroke-width="5" stroke-linecap="round"/></g>`,
-  M: (f, bg) => `<g fill="${f}"><path d="M12 66 Q16 36 52 38 Q76 40 90 62 Q72 72 42 72 Q20 72 12 66Z"/><circle cx="54" cy="34" r="13"/><circle cx="54" cy="34" r="6" fill="${bg}" opacity="0.55"/><circle cx="76" cy="54" r="3.6" fill="${bg}"/><path d="M14 66 Q-2 62 6 42" fill="none" stroke="${f}" stroke-width="5" stroke-linecap="round"/></g>`,
-};
+// ---------------------------------------------------------------- symbols (0..100 box)
 
 const ICON = {
   // Nap: a crescent moon and a little z.
@@ -51,7 +43,7 @@ function calicoHead(cx, cy, r) {
 const at = (svg, x, y, w) => `<g transform="translate(${x} ${y}) scale(${w / 100})">${svg}</g>`;
 
 /** The corner mark: the number, or +2 / +4, or a small symbol. */
-function corner(card, ink, bg) {
+function corner(card, ink) {
   const v = valueOf(card);
   const txt = (t) => `<text x="13" y="24" text-anchor="middle" font-size="${t.length > 1 ? 15 : 20}" font-weight="900" fill="${ink}" font-family="system-ui, sans-serif">${t}</text>`;
   let mark;
@@ -60,8 +52,7 @@ function corner(card, ink, bg) {
   else if (v === 'X') mark = txt('+4');
   else if (v === 'W') mark = at(calicoHead(50, 58, 30), 2, 9, 22);
   else mark = at(ICON[v](ink), 3, 8, 20);
-  const emblem = isWild(card) ? '' : at(EMBLEM[colorOf(card)](ink, bg), 5, 30, 16);
-  return mark + emblem;
+  return mark;
 }
 
 const SILHOUETTE = (fill) => `<g fill="${fill}"><path d="M22 60 L26 24 L46 44Z"/><path d="M78 60 L74 24 L54 44Z"/><circle cx="50" cy="74" r="33"/></g>`;
@@ -90,16 +81,16 @@ export function cardSvg(card) {
     + `<rect x="5" y="5" width="90" height="130" rx="8" fill="${bg}"/>`
     + SILHOUETTE(wild ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.2)')
     + centre
-    + `<g transform="translate(5 5)">${corner(card, ink, bg)}</g>`
-    + `<g transform="rotate(180 50 70) translate(5 5)">${corner(card, ink, bg)}</g>`
+    + `<g transform="translate(5 5)">${corner(card, ink)}</g>`
+    + `<g transform="rotate(180 50 70) translate(5 5)">${corner(card, ink)}</g>`
     + `</svg>`;
 }
 
-/** The back: midnight plum, a ring of paw prints around a sleeping cat's eye. */
+/** The back: midnight plum, a ring of gold dots around a cat's eye. */
 export function backSvg() {
   const paws = Array.from({ length: 8 }, (_, i) => {
     const a = (i / 8) * Math.PI * 2;
-    return at(EMBLEM.P('rgba(255,207,63,0.55)'), 50 + 32 * Math.cos(a) - 6, 70 + 44 * Math.sin(a) - 6, 12);
+    return `<circle cx="${(50 + 32 * Math.cos(a)).toFixed(2)}" cy="${(70 + 44 * Math.sin(a)).toFixed(2)}" r="3.2" fill="rgba(255,207,63,0.55)"/>`;
   }).join('');
   return `<svg class="wk-svg" viewBox="0 0 100 140" aria-hidden="true">`
     + `<rect x="0.5" y="0.5" width="99" height="139" rx="11" fill="${CREAM}"/>`
@@ -127,9 +118,8 @@ export function fanHtml(n, cap = 10) {
   return `<span class="wk-fan" style="--n:${shown}">${Array.from({ length: shown }, () => backHtml()).join('')}</span>`;
 }
 
-/** A colour swatch with its emblem: "the fish colour". */
+/** A colour swatch with its name: "teal". */
 export function colorChip(c, cls = '') {
   if (!c) return '';
-  return `<span class="wk-chip ${cls}" style="--hue:${HUE[c]}"><svg viewBox="0 0 100 100" aria-hidden="true">${EMBLEM[c]('#fff', HUE[c])}</svg>${COLOR_NAME[c]}</span>`;
+  return `<span class="wk-chip ${cls}" style="--hue:${HUE[c]}">${COLOR_NAME[c]}</span>`;
 }
-export const emblemSvg = (c, fill = '#fff') => `<svg viewBox="0 0 100 100" aria-hidden="true">${EMBLEM[c](fill, HUE[c])}</svg>`;

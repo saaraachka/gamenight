@@ -14,7 +14,7 @@
 // Rules as implemented are listed in README.md and howto.js.
 
 import {
-  makeDeck, shuffle, seededRng, colorOf, valueOf, isWild, isNumber, isColor, drawsFor, handPoints, label,
+  makeDeck, shuffle, seededRng, colorOf, valueOf, isWild, isNumber, isColor, drawsFor, handPoints, label, COLOR_NAME,
 } from './cards.js';
 
 export const MIN_PLAYERS = 2;
@@ -408,7 +408,7 @@ export function timeout(state) {
 }
 
 const nameIn = (s, pid) => s.players.find((p) => p.id === pid)?.name ?? 'someone';
-const colorWord = (c) => ({ P: 'paw', F: 'fish', Y: 'yarn', M: 'mouse' })[c] || '';
+const colorWord = (c) => COLOR_NAME[c] || '';
 
 // ------------------------------------------------------------------ views
 

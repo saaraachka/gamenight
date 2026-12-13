@@ -14,7 +14,7 @@ export function howTo(settings = {}) {
     <p>Be the first to play all your cards. Whoever goes out scores the cards left in everyone else’s hands. First to <b>${T}</b> points wins the match.</p>
 
     <h3>The cards</h3>
-    <p>Four colours, each with its own emblem: ${colorChip('P')} ${colorChip('F')} ${colorChip('Y')} ${colorChip('M')}. Each has numbers 0 to 9 and three action cards:</p>
+    <p>Four colours: ${colorChip('P')} ${colorChip('F')} ${colorChip('Y')} ${colorChip('M')}. Each has numbers 0 to 9 and three action cards:</p>
     <ul class="combo-list">
       <li>${row(['FNa'])} <b>Nap</b>: the next player is skipped.</li>
       <li>${row(['YZa'])} <b>Zoomies</b>: play turns round the other way. With two players it works like a nap.</li>

@@ -53,7 +53,7 @@ Dominoes, the Draw game, 2–4 players, every player for themselves. The engine 
 
 A colour-matching shedding game for 2–8, every player for themselves. It plays like the UNO family of games but has its own name and card design (see PLAN.md, §7).
 
-- **Deck.** 108 cards in four colours, each with an emblem so they read without colour vision: paw (orange), fish (teal), yarn (violet), mouse (pink). Per colour: one 0, two each of 1–9, two naps (skip), two zoomies (reverse), two swipes (+2). Plus four calicos (wild) and four calico +4s.
+- **Deck.** 108 cards in four colours: orange, teal, purple and pink. Per colour: one 0, two each of 1–9, two naps (skip), two zoomies (reverse), two swipes (+2). Plus four calicos (wild) and four calico +4s.
 - **Deal.** 7 each. The top card is turned up; anything but a number goes back into the pile at random and the next is turned instead. The player left of the dealer starts; the deal moves one seat every round.
 - **Play.** Match the top card's colour, or its number or symbol, or play a calico (any time) and pick the next colour. A calico +4 is allowed any time too (no challenge rule).
 - **Draw.** You may draw instead of playing, even with a card that fits. If the drawn card fits you may play it or keep it; otherwise your turn ends. An empty pile is refilled from the discard (all but the top card).
