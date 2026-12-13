@@ -1,5 +1,5 @@
-// Whiskers on a phone: your cards along the bottom (the ones you can play lift
-// with a green edge), the pile and the discard in the middle so a TV is
+// Whiskers on a phone: your cards along the bottom (no hints about which
+// ones fit: that's for the player to spot), the pile and the discard in the middle so a TV is
 // optional, and everyone's card counts and scores along the top.
 //
 // Tap a card to play it; a calico asks for a colour first. Tap the pile (or
@@ -145,7 +145,7 @@ export function createPhoneView(root, ctx) {
     if (!Lg.meowSoon) armed = false;
     $('turn').textContent = Lg.myTurn ? (Lg.take ? `Stack or draw ${Lg.take}` : 'Your turn') : `${nameOf(S.turn)}'s turn`;
     $('sub').textContent = Lg.myTurn
-      ? (Lg.canKeep ? 'Play the card you drew, or keep it' : Lg.take ? 'Play a swipe or calico +4 to pass it on' : Lg.plays.length ? (isWild(S.top) ? `Match ${COLOR_NAME[S.color]}` : `Match ${COLOR_NAME[S.color]} or the ${label(S.top).split(' ').slice(1).join(' ')}`) : 'Nothing fits: draw a card')
+      ? (Lg.canKeep ? 'Play the card you drew, or keep it' : Lg.take ? 'Play a swipe or calico +4 to pass it on' : 'Play a card or draw')
       : `Round ${S.roundNumber} · play to ${S.settings.target}`;
     renderOthers();
     renderTable();
@@ -196,7 +196,6 @@ export function createPhoneView(root, ctx) {
     if (Lg.canCatch) return setHtml(el, `<span class="ok">${escapeHtml(nameOf(Lg.canCatch))} forgot to meow! Catch them before the next move.</span>`);
     if (Lg.canMeow) return setHtml(el, '<span class="err">One card left and you didn’t meow! Tap Meow! before someone catches you.</span>');
     if (Lg.meowSoon && !armed) return setHtml(el, '<span class="note">Two cards left: tap Meow! before you play.</span>');
-    if (Lg.myTurn && Lg.plays.length && !Lg.canKeep) return setHtml(el, '<span class="note">Tap a lifted card to play it.</span>');
     setHtml(el, '');
   }
 
@@ -210,7 +209,7 @@ export function createPhoneView(root, ctx) {
     $('hand').style.setProperty('--cw', `${cw}px`);
     $('handLbl').textContent = `Your cards · ${hand.length}`;
     setHtml($('hand'), hand.length
-      ? hand.map((c) => cardHtml(c, [Lg.myTurn && canPlay(c) ? 'can' : '', c === sel ? 'sel' : '', c === S.drewNow ? 'new' : ''].join(' '))).join('')
+      ? hand.map((c) => cardHtml(c, [c === sel ? 'sel' : '', c === S.drewNow ? 'new' : ''].join(' '))).join('')
       : '<div class="hand-empty">No cards left.</div>');
     const calls = [];
     if (Lg.canCatch) calls.push(`<button class="btn call catch" data-do="catch">Catch ${escapeHtml(nameOf(Lg.canCatch))}!</button>`);
@@ -229,7 +228,7 @@ export function createPhoneView(root, ctx) {
     } else if (Lg.myTurn && Lg.take) {
       html = `<button class="btn primary take" data-do="draw">Draw ${Lg.take}</button>`;
     } else if (Lg.myTurn && Lg.canDraw) {
-      html = `<button class="btn ${Lg.plays.length ? '' : 'primary'}" data-do="draw">Draw a card</button>`;
+      html = '<button class="btn" data-do="draw">Draw a card</button>';
     } else {
       const who = escapeHtml(nameOf(S.turn));
       html = `<div class="waiting">${busy() ? 'Sending…' : S.deciding === S.turn ? `${who} drew a card that fits…` : `Waiting for ${who}…`}</div>`;

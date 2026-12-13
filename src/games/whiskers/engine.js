@@ -175,8 +175,9 @@ export function legalMoves(s, pid) {
     canDraw: myTurn && !s.drawn,
     take: myTurn ? s.stack : 0, // >0: "Draw" takes this many and ends the turn
     canKeep: myTurn && s.drawn?.pid === pid,
-    // About to play down to one card: the meow button is worth showing.
-    meowSoon: myTurn && hand.length === 2 && plays.length > 0,
+    // Two cards on your turn: show the meow button (whether or not a card
+    // fits, so it doesn't give that away).
+    meowSoon: myTurn && hand.length === 2,
     canMeow: playing && s.exposed === pid,
     canCatch: playing && s.exposed && s.exposed !== pid && s.order.includes(pid) ? s.exposed : null,
   };

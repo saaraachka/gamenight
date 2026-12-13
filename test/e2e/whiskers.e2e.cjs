@@ -2,7 +2,7 @@
 //   npm run build && npx vite preview --port 4173 &   then   node test/e2e/whiskers.e2e.cjs
 // Host phone + one more phone + one bot + TV on the dev bench. Humans play by
 // tapping: Catch when someone forgot to meow, Meow! before a second-to-last
-// card (the host forgets now and then), a lifted card (then a colour for a
+// card (the host forgets now and then), a card that fits (then a colour for a
 // calico), Keep or Draw otherwise. Between rounds the host taps "Next round".
 const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:4173/';
@@ -22,7 +22,8 @@ const TAP = (forget) => {
   if (ready(colour)) { colour.click(); return 'colour'; }
   const arm = q('.wk-phone [data-do="arm"]');
   if (arm && !forget && arm.getAttribute('aria-pressed') !== 'true') { arm.click(); return 'arm'; }
-  const card = q('.wk-phone .hand .wk-card.can');
+  // No hints on screen: find a playable card from the phone's own legal moves.
+  const card = S.legal.plays.length ? q(`.wk-phone .hand [data-card="${S.legal.plays[0]}"]`) : null;
   if (card) { card.click(); return 'card'; }
   const b = q('.wk-phone .actions [data-do]');
   if (ready(b)) { b.click(); return b.dataset.do; }

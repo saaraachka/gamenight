@@ -43,7 +43,6 @@ export function howTo(settings = {}) {
     <ul>
       <li>Hang on to calicos for when nothing else fits.</li>
       <li>Someone down to one or two cards? Hit them with a nap or a swipe, and change the colour away from what they just played.</li>
-      <li>On your phone, cards you can play lift up with a green edge.</li>
     </ul>
   </section>`;
 }
