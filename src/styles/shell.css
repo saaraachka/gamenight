@@ -24,7 +24,10 @@ body.app {
   touch-action: manipulation;
   font-size: var(--fs-body);
 }
-body.in-game { background: var(--felt); }
+/* In a game only the game area is the table colour. Behind it (and anything iOS
+   leaves below it) is the hand panel's paper, so the panel always reads as running
+   to the bottom edge. */
+body.in-game { background: var(--paper); }
 /* Installed on iPhone, the page runs under the status bar (black-translucent, which
    keeps the app full height). The status bar's text is white there, so give it a dark
    strip. In a browser the inset is 0 and this draws nothing. */
@@ -293,7 +296,8 @@ input:focus { box-shadow: 0 0 0 4px var(--yellow); }
 .room { display: flex; flex-direction: column; background: var(--paper); }
 /* The bottom tray of each game (and the lobby's action bar) pads for the home bar itself. */
 .screen.room { padding-bottom: 0; }
-body.in-game .room { background: var(--felt); }
+body.in-game .room { background: var(--paper); }
+body.in-game .stage > .game-root { background: var(--felt); }
 .room-bar {
   display: flex; align-items: center; gap: var(--s2);
   padding: var(--s2) var(--s3) var(--s2) var(--s4);

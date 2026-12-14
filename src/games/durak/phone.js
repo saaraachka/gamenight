@@ -50,7 +50,8 @@ export function createPhoneView(root, ctx) {
 
   let S = null; // latest view
   let meta = {};
-  let sel = null;
+  let sel = null; // the raised card in your hand
+  let target = null; // defending: the attack card you picked to beat (index into the table)
   let sortMode = ctx.store?.get('durak:sort') || 'suit';
   let takeArmed = false;
   let takeTimer = null;
@@ -76,11 +77,15 @@ export function createPhoneView(root, ctx) {
     return iAmDef() ? !S.taking : true;
   }
   const busy = () => sentAt && Date.now() - sentAt < 3000;
+  const defending = () => !!(sel && iAmDef() && !S.taking && uncovered().length);
+  /** The attack card a Beat goes to: the one you tapped, or the only open one. */
+  const beatTarget = () => (target != null && uncovered().includes(target) ? target : uncovered().length === 1 ? uncovered()[0] : null);
 
   async function send(action) {
     if (busy()) return;
     sentAt = Date.now();
     sel = null;
+    target = null;
     disarmTake();
     if (action.type !== 'done' && action.type !== 'take') ctx.cue({ sound: 'snap', haptic: 'tick' });
     else ctx.cue({ haptic: 'tick' });
@@ -244,15 +249,19 @@ export function createPhoneView(root, ctx) {
     }
     // While you're defending with a card picked, every uncovered card is
     // tappable. They all look the same: choosing a valid one is up to you.
-    const pick = sel && iAmDef() && !S.taking;
-    setHtml(tableEl, S.table.map((x, i) => `<div class="pair">${cardHtml(x.a, { cls: `att ${pick && !x.d ? 'target' : ''}`, attrs: { 'data-target': i } })}${x.d ? cardHtml(x.d, { cls: 'def' }) : ''}</div>`).join(''));
+    const pick = defending() && uncovered().length > 1;
+    const chosen = beatTarget();
+    setHtml(tableEl, S.table.map((x, i) => `<div class="pair">${cardHtml(x.a, { cls: `att ${pick && !x.d ? 'target' : ''} ${pick && i === chosen ? 'chosen' : ''}`, attrs: { 'data-target': i } })}${x.d ? cardHtml(x.d, { cls: 'def' }) : ''}</div>`).join(''));
   }
 
   function renderInfo() {
     const el = $('info');
     if (!S || S.phase !== 'playing') return setHtml(el, '');
     if (message) return setHtml(el, `<span class="${message.tone === 'err' ? 'err' : 'note'}">${escapeHtml(message.text)}</span>`);
-    if (sel && iAmDef() && !S.taking && uncovered().length > 1) return setHtml(el, `<span class="note">Tap the card on the table you want to beat with ${cardLabel(sel)}</span>`);
+    if (defending() && uncovered().length > 1) {
+      const t = beatTarget();
+      return setHtml(el, `<span class="note">${t == null ? `Tap the card on the table to beat with ${cardLabel(sel)}` : `Press Beat to play ${cardLabel(sel)} on ${cardLabel(S.table[t].a)}`}</span>`);
+    }
     setHtml(el, '');
   }
 
@@ -282,7 +291,7 @@ export function createPhoneView(root, ctx) {
     const leading = S.pending?.kind === 'lead' && S.attacker === S.you;
     if (sel && leading) btns.push(`<button class="btn primary" data-do="attack">Play ${cardLabel(sel)}</button>`);
     if (sel && S.table.length && !iAmDef()) btns.push(`<button class="btn primary" data-do="attack">Throw in ${cardLabel(sel)}</button>`);
-    if (sel && iAmDef() && !S.taking && uncovered().length === 1) btns.push(`<button class="btn primary" data-do="defend">Beat ${cardLabel(S.table[uncovered()[0]].a)}</button>`);
+    if (defending() && beatTarget() != null) btns.push(`<button class="btn primary" data-do="defend">Beat ${cardLabel(S.table[beatTarget()].a)}</button>`);
     if (sel && canTransferNow()) btns.push(`<button class="btn transfer" data-do="transfer">Transfer → ${escapeHtml(nameOf(nextDefender()))}</button>`);
     if (L.canTake) btns.push(`<button class="btn take ${takeArmed ? 'armed' : ''}" data-do="take">${takeArmed ? 'Tap again to take' : 'Take'}</button>`);
     if (L.canDone) btns.push(`<button class="btn done" data-do="done">Done${S.taking ? '' : ' (bito)'}</button>`);
@@ -290,8 +299,9 @@ export function createPhoneView(root, ctx) {
       const hint = busy() ? 'Sending…'
         : amOut() ? 'Enjoy the show'
           : leading ? 'Pick a card to lead'
-            : iAmDef() && S.pending?.kind === 'defend' ? 'Pick a card to beat with'
-              : throwable().length ? 'Tap a highlighted card to throw it in'
+            : defending() ? 'Tap a card on the table to beat'
+              : iAmDef() && S.pending?.kind === 'defend' ? 'Pick a card to beat with'
+                : throwable().length ? 'Tap a highlighted card to raise it'
                 : 'Waiting…';
       btns.push(`<div class="waiting">${hint}</div>`);
     }
@@ -330,12 +340,12 @@ export function createPhoneView(root, ctx) {
     const el = e.target.closest('.card[data-card]');
     if (!el || !S || busy() || !canSelect()) return;
     const c = el.dataset.card;
+    // Tap raises a card; tapping the raised card lowers it. Playing is always
+    // a button press at the bottom, never a tap on the card.
     if (sel === c) {
-      // Second tap on the same card: play it, or beat the only open card.
-      if (S.pending?.kind === 'lead' && S.attacker === S.you) return send({ type: 'attack', card: c });
-      if (S.table.length && !iAmDef()) return send({ type: 'attack', card: c });
-      if (iAmDef() && !S.taking && uncovered().length === 1) return send({ type: 'defend', card: c, target: uncovered()[0] });
       sel = null;
+      target = null;
+      ctx.cue({ haptic: 'tick' });
       return render();
     }
     sel = c;
@@ -346,7 +356,10 @@ export function createPhoneView(root, ctx) {
   $('table').addEventListener('click', (e) => {
     const el = e.target.closest('.card.target');
     if (!el || !sel || busy()) return;
-    send({ type: 'defend', card: sel, target: Number(el.dataset.target) });
+    const i = Number(el.dataset.target);
+    target = target === i ? null : i;
+    ctx.cue({ haptic: 'tick' });
+    render();
   });
 
   $('actions').addEventListener('click', (e) => {
@@ -354,7 +367,7 @@ export function createPhoneView(root, ctx) {
     if (!b || !S || busy()) return;
     switch (b.dataset.do) {
       case 'attack': return send({ type: 'attack', card: sel });
-      case 'defend': return send({ type: 'defend', card: sel, target: uncovered()[0] });
+      case 'defend': return beatTarget() != null && send({ type: 'defend', card: sel, target: beatTarget() });
       case 'transfer': return send({ type: 'transfer', card: sel });
       case 'done': return send({ type: 'done' });
       case 'take':
@@ -392,6 +405,7 @@ export function createPhoneView(root, ctx) {
         lingerTimer = setTimeout(() => render(), LINGER_MS + 20);
       }
       if (sel && (!S.hand?.includes(sel) || !canSelect())) sel = null;
+      if (!sel || !S.table?.[target] || S.table[target].d) target = null;
       if (!S.legal?.canTake) disarmTake();
       render();
       noticeFromEvent(prev, S);
