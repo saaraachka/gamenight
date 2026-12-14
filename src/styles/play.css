@@ -85,11 +85,12 @@ body .game-root :is(.hand-count, .hand-lbl, .rack-count) { color: var(--ink-2); 
 body .game-root .actions {
   background: var(--paper);
   gap: var(--s3);
-  padding: var(--s2) var(--s3) calc(var(--s2) + env(safe-area-inset-bottom, 0px));
+  padding: var(--s2) var(--s3) max(var(--s2), calc(env(safe-area-inset-bottom, 0px) - 12px));
+  min-height: 0;
   box-shadow: none;
 }
 body .game-root .actions .btn { min-height: 52px; font-size: var(--fs-body); margin-bottom: var(--lift); }
-body .game-root .actions .waiting { color: var(--ink-2); font-weight: 700; }
+body .game-root .actions .waiting { color: var(--ink-2); font-weight: 700; min-height: calc(52px + var(--lift)); display: grid; place-items: center; }
 body .game-root .hand-area + .actions, body .game-root .rack-area + .actions { border-top: 0; }
 
 /* the selected piece in any hand: lifted, outlined in blue, deeper shadow */

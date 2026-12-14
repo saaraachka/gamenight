@@ -16,18 +16,20 @@ const TAP = () => {
   const q = (s) => document.querySelector(s);
   const tapCard = (c) => q(`.hand .card[data-card="${c}"]`)?.click();
   const L = S.legal;
-  if (p.kind === 'lead') { tapCard(L.attack[0]); tapCard(L.attack[0]); return 'lead'; }
+  // A tap raises a card (a second tap lowers it); the button at the bottom plays it.
+  const press = (what) => q(`[data-do="${what}"]`)?.click();
+  if (p.kind === 'lead') { tapCard(L.attack[0]); press('attack'); return 'lead'; }
   if (p.kind === 'defend') {
     const opts = Object.entries(L.defend);
     if (!opts.length) { q('[data-do="take"]')?.click(); q('[data-do="take"]')?.click(); return 'take'; }
     const [card, targets] = opts[0];
     tapCard(card);
     const uncovered = S.table.filter((x) => !x.d).length;
-    if (uncovered === 1) tapCard(card);
-    else q(`.card.target[data-target="${targets[0]}"]`)?.click();
+    if (uncovered > 1) q(`.card.target[data-target="${targets[0]}"]`)?.click(); // pick which attack card to beat
+    press('defend');
     return 'defend';
   }
-  if (L.attack.length && Math.random() < 0.4) { tapCard(L.attack[0]); tapCard(L.attack[0]); return 'throw'; }
+  if (L.attack.length && Math.random() < 0.4) { tapCard(L.attack[0]); press('attack'); return 'throw'; }
   q('[data-do="done"]')?.click();
   return 'done';
 };

@@ -48,7 +48,8 @@
 .dk-phone .table-area.taking .table-cards { background: rgba(255, 90, 95, 0.1); box-shadow: inset 0 0 0 2px rgba(255, 90, 95, 0.35); }
 .dk-phone .table-empty { color: var(--ink-dim); text-align: center; font-size: 15px; align-self: center; padding: 10px; }
 .dk-phone .table-empty b { color: var(--ink); }
-.dk-phone .pair .card.att.target { outline: 3px dashed rgba(41, 32, 54, 0.975); outline-offset: 3px; cursor: pointer; }
+.dk-phone .pair .card.att.target { outline: 3px dashed rgba(41, 32, 54, 0.975); outline-offset: 3px; cursor: pointer; transition: transform var(--t-fast) var(--ease); }
+.dk-phone .pair .card.att.chosen { outline: 3px solid var(--info); transform: translateY(-8px); z-index: 2; }
 .dk .table-cards.lingering .pair { opacity: 0.55; filter: saturate(0.7); transition: opacity 0.4s; }
 .dk-phone .linger-label { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 8px 16px; border-radius: 99px; background: var(--ink); color: var(--felt-dark); font-size: 16px; font-weight: 900; white-space: nowrap; box-shadow: 0 4px 0 var(--ink); animation: pop-in 0.25s ease-out; }
 
