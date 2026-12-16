@@ -40,6 +40,9 @@ function show(id) {
 
 async function boot() {
   registerServiceWorker();
+  // Opening the TV page undoes "phone version", so the home page sends this
+  // device here again next time.
+  try { localStorage.removeItem('gn:phoneOnTv'); } catch {}
   net = await loadNet();
   // A bookmark of /tv/ always opens the code screen (last code filled in).
   // ?room=ABCD still opens a room directly; a reload reconnects to the same one.

@@ -2,6 +2,24 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script>
+    // A Fire TV or smart-TV browser goes straight to the TV page: nobody holds
+    // a hand with a remote. "Phone version" on the TV page opens ./?phone=1,
+    // which keeps this device here until it opens the TV page again.
+    (function () {
+      try {
+        var q = new URLSearchParams(location.search);
+        if (q.has('phone')) return localStorage.setItem('gn:phoneOnTv', '1');
+        if (localStorage.getItem('gn:phoneOnTv') === '1') return;
+        var ua = navigator.userAgent || '';
+        var tv = /\bAFT[A-Z0-9]{1,8}\b/.test(ua) ||
+          /SMART-TV|SmartTV|Tizen|Web0S|BRAVIA|GoogleTV|Android TV|HbbTV|CrKey/i.test(ua);
+        if (!tv) return;
+        var code = q.get('join') || q.get('room');
+        location.replace('tv/' + (code ? '?room=' + encodeURIComponent(code) : ''));
+      } catch (e) {}
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">

@@ -14,6 +14,8 @@ body.tv.in-game { background: var(--felt); }
 .tv-enter input.code-input { width: 34vh; height: 10vh; font-size: 6vh !important; }
 .tv-enter .btn.big { min-height: 10vh; font-size: 3vh; padding: 0 4vh; }
 .tv-enter p { margin: 0; max-width: 70vh; line-height: 1.45; }
+.tv-enter .tv-phone-link { color: inherit; text-underline-offset: 0.3em; border-radius: 1vh; padding: 0.6vh 1.2vh; }
+.tv-enter .tv-phone-link:focus-visible { outline: 0.5vh solid currentColor; outline-offset: 0.4vh; }
 .tv-wait h2 { margin: 0; font-size: 4vh; }
 .tv-wait p { margin: 0; font-size: 2.6vh; }
 
