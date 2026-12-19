@@ -656,7 +656,7 @@ $('lobby').addEventListener('click', (e) => {
         if (!confirmTwice(b, 'Tap again to close the room')) return;
         return session.endRoom().then(leaveToHome);
       }
-      return session.leave().then(leaveToHome);
+      return leaveRoom();
   }
 });
 
@@ -790,7 +790,19 @@ function renderPaused(v) {
   const el = $('paused');
   el.hidden = !v.paused;
   if (v.paused) $('pausedText').textContent = `Waiting for ${v.room.hostName || 'the host'} to come back. Their phone runs the game; it carries on as soon as they reopen Game Night.`;
+  $('pausedLeave').hidden = !v.paused || v.isHost || solo;
 }
+
+/** A player leaves for good: tell the host if it's there, forget the room. */
+async function leaveRoom() {
+  try { await session?.leave?.(); } catch {}
+  store.del('lastRoom');
+  leaveToHome();
+}
+$('pausedLeave').addEventListener('click', (e) => {
+  if (!confirmTwice(e.currentTarget, 'Tap again to leave')) return;
+  leaveRoom();
+});
 
 // ------------------------------------------------------------------ menu
 
@@ -886,7 +898,7 @@ $('sheet').addEventListener('click', async (e) => {
     case 'leave':
       if (!confirmTwice(b, 'Tap again to leave')) return;
       $('sheet').hidden = true;
-      return session.leave().then(leaveToHome);
+      return leaveRoom();
   }
   renderMenu();
 });

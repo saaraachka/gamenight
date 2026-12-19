@@ -4,7 +4,7 @@
 
 import { createKeyring, seal, open } from './seal.js';
 import { cleanName } from './ids.js';
-import { HELLO_RETRY_MS, HOST_GONE_AFTER_MS } from './config.js';
+import { HELLO_RETRY_MS, HOST_GONE_AFTER_MS, ROOM_CHECK_MS } from './config.js';
 import { emitter } from './net/emitter.js';
 
 /**
@@ -115,6 +115,7 @@ export async function createClient({ code, role = 'player', net, me, keys, timer
         S.hostOnline = false;
         S.paused = true;
         emit();
+        checkRoom();
       }, HOST_GONE_AFTER_MS);
     } else if (!S.hostOnline) {
       S.paused = !!S.room;
@@ -174,6 +175,40 @@ export async function createClient({ code, role = 'player', net, me, keys, timer
     pending = 0;
     emit(prev);
   }
+
+  // ---------------------------------------------------------------- is the room still there?
+
+  // The 'closed' broadcast is easy to miss (phone asleep, app in the
+  // background, Home Screen app reopened later). While the host isn't
+  // answering, look at the saved room row now and then: if it was closed or
+  // cleaned up, say so instead of waiting forever.
+  let checkTimer = null;
+  let checking = false;
+  async function checkRoom() {
+    if (checking || !net.db || S.status === 'closed' || S.status === 'rejected') return;
+    checking = true;
+    try {
+      const row = await net.db.getRoom(code);
+      if (net.db.missing) return;
+      if (row?.status === 'closed' || (!row && (S.rowFound || S.room))) {
+        S.status = 'closed';
+        emit();
+      }
+    } catch {
+      // offline: try again next time
+    } finally {
+      checking = false;
+    }
+  }
+  function scheduleCheck() {
+    timers.clearTimeout(checkTimer);
+    if (S.status === 'closed' || S.status === 'rejected') return;
+    checkTimer = timers.setTimeout(async () => {
+      if (!S.hostOnline) await checkRoom();
+      scheduleCheck();
+    }, ROOM_CHECK_MS);
+  }
+  scheduleCheck();
 
   // ---------------------------------------------------------------- view
 
@@ -239,6 +274,7 @@ export async function createClient({ code, role = 'player', net, me, keys, timer
     resync() {
       bus.send({ t: 'sync' });
       if (!seated()) hello();
+      if (!S.hostOnline) checkRoom();
     },
     /** Tell the host about a new cat (me.cat has already changed). */
     setCat() {
@@ -248,6 +284,7 @@ export async function createClient({ code, role = 'player', net, me, keys, timer
       timers.clearTimeout(helloTimer);
       timers.clearTimeout(goneTimer);
       timers.clearTimeout(notFoundTimer);
+      timers.clearTimeout(checkTimer);
       bus.close();
     },
   };

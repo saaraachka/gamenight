@@ -263,3 +263,13 @@ test('a closed host sends no more updates (leaving a room shows where you went, 
   assert.equal(late.length, 0, 'no update after close');
   phone.close();
 });
+
+test('a phone that missed the "closed" message notices the room closed and stops waiting', async () => {
+  const { code, N, host, phone } = await setup({ bots: 0 });
+  host.close(); // the host vanishes without telling anyone (phone asleep, app killed)
+  await until(() => phone.view().hostOnline === false, { what: 'host seen as away' });
+  await N.db.saveRoom({ code, token: 'tok-' + code, status: 'closed' }); // ...but the room was closed
+  phone.resync(); // what the app does when it comes back to the foreground
+  await until(() => phone.view().status === 'closed', { what: 'phone sees the room closed' });
+  phone.close();
+});

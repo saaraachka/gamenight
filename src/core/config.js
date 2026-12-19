@@ -18,6 +18,7 @@ export const SAVE_EVERY_MS = 1200; // host writes the room row at most this ofte
 export const OFFLINE_GRACE_MS = 120000; // a disconnected player the game waits on is timed out after this
 export const HELLO_RETRY_MS = 2500; // a phone repeats its hello until the host seats it
 export const HOST_GONE_AFTER_MS = 4000; // host missing from presence this long = paused
+export const ROOM_CHECK_MS = 10000; // while the host is away, re-read the room row this often to notice it closed
 
 /** Query-string flags shared by every page. */
 export const params = new URLSearchParams(globalThis.location?.search || '');
