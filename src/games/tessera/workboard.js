@@ -10,6 +10,9 @@
 //     from and put it back.
 //   - Undo: every move and split can be undone, one step at a time.
 
+import { analyzeSet } from './sets.js';
+import { parseTile } from './tiles.js';
+
 export function setLabel(i) {
   let s = '';
   let n = i;
@@ -44,6 +47,18 @@ export function createWork({ board, rack, turnNumber }) {
     originalSets,
     history: [],
   };
+}
+
+/** Where in a set a tile belongs: its place in the finished set if it makes one,
+ *  otherwise in number order (a wild goes on the end). */
+export function bestIndex(tiles, id) {
+  const rest = tiles.filter((t) => t !== id);
+  const at = (i) => (tiles.includes(id) && i > tiles.indexOf(id) ? i + 1 : i); // moveTile counts the tile itself
+  const set = analyzeSet([...rest, id]); // doesn't mind the order, and returns the right one
+  if (set.valid) return at(set.ordered.indexOf(id));
+  const t = parseTile(id);
+  const bigger = t.joker ? -1 : rest.findIndex((x) => !parseTile(x).joker && parseTile(x).num > t.num);
+  return at(bigger < 0 ? rest.length : bigger);
 }
 
 const snapshot = (w) => ({ sets: w.sets.map((s) => s.slice()), keys: w.keys.slice(), rack: w.rack.slice() });

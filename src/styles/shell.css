@@ -3,6 +3,7 @@
 
 @import './tokens.css';
 @import './play.css';
+@import './remote.css';
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }

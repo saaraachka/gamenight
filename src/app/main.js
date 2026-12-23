@@ -16,6 +16,8 @@ import { createClient } from '../core/client.js';
 import { createSounds } from '../core/sound.js';
 import { haptics, notifications, notifyTurn, shareInvite, copyText, keepAwake, install, isStandalone, isIOS } from '../core/native.js';
 import { escapeHtml, setHtml, confirmTwice } from '../core/ui/html.js';
+import { createRemote } from '../core/ui/remote.js';
+import { GAME_CONTROLS } from '../core/ui/remote-targets.js';
 import { registry, COMING_SOON } from '../games/registry.js';
 import { registerServiceWorker } from '../core/sw-register.js';
 import qrcode from '../vendor/qrcode.mjs';
@@ -73,7 +75,7 @@ function setUrl(extra) {
   const u = appLink(extra);
   if (SLOT) u.searchParams.set('slot', SLOT);
   if (params.get('botspeed')) u.searchParams.set('botspeed', params.get('botspeed'));
-  history.replaceState(null, '', u);
+  history.replaceState(history.state, '', u); // keeps the TV remote's Back entry (core/ui/remote.js)
 }
 
 function cue(c) {
@@ -100,6 +102,7 @@ function flashTurn(text) {
 
 const unlockAudio = () => sfx.unlock();
 window.addEventListener('pointerdown', unlockAudio, { capture: true });
+window.addEventListener('keydown', unlockAudio, { capture: true }); // a TV remote
 
 // ------------------------------------------------------------------ boot
 
@@ -901,6 +904,66 @@ $('sheet').addEventListener('click', async (e) => {
       return leaveRoom();
   }
   renderMenu();
+});
+
+// ------------------------------------------------------------------ TV remote
+
+const SHEETS = ['howSheet', 'qrSheet', 'catSheet', 'sheet']; // topmost first
+const openSheet = () => SHEETS.map($).find((el) => !el.hidden) || null;
+const screenId = () => document.querySelector('.screen:not([hidden])')?.id || '';
+
+/** What's on screen, by name: when it changes the remote's focus starts over. */
+function screenName() {
+  const sheet = openSheet();
+  if (sheet) return sheet.id;
+  const id = screenId();
+  if (id !== 'room' || !V?.room) return id;
+  if (!$('pausedLeave').hidden) return 'paused';
+  if (V.room.phase === 'lobby') return `lobby:${solo || V.room.chosen ? V.room.gameId : roomPage}`;
+  return `game:${V.room.gameId}:${$('overBar').hidden ? 'play' : 'over'}`;
+}
+
+/** Where the focus starts on each screen, best first. */
+function screenDefaults() {
+  const name = screenName();
+  switch (name.split(':')[0]) {
+    case 'howSheet': return ['#howClose'];
+    case 'qrSheet': return ['#qrClose'];
+    case 'catSheet': return ['.cat-pick[aria-checked="true"]', '#catClose'];
+    case 'sheet': return ['.menu-item'];
+    case 'home': return me?.name ? ['#resume .btn', '#soloBtn'] : ['#nameInput'];
+    case 'hub': return ['.game-card'];
+    case 'invite': return me?.name ? ['#inviteForm .btn'] : ['#inviteName'];
+    case 'message': return ['#msgRetry', '#msgHome'];
+    case 'paused': return ['#pausedLeave'];
+    case 'lobby': return ['[data-do="start"]', '[data-do="bot"]', '[data-do="choose"]', '.game-card:not(.unfit)', '.game-card', '[data-do="cat"]', '#menuBtn'];
+    default: return name.endsWith(':over') ? ['#overBar .btn', '#menuBtn'] : ['.must-act .hand .can', '.hand [data-card], .hand [data-tile]', '.rack [data-id]', '.actions .btn', '#menuBtn'];
+  }
+}
+
+/** Back on the remote. Nothing here ends a game or closes a room by itself:
+ *  from inside a room it opens the menu, where those need a second press. */
+function goBack() {
+  const sheet = openSheet();
+  if (sheet) return void (sheet.hidden = true);
+  switch (screenId()) {
+    case 'hub': return $('hubBack').click();
+    case 'invite': return $('inviteHome').click();
+    case 'message': return $('msgHome').click();
+    case 'room': {
+      const up = V?.room?.phase === 'lobby' && $('lobby').querySelector('.back-btn');
+      return up ? up.click() : $('menuBtn').click();
+    }
+  }
+}
+
+createRemote({
+  scope: () => openSheet() || (!$('pausedLeave').hidden && screenId() === 'room' ? $('paused') : $(screenId())),
+  page: screenName,
+  defaults: screenDefaults,
+  extras: GAME_CONTROLS,
+  canBack: () => !!openSheet() || !['', 'home'].includes(screenId()),
+  back: goBack,
 });
 
 boot().catch((e) => {

@@ -55,7 +55,7 @@ export function createPhoneView(root, ctx) {
         <button data-r="commit" class="btn primary" type="button">Commit</button>
       </footer>
     </div>
-    <div class="ts-over" hidden>
+    <div class="ts-over" data-scroll hidden>
       <div class="over-card">
         <div data-r="overIcon" class="over-icon"></div>
         <h2 data-r="overTitle"></h2>
@@ -452,6 +452,29 @@ export function createPhoneView(root, ctx) {
     moveWithCue(selected, dest);
     selected = null;
     render();
+  });
+
+  // A TV remote (core/ui/remote.js) presses tiles, sets and the strip directly.
+  // Pressing a set puts the picked tile where it fits, so there's no aiming.
+  play.addEventListener('gn:press', (e) => {
+    swallowNextClick = false;
+    const tile = e.target.closest('.tile[data-id]');
+    if (tile) {
+      e.preventDefault();
+      return onTapTile(tile.dataset.id);
+    }
+    if (!selected || !work || !e.target.matches('.set[data-set], .new-set')) return;
+    e.preventDefault();
+    const id = selected;
+    const wasRack = locate(id)?.zone === 'rack';
+    const i = Number(e.target.dataset.set);
+    const dest = e.target.matches('.new-set') ? { zone: 'new' } : { zone: 'set', set: i, index: WB.bestIndex(work.sets[i], id) };
+    const after = wasRack ? work.rack[work.rack.indexOf(id) + 1] || work.rack.at(-2) : id;
+    moveWithCue(id, dest);
+    selected = null;
+    render();
+    // Back to the rack for the next tile.
+    if (after) root.dispatchEvent(new CustomEvent('gn:focus', { bubbles: true, detail: `.tile[data-id="${after}"]` }));
   });
 
   function onInfoAct(act) {

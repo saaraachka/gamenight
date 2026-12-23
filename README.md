@@ -36,6 +36,10 @@ Each game has its own browser test next to it (`test/e2e/<game>.e2e.cjs`, e.g. `
 
 See `PLAN.md` for the architecture, plugin interface and port order, and `CHANGELOG.md` for what changed.
 
+## TV remotes
+
+`src/core/ui/remote.js` handles arrows, OK and Back for every screen; the games have no key handling of their own. Use real buttons in a view and they work. Anything clickable that isn't a button (cards, tiles, drop spots) goes in `src/core/ui/remote-targets.js`. Focus is found again after a redraw by data attributes, so give repeated items one. The ring and the TV-sized layout are in `src/styles/remote.css`. Test with `node test/e2e/remote.e2e.cjs` against `npx vite preview --port 4173`.
+
 ## Kozel (Козёл): rules as implemented
 
 Dominoes, the Draw game, 2–4 players, every player for themselves. The engine keeps scores per *side* (each player is their own side for now), so a 2v2 team mode only needs to pair players up.

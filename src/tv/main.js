@@ -15,6 +15,7 @@ import { keepAwake } from '../core/native.js';
 import { escapeHtml, setHtml } from '../core/ui/html.js';
 import { icon } from '../core/ui/icons.js';
 import { createReactor } from '../core/ui/reactions.js';
+import { createRemote } from '../core/ui/remote.js';
 import { registry } from '../games/registry.js';
 import qrcode from '../vendor/qrcode.mjs';
 import { ROOT, inviteLink } from '../core/paths.js';
@@ -81,7 +82,7 @@ async function connect(code) {
   const u = new URL(location.href);
   u.searchParams.delete('room');
   u.searchParams.delete('code');
-  history.replaceState(null, '', u); // keep the address bookmarkable
+  history.replaceState(history.state, '', u); // keep the address bookmarkable
   $('roomBtn').hidden = false;
   $('waitTitle').textContent = `Connecting to ${code}…`;
   $('waitText').textContent = '';
@@ -119,6 +120,7 @@ function onUpdate(v) {
     renderLobby(v, P);
     show('lobby');
   } else {
+    if ($('game').hidden) document.activeElement?.blur(); // the buttons hide during play
     renderGame(v, P);
     show('game');
   }
@@ -200,6 +202,7 @@ $('soundBtn').addEventListener('click', async () => {
   sfx.cue({ sound: 'place' });
 });
 window.addEventListener('pointerdown', () => sfx.unlock().then(renderSoundBtn), { once: true, capture: true });
+window.addEventListener('keydown', () => { if (!sfx.unlocked) sfx.unlock().then(renderSoundBtn); }, { capture: true }); // a remote
 renderSoundBtn();
 
 $('fsBtn').addEventListener('click', () => {
@@ -208,6 +211,28 @@ $('fsBtn').addEventListener('click', () => {
   else (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el);
 });
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && client?.resync());
+
+// ------------------------------------------------------------------ remote
+
+const section = () => ['enter', 'wait', 'lobby', 'game'].find((s) => !$(s).hidden) || '';
+let idleTimer = null;
+createRemote({
+  scope: () => document.body,
+  page: section,
+  defaults: () => ({
+    enter: isCode($('enterCode').value) ? ['#enterForm .btn'] : ['#enterCode'],
+    wait: ['#waitBack'],
+    lobby: ['#soundBtn.armed', '#roomBtn'],
+  }[section()] || []), // in a game nothing is focused until a button is pressed
+  canBack: () => ['wait', 'lobby', 'game'].includes(section()),
+  // During play the first Back only brings up "Change room"; the next one goes.
+  back: () => (section() === 'game' && document.activeElement !== $('roomBtn') ? $('roomBtn').focus() : $('roomBtn').click()),
+});
+// Hide the buttons again when the remote is put down.
+window.addEventListener('keydown', () => {
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => section() === 'game' && document.activeElement?.blur(), 6000);
+}, { capture: true });
 
 boot();
 window.__gn = { get view() { return V; } };

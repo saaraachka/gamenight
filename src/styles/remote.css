@@ -1,0 +1,66 @@
+/* The TV remote's focus: big enough to find from the sofa. body.remote is only
+   there while a remote or arrow keys are in use (core/ui/remote.js), so phones
+   and mice never see any of this. */
+
+body.remote { --focus: #6A2BFF; --focus-w: 5px; }
+body.tv.remote { --focus-w: max(5px, 0.8vh); }
+
+body.remote :focus {
+  outline: var(--focus-w) solid var(--focus) !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 calc(var(--focus-w) + 9px) rgba(106, 43, 255, 0.28) !important;
+}
+/* Rows inside a panel: a tinted bar reads better than a ring on a hairline list. */
+body.remote .menu-item:focus { outline-offset: 0 !important; border-radius: var(--r-sm); background: #EFE8FF; box-shadow: none !important; padding: 0 var(--s2); }
+/* Cards and tiles sit close together, so the focused one comes to the front. */
+body.remote .game-root :is(.card, .tile, .kz-tile, .wk-card):focus { z-index: 6; outline-offset: 1px !important; }
+/* Boxes that take the focus only to be scrolled: ring on the inside. */
+body.remote :is(.table-area, .board-area, .how-body, [data-scroll]):focus { outline-offset: calc(var(--focus-w) * -1) !important; box-shadow: none !important; }
+
+/* Room for the ring, and keep a focused row clear of the sticky Start bar. */
+body.remote :is(.home-scroll, .lobby) :is(button, input) { scroll-margin: 28px 0 28px; }
+body.remote .lobby-inner:has(.lobby-actions) button { scroll-margin-bottom: 130px; }
+body.remote .sheet-panel button { scroll-margin: 90px 0; }
+body.remote .game-root :focus { opacity: 1 !important; transition: none; }
+body.tv.remote .tv-controls:focus-within { opacity: 1; }
+
+/* ================================================================ a TV-shaped screen
+   Fire TV's browser is wide and short (960x540). The phone layout stacks
+   everything, which leaves a sliver for the table, so here the action buttons
+   move beside the hand and the bars get slimmer. */
+
+@media (min-width: 800px) and (max-height: 640px) {
+  body.tv-fit.in-game .room-bar { min-height: 46px; padding-block: 3px; }
+  body.tv-fit.in-game .room-bar .icon-btn { width: 36px; height: 36px; }
+  body.tv-fit .game-root :is(.dk-top, .b2-top, .sc-top, .s4-top, .mj-top, .ts-top, .kz-top, .wk-top) { min-height: 38px; padding-block: 4px; }
+  body.tv-fit .game-root :is(.dk-top, .b2-top, .sc-top, .s4-top, .mj-top, .ts-top, .kz-top, .wk-top) .turn { display: flex; align-items: baseline; gap: 12px; }
+
+  body.tv-fit .game-root :is(.hand-area, .rack-area) { min-height: 176px; padding: 6px 290px 6px 14px; }
+  body.tv-fit .game-root .actions {
+    position: absolute; right: 0; bottom: 0; width: 280px; min-height: 164px; z-index: 4;
+    display: flex; flex-wrap: wrap; align-content: center; gap: 8px;
+    padding: 6px 14px 6px 4px; background: transparent; border: 0;
+  }
+  body.tv-fit .game-root .actions .btn { flex: 1 1 42%; min-width: 0; }
+  body.tv-fit .game-root .actions .waiting { flex: 1 1 100%; text-align: center; }
+  /* Space inside the hand's scroll box so the ring isn't cut off. */
+  body.tv-fit .game-root .hand { border: 0; padding-bottom: 12px; }
+  body.tv-fit :is(.dk-phone, .b2-phone) .hand { padding-left: calc(var(--cw) * var(--overlap, 0.3) + 10px); }
+  body.tv-fit .s4-phone .hand { padding-left: calc(var(--cardw) * var(--overlap, 0.3) + 10px); }
+
+  /* A full hand on one row. (The views set these sizes for phones, inline.) */
+  body.tv-fit .mj-phone .hand { --tw: 41px !important; }
+  body.tv-fit .ts-phone .rack-area { --tw: 40px !important; }
+  body.tv-fit .ts-phone .rack { padding: 8px 8px 8px; }
+  body.tv-fit .sc-phone .hand { --cardw: 82px !important; }
+
+  /* Durak: who attacks whom on one slim line. */
+  body.tv-fit .dk-phone .matchup { padding: 4px 8px; margin-block: 4px; }
+  body.tv-fit .dk-phone .mu-side { padding-block: 2px; }
+  body.tv-fit .dk-phone .mu-side .mu-cat { width: 30px; height: 30px; }
+
+  /* The room page: code and QR side by side, so both show with the first button. */
+  body.tv-fit .lobby-hero { grid-template-columns: 1fr auto; align-items: center; column-gap: 24px; row-gap: 8px; }
+  body.tv-fit .lobby-hero .room-qr { grid-column: 2; grid-row: 1 / span 3; width: 170px; }
+  body.tv-fit .lobby-inner:has(.lobby-hero) { gap: 16px; padding-top: 12px; }
+}

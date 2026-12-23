@@ -38,7 +38,7 @@ export function createPhoneView(root, ctx) {
       </section>
       <footer data-r="actions" class="actions"></footer>
     </div>
-    <div class="kz-over" hidden>
+    <div class="kz-over" data-scroll hidden>
       <div class="over-card">
         <div data-r="overIcon" class="over-icon"></div>
         <h2 data-r="overTitle"></h2>
