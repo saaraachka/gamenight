@@ -1,4 +1,4 @@
-// Tessera's own tile: a dark slate tile with a colored enamel band across
+// Tessera's own tile: a cream tile (same as Mahjong's) with a colored band across
 // the top, the number in that color, and a shape mark below it, so color is
 // never the only cue:
 //   violet ● circle   coral ▲ triangle   teal ■ square   saffron ◆ diamond
@@ -21,7 +21,7 @@ const WILD_FACE = `<svg class="wild-face" viewBox="0 0 40 40" aria-hidden="true"
   <path d="M20 2 38 20 20 38 2 20z" fill="none" stroke="currentColor" stroke-width="2" opacity=".35"/>
   <path d="M20 2 20 20 2 20z" fill="var(--ts-violet)"/><path d="M20 2 38 20 20 20z" fill="var(--ts-coral)"/>
   <path d="M38 20 20 38 20 20z" fill="var(--ts-teal)"/><path d="M2 20 20 20 20 38z" fill="var(--ts-saffron)"/>
-  <path d="M20 9.5l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7-5.4-4.7 7.1-.6z" fill="#fffaf0" stroke="#1d2029" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M20 9.5l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7-5.4-4.7 7.1-.6z" fill="#fffaf0" stroke="#292036" stroke-width="1.2" stroke-linejoin="round"/>
 </svg>`;
 
 export const shapeSvg = (color) => `<svg class="mark" viewBox="0 0 20 20" aria-hidden="true">${SHAPES[color]}</svg>`;
