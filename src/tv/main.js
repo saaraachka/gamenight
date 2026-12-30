@@ -171,7 +171,7 @@ function renderGame(v, P) {
       isOnline: (pid) => {
         const p = V.room.players.find((x) => x.id === pid);
         if (!p) return false;
-        if (p.bot || p.standIn) return true;
+        if (p.bot || (p.standIn && P.players.bots !== false)) return true;
         return p.dev === V.room.hostDev ? V.hostOnline : V.online.has(p.dev);
       },
     });

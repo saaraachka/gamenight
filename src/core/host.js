@@ -117,6 +117,8 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
     else if (m.t === 'leave') onLeave(m);
   });
 
+  /** Some games have no bots at all: nobody can add one, and none stands in. */
+  const noBots = (P = plugin()) => P.players.bots === false;
   const seatOf = (dev) => R.players.find((p) => p.dev && p.dev === dev);
   const playerById = (pid) => R.players.find((p) => p.id === pid);
   const isBotPid = (pid) => {
@@ -126,7 +128,7 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
   const isOnlinePid = (pid) => {
     const p = playerById(pid);
     if (!p) return false;
-    if (p.bot || p.standIn) return true;
+    if (p.bot || (p.standIn && !noBots())) return true;
     return p.dev === me.dev || online.has(p.dev);
   };
 
@@ -207,6 +209,12 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
       commit();
     } else {
       // Mid-game the seat stays; a bot plays it until they come back.
+      // Without bots, the game carries on without them.
+      const P = plugin();
+      if (noBots(P) && R.phase === 'playing' && R.gs && P.leave) {
+        R.gs = P.leave(R.gs, v.seat.id);
+        if (P.isOver(R.gs)) R.phase = 'over';
+      }
       v.seat.standIn = true;
       commit();
     }
@@ -239,6 +247,8 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
   function start() {
     const P = plugin();
     if (R.chosen === null) return 'Pick a game first.';
+    // No bots here, and nobody to play for the people who left.
+    if (noBots(P)) R.players = R.players.filter((p) => !p.bot && !p.standIn);
     // Games with fixed seats (Mahjong) fill the empty ones with bots.
     if (P.players.fillWithBots && R.phase === 'lobby') while (R.players.length < P.players.min) pushBot(P);
     if (R.players.length < P.players.min) return `${P.name} needs at least ${P.players.min} players.`;
@@ -415,7 +425,7 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
     const P = plugin();
     const p = P.pending(R.gs);
     const bot = p?.actors.find(isBotPid);
-    if (!bot || botSeq === R.seq) return;
+    if (!bot || !P.bot || botSeq === R.seq) return;
     botSeq = R.seq;
     timers.clearTimeout(botTimer);
     const delay = (P.botDelay ? P.botDelay(R.gs, p) : 2000) * speed + rng() * 900 * speed;
@@ -496,6 +506,7 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
       if (R.gameId === id) return commit();
       R.gameId = id;
       R.gs = null; // scores don't carry over between different games
+      if (noBots()) R.players = R.players.filter((p) => !p.bot);
       R.settings[id] ||= defaultSettings(plugin());
       commit();
     },
@@ -518,7 +529,7 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
     },
     addBot() {
       const P = plugin();
-      if (R.phase !== 'lobby' || R.players.length >= P.players.max) return;
+      if (R.phase !== 'lobby' || noBots(P) || R.players.length >= P.players.max) return;
       pushBot(P);
       commit();
     },
@@ -536,7 +547,7 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
     /** Mid-game: let a bot play a seat whose phone is gone (or hand it back). */
     setStandIn(pid, on) {
       const p = playerById(pid);
-      if (!p || p.bot || p.dev === me.dev) return;
+      if (!p || p.bot || p.dev === me.dev || noBots()) return;
       if (on) p.standIn = true;
       else delete p.standIn;
       commit();

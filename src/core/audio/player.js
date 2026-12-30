@@ -61,8 +61,19 @@ export function createSoundPlayer({
     return ctx;
   }
 
+  /** Slots with their own `render` are made on the spot, the first time they play. */
+  function renderNow(name) {
+    const samples = manifest[name].render(ctx.sampleRate);
+    const buf = ctx.createBuffer(1, samples.length, ctx.sampleRate);
+    buf.getChannelData(0).set(samples);
+    buffers.set(name, buf);
+    sources.set(name, 'synth');
+    return buf;
+  }
+
   async function loadOne(name) {
     const entry = manifest[name];
+    if (entry.render) return;
     if (entry.file && fetchImpl) {
       try {
         const res = await fetchImpl(new URL(entry.file, baseUrl).href);
@@ -128,12 +139,14 @@ export function createSoundPlayer({
     /** Play a sound now. Returns true if it was started. Never throws. */
     play(name, { delay = 0, gain = 1 } = {}) {
       if (prefs.muted || !ctx || ctx.state !== 'running') return false;
-      const buf = buffers.get(name);
       const entry = manifest[name];
-      if (!buf || !entry) return false;
+      if (!entry) return false;
       try {
+        const buf = buffers.get(name) || (entry.render ? renderNow(name) : null);
+        if (!buf) return false;
         const src = ctx.createBufferSource();
         src.buffer = buf;
+        if (entry.jitter) src.playbackRate.value = 1 + (Math.random() - 0.5) * 2 * entry.jitter; // never quite the same twice
         const g = ctx.createGain();
         g.gain.value = (entry.volume ?? 1) * gain;
         src.connect(g);

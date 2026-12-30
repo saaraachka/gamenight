@@ -47,6 +47,8 @@ export function reactionsFor(prev, next) {
     case 'kong':
     case 'claim':
       return [{ pid, mood: 'smug' }, ...others('side-eye')];
+    case 'gaveUp':
+      return [{ pid, mood: 'disappointed' }];
     case 'pass':
       return [{ pid, mood: 'side-eye' }];
     case 'timeout':

@@ -40,6 +40,7 @@ Every game is the same kind of static site, written by the same hand, and they s
 | **Big Two** | 2–4 | Timer off/15/30/60s | standard | Live "does it beat the table" line, hint button, rules sheet. Burgundy felt. |
 | **Mahjong** (HK) | 4 (bots fill seats) | Timer, minimum faan 0/1/3 | standard | Claim window (12s) for pung/chow/kong/win; faan scoring; seat winds; tile art in `tile-view.js`. |
 | **Scopa** | 2–4 | Play to 11/16/21, Italian/French cards, timer | standard + `nextHand` | Capture choices, primiera, scopa banners. Deep-blue felt. |
+| **Beadlock** (new, no original repo) | 1–8, no bots | Challenge / free play, five challenge sets, race ends, hints, timer | plugin methods in `engine.js` | A puzzle, not a turn game: `pending` is everyone still working. The phone owns its board and sends a copy after each change; the host checks it. Public view has bead counts only until the race is over. |
 | **Kozel** (new, no original repo) | 2–4 | Goat at 51/101/151, 0-0 alone = 25, timer | standard + `nextRound` | Dominoes, the Draw game. Snake layout (`layout.js`), fish and goat moments, scores kept per side for a later 2v2 mode. Walnut felt. |
 
 ## 2. Architecture
@@ -138,11 +139,13 @@ export default {
   name: 'Durak',
   blurb: 'Russian attack-and-defend card game',
   players: { min: 2, max: 6, best: '3–4' },  // fillWithBots: true → Start is allowed short-handed; bots take empty seats (Mahjong)
+                                             // bots: false → no bots at all, not even stand-ins (Beadlock)
   theme: { felt: '#0f3b3a' },                // per-game felt color; the shell does the rest
   options: [                                  // drawn by the shell's lobby, host edits them
     { key: 'transfer', label: 'Perevodnoy', help: '…', choices: [[false, 'Off'], [true, 'On']], default: false },
     { key: 'fullDeck', label: 'Deck', choices: [[false, '36 cards'], [true, 'Full 52']], default: false },
     { key: 'timer', label: 'Timer', choices: [[0, 'Off'], [15, '15s'], [30, '30s'], [60, '1 min']], default: 0, live: true },
+    // multi: true → only shown in rooms with friends, not in a solo game
   ],
   botNames: ['Robo Ivan', …],
 
@@ -152,6 +155,7 @@ export default {
   act(state, pid, action) → { ok, state, error }
   timeout(state) → state                                 // default move when the clock runs out
   isOver(state) → boolean
+  leave?(state, pid) → state                             // bots: false games only: someone left mid-game, carry on without them
   sanitize(rawAction) → action | null                    // never trust the wire
   bot(state, pid) → action | null | Promise<action|null>  // a Promise lets the search run in a Web Worker (Tessera);
                                                          // an answer that arrives after the game moved on is dropped

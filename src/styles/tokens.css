@@ -45,6 +45,7 @@
   --tessera: #F5DC8C;
   --kozel: #E3CFAE;          /* wheat: walnut dominoes */
   --whiskers: #C9E3A0;       /* pistachio */
+  --beadlock: #E8BDEB;       /* orchid */
 
   --g: var(--yellow);
 
@@ -121,6 +122,7 @@
 [data-game="tessera"] { --g: var(--tessera); }
 [data-game="kozel"] { --g: var(--kozel); }
 [data-game="whiskers"] { --g: var(--whiskers); }
+[data-game="beadlock"] { --g: var(--beadlock); }
 /* The derived shades are re-evaluated where --g changes. */
 [data-game] {
   --felt: color-mix(in srgb, var(--g) 26%, #F3EDE3);

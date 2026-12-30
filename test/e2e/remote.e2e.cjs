@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:4173/';
 const OUT = process.env.SHOTS || '';
 const UA = 'Mozilla/5.0 (Linux; Android 9; AFTKA Build/PS7633) AppleWebKit/537.36 (KHTML, like Gecko) Silk/120.4.1 like Chrome/120.0.6099.230 Safari/537.36';
-const GAMES = process.argv.slice(2).length ? process.argv.slice(2) : ['durak', 'bigtwo', 'scopa', 'scala40', 'mahjong', 'tessera', 'kozel', 'whiskers'];
+const GAMES = process.argv.slice(2).length ? process.argv.slice(2) : ['durak', 'bigtwo', 'scopa', 'scala40', 'mahjong', 'tessera', 'kozel', 'whiskers', 'beadlock'];
 const PLAY_MS = Number(process.env.PLAY_MS || 25000);
 const assert = (ok, msg) => { if (!ok) throw new Error(msg); };
 
@@ -216,6 +216,16 @@ const NEXT = {
     const q = (s) => document.querySelector(s);
     for (const s of ['.actions [data-color]:not(:disabled)', '.calls [data-do="catch"]', '.calls [data-do="arm"][aria-pressed="false"]', '.must-act .hand .wk-card.can', '.actions [data-do]:not(:disabled)']) if (q('.wk-phone ' + s)) return '.wk-phone ' + s;
     return null;
+  },
+  // A piece, a socket for it, take it back; then hints until it's solved.
+  beadlock: () => {
+    const q = (s) => document.querySelector(s);
+    if (!q('.bl-hits [data-tile]')) return null;
+    window.__k = (window.__k || 0) + 1;
+    if (window.__k === 1) return '.bl-hits [data-tile]';
+    if (window.__k === 2) return '.bl-hits [data-target]';
+    if (window.__k === 3 && !q('.actions [data-do="undo"]').disabled) return '.actions [data-do="undo"]';
+    return '.actions [data-do="hint"]';
   },
 };
 

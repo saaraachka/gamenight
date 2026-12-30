@@ -4,6 +4,7 @@
 // when no TV is connected; 'phone' sounds only on the phone they concern.
 
 import { createSoundPlayer } from './audio/player.js';
+import { PLASTIC_SOUNDS } from './audio/plastic.js';
 import { ROOT } from './paths.js';
 
 export const SOUNDS = {
@@ -24,6 +25,7 @@ export const SOUNDS = {
   commitError:  { where: 'phone', file: 'sounds/commit-error.mp3',  volume: 0.7 },
   drew:         { where: 'phone', file: 'sounds/drew.mp3',          volume: 0.6 },
   won:          { where: 'phone', file: 'sounds/won.mp3',           volume: 0.9 },
+  ...PLASTIC_SOUNDS, // Beadlock's pieces
 };
 
 /** Sound paths are relative to the page (works on GitHub Pages and in Capacitor). */

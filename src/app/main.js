@@ -265,6 +265,9 @@ function setupHome() {
   $('iosHint').hidden = !(isIOS() && !isStandalone());
 }
 
+const hasBots = (g) => g.players.bots !== false;
+/** The settings that apply here: some only matter with other people. */
+const optionsFor = (P) => P.options.filter((o) => !(solo && o.multi));
 const playerCount = (g) => (g.players.min === g.players.max ? `${g.players.min}` : `${g.players.min}–${g.players.max}`);
 
 /** One game card: accent colour, player-count badge, the game's mascot, its name. */
@@ -282,7 +285,7 @@ function showHub(mode) {
   setGameTheme(null);
   $('hubTitle').textContent = mode === 'solo' ? 'Play solo' : 'Start a room';
   $('hubNote').textContent = mode === 'solo'
-    ? 'Pick a game. Bots fill the seats you need; add more before you start.'
+    ? 'Pick a game. Bots fill the seats where a game needs them; you can add more before you start.'
     : 'Pick a game to open the room with. Once everyone\'s in, you can switch to any game that fits the group.';
   $('hubGrid').innerHTML = registry.list().map((g) => gameCard(g)).join('');
   $('hub').querySelector('.home-scroll').scrollTop = 0;
@@ -516,7 +519,7 @@ function optionHtml(o, cur, host) {
       + `<button class="toggle ${host ? '' : 'readonly'}" role="switch" aria-checked="${on}" aria-label="${escapeHtml(o.label)}: ${escapeHtml(o.choices[i]?.[1] || '')}" data-opt="${o.key}" data-i="${other}"></button></div>`;
   }
   return `<div class="opt"><div class="opt-head">${label}</div>`
-    + `<div class="seg ${host ? '' : 'readonly'}" role="radiogroup" aria-label="${escapeHtml(o.label)}">${o.choices.map(([val, lbl], i) => `<button role="radio" data-opt="${o.key}" data-i="${i}" aria-checked="${val === cur}">${escapeHtml(lbl)}</button>`).join('')}</div></div>`;
+    + `<div class="seg ${o.choices.length > 4 ? 'many ' : ''}${host ? '' : 'readonly'}" role="radiogroup" aria-label="${escapeHtml(o.label)}">${o.choices.map(([val, lbl], i) => `<button role="radio" data-opt="${o.key}" data-i="${i}" aria-checked="${val === cur}">${escapeHtml(lbl)}</button>`).join('')}</div></div>`;
 }
 
 function renderLobby(v, P) {
@@ -541,14 +544,14 @@ function renderLobby(v, P) {
   if (solo || room.chosen) for (let i = n; i < P.players.min; i++) rows.push(`<li class="empty">${fill ? 'Empty seat. A bot sits here.' : 'Waiting for a player…'}</li>`);
 
   const games = registry.list();
-  const opts = P.options.map((o) => optionHtml(o, room.settings[o.key], host)).join('');
+  const opts = optionsFor(P).map((o) => optionHtml(o, room.settings[o.key], host)).join('');
 
   let actions = '';
   if (host) {
     const canStart = (fill ? n >= 1 : n >= P.players.min) && n <= P.players.max;
     const short = P.players.min - n;
     actions = `<div class="lobby-actions">
-      <button class="btn" data-do="bot" ${n >= P.players.max ? 'disabled' : ''}>${icon('plus')}Bot</button>
+      ${hasBots(P) ? `<button class="btn" data-do="bot" ${n >= P.players.max ? 'disabled' : ''}>${icon('plus')}Bot</button>` : ''}
       <button class="btn primary" data-do="start" ${canStart ? '' : 'disabled'}>Start ${escapeHtml(P.name)}</button>
       <p class="lobby-note">${fill && short > 0 ? `${P.name} is for ${P.players.min}. ${short === 1 ? 'A bot takes the empty seat' : `${short} bots take the empty seats`} when you start.` : n < P.players.min ? `${P.name} needs ${P.players.min} to ${P.players.max} players. ${solo ? 'Add a bot.' : 'Short on people? Add a bot.'}` : n > P.players.max ? `Too many players for ${P.name} (max ${P.players.max}). Remove someone or pick another game.` : solo ? 'Ready when you are.' : 'Everyone in? Start when ready.'}</p>
     </div>`;
@@ -556,7 +559,9 @@ function renderLobby(v, P) {
     actions = `<p class="lobby-note">Waiting for ${escapeHtml(room.hostName || 'the host')} to start…</p>`;
   }
 
-  const fits = (g) => n <= g.players.max && (n >= g.players.min || !!g.players.fillWithBots);
+  // Bots leave when a game without them is picked, so only people count there.
+  const people = room.players.filter((p) => !p.bot).length;
+  const fits = (g) => (hasBots(g) ? n : people) <= g.players.max && (n >= g.players.min || !!g.players.fillWithBots);
   const fitNote = (g) => (fits(g) ? '' : n > g.players.max ? `Max ${g.players.max}` : `Needs ${g.players.min}`);
   const playersPanel = `<section class="section"><div class="section-head"><h2>Players</h2><span class="count">${n}${room.chosen || solo ? ` of ${P.players.max}` : ''}</span></div><ul class="players tiles">${rows.join('')}</ul></section>`;
   const leaveBtn = `<button class="btn quiet" data-do="${solo ? 'solo-back' : 'leave'}">${solo ? 'Quit to games' : host ? 'Close room' : 'Leave room'}</button>`;
@@ -614,7 +619,7 @@ function renderLobby(v, P) {
       ${mascotImg(P.id, 'gh-cat')}
     </div>
     <p class="lobby-blurb">${escapeHtml(P.blurb)}</p>
-    ${playersPanel}
+    ${solo && !hasBots(P) ? '' : playersPanel}
     <section class="section"><div class="section-head"><h2>Settings</h2>${host ? '' : '<small>Set by the host</small>'}</div>${opts ? `<div class="settings">${opts}</div>` : '<p class="muted">No settings for this game.</p>'}</section>
     ${how}
     ${solo ? '' : leaveBtn}
@@ -731,7 +736,7 @@ function renderStage(v, P) {
       isOnline: (pid) => {
         const p = V.room.players.find((x) => x.id === pid);
         if (!p) return false;
-        if (p.bot || p.standIn) return true;
+        if (p.bot || (p.standIn && hasBots(P))) return true;
         if (p.dev === V.room.hostDev) return V.isHost || V.hostOnline;
         return V.online.has(p.dev);
       },
@@ -832,9 +837,9 @@ function renderMenu() {
     ${P.howTo ? `<button class="menu-item" data-m="how">How to play ${escapeHtml(P.name)}${go()}</button>` : ''}
   </div>`);
   if (host && inGame) {
-    const live = P.options.filter((o) => o.live);
+    const live = optionsFor(P).filter((o) => o.live);
     const liveHtml = live.map((o) => optionHtml(o, V.room.settings[o.key], true)).join('');
-    const away = V.room.players.filter((p) => !p.bot && p.dev !== V.room.hostDev && (p.standIn || !V.online.has(p.dev)));
+    const away = !hasBots(P) ? [] : V.room.players.filter((p) => !p.bot && p.dev !== V.room.hostDev && (p.standIn || !V.online.has(p.dev)));
     const awayHtml = away.map((p) => `<button class="menu-item" data-standin="${p.id}" data-on="${p.standIn ? '' : '1'}">Bot plays for ${escapeHtml(p.name)}${sw(!!p.standIn, `Bot plays for ${escapeHtml(p.name)}`)}</button>`).join('');
     parts.push(`<div class="menu-group"><h4>Host</h4>${liveHtml}${awayHtml}
       <button class="menu-item danger" data-m="lobby">Back to game setup (ends this game)${go()}</button>
@@ -937,7 +942,7 @@ function screenDefaults() {
     case 'message': return ['#msgRetry', '#msgHome'];
     case 'paused': return ['#pausedLeave'];
     case 'lobby': return ['[data-do="start"]', '[data-do="bot"]', '[data-do="choose"]', '.game-card:not(.unfit)', '.game-card', '[data-do="cat"]', '#menuBtn'];
-    default: return name.endsWith(':over') ? ['#overBar .btn', '#menuBtn'] : ['.must-act .hand .can', '.hand [data-card], .hand [data-tile]', '.rack [data-id]', '.actions .btn', '#menuBtn'];
+    default: return name.endsWith(':over') ? ['#overBar .btn', '#menuBtn'] : ['.must-act .hand .can', '.bl-hits [data-tile]', '.bl-hits button', '.hand [data-card], .hand [data-tile]', '.rack [data-id]', '.actions .btn', '#menuBtn'];
   }
 }
 

@@ -394,6 +394,9 @@ body.in-game .room-bar { min-height: 52px; padding-block: 6px; }
 }
 .seg button:active { transform: translateY(1px); }
 .seg button[aria-checked="true"] { background: var(--yellow); color: var(--ink); border-color: var(--ink); box-shadow: 0 2px 0 var(--ink); }
+/* Five choices or more on a phone. */
+.seg.many { gap: 2px; }
+.seg.many button { padding: 0 1px; font-size: 13px; letter-spacing: -0.01em; }
 .seg.readonly { border-color: var(--line-2); }
 .seg.readonly button { pointer-events: none; }
 .seg.readonly button[aria-checked="true"] { background: var(--card); border-color: var(--line-2); box-shadow: none; }
@@ -428,6 +431,8 @@ body.in-game .room-bar { min-height: 52px; padding-block: 6px; }
   background: var(--paper); border-top: 2px solid var(--line);
 }
 .lobby-actions .lobby-note { grid-column: 1 / -1; }
+/* A game without bots: Start has the row to itself. */
+.lobby-actions .btn:only-of-type { grid-column: 1 / -1; }
 .lobby-actions .btn { margin-bottom: var(--lift); }
 .lobby-note { text-align: center; font-size: var(--fs-small); color: var(--ink-2); margin: 0; line-height: 1.4; }
 .tv-hint { font-size: var(--fs-small); color: var(--ink-2); text-align: center; margin: 0; line-height: 1.45; }

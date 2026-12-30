@@ -4,6 +4,11 @@ Newest first. Each entry is one commit or a small group of them.
 
 ## Unreleased
 
+- Beadlock, a bead puzzle for 1–8: twelve pieces of joined beads fill a 5 × 11 board exactly. 50 challenges (Starter, Medium, Hard, Expert, Shapes) with the open space always one block on one side, so no gap gives a missing piece away, plus free play on the empty board. Alone you can pick any puzzle, and hints use a solver that also knows when something has to come out first. With friends it's a race on the same puzzle: everyone sees how many beads the others have down, never where; the race ends when everyone's done or at the first solve, with optional hints and a timer.
+- Beadlock phone and TV: flat, ink-outlined pieces in the app's own style. Drag, or tap a piece and then a socket; a second finger turns the piece in your hand. The TV shows the puzzle and everyone's progress, then every finished board. Plastic bead clacks are synthesized (`core/audio/plastic.js`), rendered the first time they play.
+- No bots in Beadlock, alone or in a room: a plugin can now say `players: { bots: false }`. The Bot button and stand-ins disappear, bots leave when the game is picked, and `leave(state, pid)` lets the game carry on without someone who left. Options marked `multi: true` only show when playing with friends.
+- Beadlock tests: piece shapes and turns, every challenge solved again, the race rules, a room test (no bots, boards private, a leaver doesn't stall it), a browser test that races by dragging and tapping, and the remote test.
+
 - TV remotes: the whole app (home, rooms, every dialog, all eight games and the TV page) works with only arrows, OK and Back, for Fire TV's Silk browser. A thick violet ring shows where you are, each screen starts on a sensible control, OK opens a text field for typing, and Back closes the dialog or goes to the previous screen (in a room or game it opens the menu, so it never ends anything by itself). On a TV-sized page the games put their buttons beside the hand so the table stays in view. It wakes on a TV or at the first arrow key and steps aside at the first touch or click.
 - Remote tests: unit tests for the direction finding, and a browser test that walks the app and plays every game with key presses only, at Fire TV's page size.
 
