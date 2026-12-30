@@ -32,7 +32,7 @@ body.tv.in-game { background: var(--felt); }
 .tv-host b { color: var(--ink); }
 .tv-game-name { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 2vh; min-height: 18vh; padding: 2.4vh 3vh; border-radius: 3vh; background: var(--g); border: 0.3vh solid var(--ink); font-family: var(--font-display); font-size: 6vh; font-weight: 900; letter-spacing: var(--track-tight); line-height: 1; }
 .tv-game-name small { display: block; font-family: var(--font-body); font-size: 2.4vh; font-weight: 700; letter-spacing: 0; margin-top: 0.8vh; color: color-mix(in srgb, var(--ink) 70%, var(--g)); }
-.tv-game-name .tv-mascot { width: 20vh; height: 20vh; margin: -6vh -1vh -3vh 0; flex: none; }
+.tv-game-name .tv-art { width: 16vh; height: 16vh; margin: -1vh 0; flex: none; }
 .tv-game-name .tv-choosing { font-size: 4.4vh; }
 .tv-side h2 { margin: 0; font-size: 3.4vh; }
 .tv .players { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4vh; }

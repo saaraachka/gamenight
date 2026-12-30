@@ -22,11 +22,6 @@ export const LOOKS = {
 /** Which country's wardrobe each game uses. */
 export const GAME_LOOK = { durak: 'russia', kozel: 'russia', bigtwo: 'china', mahjong: 'china', scopa: 'italy', scala40: 'italy', tessera: 'jewish', whiskers: 'bandana', beadlock: 'bandana' };
 
-/** Each game's mascot: one of the 24 cats, dressed for the game's country.
- *  Chosen so the home grid shows nine different faces and outfits. */
-export const MASCOT = { durak: 2, kozel: 9, bigtwo: 7, scopa: 4, scala40: 14, mahjong: 15, tessera: 13, whiskers: 18, beadlock: 12 };
-export const mascotImg = (gameId, cls = 'cat-face') => catImg(MASCOT[gameId] || 1, { cls, game: gameId, eager: true });
-
 /** [headwear, detail] slugs for a cat in a game, or null outside a game. */
 export function lookFor(cat, gameId) {
   const set = LOOKS[GAME_LOOK[gameId]];

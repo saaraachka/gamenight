@@ -4,6 +4,8 @@ Newest first. Each entry is one commit or a small group of them.
 
 ## Unreleased
 
+- Every game has its own picture showing how it plays, instead of a cat: a beaten attack and a shield (Durak), the 2 with a crown (Big Two), a broom over the coins (Scopa), a run and its 40 (Scala 40), and tiles, dominoes, cards and beads for the rest. On the home grid, each game's page and the TV lobby; cats are now only the players. The pictures are vectors in `src/core/ui/game-art.js`.
+
 - Beadlock, a bead puzzle for 1–8: twelve pieces of joined beads fill a 5 × 11 board exactly. 50 challenges (Starter, Medium, Hard, Expert, Shapes) with the open space always one block on one side, so no gap gives a missing piece away, plus free play on the empty board. Alone you can pick any puzzle, and hints use a solver that also knows when something has to come out first. With friends it's a race on the same puzzle: everyone sees how many beads the others have down, never where; the race ends when everyone's done or at the first solve, with optional hints and a timer.
 - Beadlock phone and TV: flat, ink-outlined pieces in the app's own style. Drag, or tap a piece and then a socket; a second finger turns the piece in your hand. The TV shows the puzzle and everyone's progress, then every finished board. Plastic bead clacks are synthesized (`core/audio/plastic.js`), rendered the first time they play.
 - No bots in Beadlock, alone or in a room: a plugin can now say `players: { bots: false }`. The Bot button and stand-ins disappear, bots leave when the game is picked, and `leave(state, pid)` lets the game carry on without someone who left. Options marked `multi: true` only show when playing with friends.

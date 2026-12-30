@@ -6,7 +6,8 @@ import '../styles/shell.css';
 import '../styles/cards.css';
 import { APP_NAME, NET, SLOT, params } from '../core/config.js';
 import { createStore, deviceId, randomCode, randomToken, normalizeCode, isCode, cleanName, cleanCat, randomCat } from '../core/ids.js';
-import { catImg, catGrid, avatar, mascotImg } from '../core/ui/cats.js';
+import { catImg, catGrid, avatar } from '../core/ui/cats.js';
+import { gameArt } from '../core/ui/game-art.js';
 import { icon } from '../core/ui/icons.js';
 import { createReactor } from '../core/ui/reactions.js';
 import { deviceKeys, cryptoAvailable } from '../core/seal.js';
@@ -270,11 +271,11 @@ const hasBots = (g) => g.players.bots !== false;
 const optionsFor = (P) => P.options.filter((o) => !(solo && o.multi));
 const playerCount = (g) => (g.players.min === g.players.max ? `${g.players.min}` : `${g.players.min}–${g.players.max}`);
 
-/** One game card: accent colour, player-count badge, the game's mascot, its name. */
+/** One game card: accent colour, player-count badge, the game's picture, its name. */
 function gameCard(g, { note = '', unfit = false, count = playerCount(g) } = {}) {
   return `<button class="game-card${unfit ? ' unfit' : ''}" data-game="${g.id}" aria-label="${escapeHtml(g.name)}, ${count} players">
       <span class="gc-count">${icon('person')}${note ? escapeHtml(note) : count}</span>
-      ${mascotImg(g.id, 'gc-cat')}
+      ${gameArt(g.id, 'gc-art')}
       <span class="gc-name"><b>${escapeHtml(g.name)}</b>${g.native ? `<small lang="${g.nativeLang || ''}">${escapeHtml(g.native)}</small>` : ''}</span>
     </button>`;
 }
@@ -616,7 +617,7 @@ function renderLobby(v, P) {
         <h2>${escapeHtml(P.name)}${P.native ? `<span class="gh-native">${escapeHtml(P.native)}</span>` : ''}</h2>
         <div class="gh-meta"><span class="tag">${icon('person')}${playerCount(P)} players</span>${solo ? '' : `<span class="tag">Room ${v.code}</span>`}${v.tvCount ? `<span class="tag">${icon('tv')}TV on</span>` : ''}</div>
       </div>
-      ${mascotImg(P.id, 'gh-cat')}
+      ${gameArt(P.id, 'gh-art')}
     </div>
     <p class="lobby-blurb">${escapeHtml(P.blurb)}</p>
     ${solo && !hasBots(P) ? '' : playersPanel}

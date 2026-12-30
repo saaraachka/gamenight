@@ -262,12 +262,12 @@ input:focus { box-shadow: 0 0 0 4px var(--yellow); }
   font-size: var(--fs-micro); font-weight: 700; line-height: 1;
 }
 .game-card .gc-count .ico { width: 13px; height: 13px; }
-.game-card .gc-cat {
-  position: absolute; right: -3%; top: 5%;
-  height: calc(100% - 66px); aspect-ratio: 1;
+.game-art { display: block; font-family: var(--font-display); }
+.game-card .gc-art {
+  position: absolute; right: var(--s1); top: 30px; /* clear of the player count */
+  height: calc(100% - 82px); aspect-ratio: 1;
   pointer-events: none;
 }
-.game-card .gc-cat .cat-stack { width: 100%; height: 100%; }
 .game-card .gc-name {
   position: absolute; left: var(--s3); right: var(--s3); bottom: var(--s3); z-index: 2;
   display: grid; gap: 0; line-height: 1.05;
@@ -326,7 +326,7 @@ body.in-game .room-bar { min-height: 52px; padding-block: 6px; }
 .big-code span { display: grid; place-items: center; width: 56px; height: 68px; border-radius: var(--r-sm); background: var(--card); color: var(--ink); font-family: var(--font-display); font-size: 40px; font-weight: 900; border: var(--outline); box-shadow: var(--shadow); }
 .invite-row { display: flex; gap: var(--s2); flex-wrap: wrap; justify-content: center; }
 
-/* The lobby's game header: accent band with the game's mascot. */
+/* The lobby's game header: accent band with the game's picture. */
 .game-hero {
   position: relative; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: var(--s2);
   margin: calc(var(--s5) * -1) calc(var(--margin) * -1) 0;
@@ -338,8 +338,7 @@ body.in-game .room-bar { min-height: 52px; padding-block: 6px; }
 .game-hero .gh-native { display: block; font-family: var(--font-body); font-size: var(--fs-small); font-weight: 700; letter-spacing: 0; color: color-mix(in srgb, var(--ink) 70%, var(--g)); margin-top: 2px; }
 .game-hero .gh-text { display: grid; gap: var(--s2); }
 .game-hero .gh-meta { display: flex; flex-wrap: wrap; gap: var(--s2); }
-.game-hero .gh-cat { width: 132px; aspect-ratio: 1; margin: 0 -4px -12px 0; }
-.game-hero .gh-cat .cat-stack { width: 100%; height: 100%; }
+.game-hero .gh-art { width: 132px; aspect-ratio: 1; margin: 0; }
 .game-hero .back-btn { position: absolute; top: var(--s3); left: var(--margin); }
 .game-hero.has-back { padding-top: 64px; }
 @media (min-width: 640px) { .game-hero { margin-inline: 0; border: var(--outline); border-radius: var(--r-lg); margin-top: 0; } }

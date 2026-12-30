@@ -20,7 +20,8 @@ import { registry } from '../games/registry.js';
 import qrcode from '../vendor/qrcode.mjs';
 import { ROOT, inviteLink } from '../core/paths.js';
 import { registerServiceWorker } from '../core/sw-register.js';
-import { avatar, mascotImg } from '../core/ui/cats.js';
+import { avatar } from '../core/ui/cats.js';
+import { gameArt } from '../core/ui/game-art.js';
 
 const $ = (id) => document.getElementById(id);
 const store = createStore();
@@ -144,7 +145,7 @@ function renderLobby(v, P) {
   }
   const hostSeat = room.players.find((p) => p.dev === room.hostDev);
   setHtml($('hostLine'), `${hostSeat ? avatar(hostSeat, v.hostOnline, { game }) : ''}<span>Hosted by <b>${escapeHtml(room.hostName || 'the host')}</b></span>`);
-  setHtml($('lobbyGame'), !picked ? '<span class="tv-choosing">Choosing a game…</span>' : P ? `<span>${escapeHtml(P.name)}${P.native ? `<small>${escapeHtml(P.native)}</small>` : ''}</span>${mascotImg(P.id, 'tv-mascot')}` : '');
+  setHtml($('lobbyGame'), !picked ? '<span class="tv-choosing">Choosing a game…</span>' : P ? `<span>${escapeHtml(P.name)}${P.native ? `<small>${escapeHtml(P.native)}</small>` : ''}</span>${gameArt(P.id, 'tv-art')}` : '');
   $('playerCount').textContent = picked && P ? `${room.players.length}/${P.players.max}` : `${room.players.length}`;
   const online = (p) => p.bot || (p.dev === room.hostDev ? v.hostOnline : v.online.has(p.dev));
   setHtml($('players'), room.players.map((p) => `<li>${avatar(p, online(p), { game })}<span>${escapeHtml(p.name)}</span>${p.dev === room.hostDev ? '<span class="right">host</span>' : room.game && P?.tally ? `<span class="right">${escapeHtml(P.tally(room.game, p.id))}</span>` : ''}</li>`).join(''));
