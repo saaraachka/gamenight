@@ -4,6 +4,8 @@ Newest first. Each entry is one commit or a small group of them.
 
 ## Unreleased
 
+- Tessera's tiles match the app: cream with an ink outline like Mahjong's, instead of dark slate. Same four colours and shapes, deepened so they read on cream. The pool, tile counts, joker and How to play follow.
+
 - TV remotes: the whole app (home, rooms, every dialog, all eight games and the TV page) works with only arrows, OK and Back, for Fire TV's Silk browser. A thick violet ring shows where you are, each screen starts on a sensible control, OK opens a text field for typing, and Back closes the dialog or goes to the previous screen (in a room or game it opens the menu, so it never ends anything by itself). On a TV-sized page the games put their buttons beside the hand so the table stays in view. It wakes on a TV or at the first arrow key and steps aside at the first touch or click.
 - Remote tests: unit tests for the direction finding, and a browser test that walks the app and plays every game with key presses only, at Fire TV's page size.
 

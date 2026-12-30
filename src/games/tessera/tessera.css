@@ -1,16 +1,17 @@
 /* Tessera: tiles (.ts .tile, also in the how-to sheet as .ts-rules), phone
    (.ts-phone) and TV (.ts-table). Layout ported from the tile rummy repo's
-   play.css and table.css; the tile is Tessera's own: dark slate with a colored
-   enamel band, a bright numeral and a shape mark per color. Everything on a
+   play.css and table.css; the tile is Tessera's own: cream like the
+   Mahjong tiles, with a colored band, numeral and shape mark per color. Everything on a
    tile scales from --tw, which containers set. */
 
 .ts, .ts-rules {
   --tw: 44px;
-  --ts-violet: #b48dff;
-  --ts-coral: #ff7d6b;
-  --ts-teal: #36d1be;
-  --ts-saffron: #ffc23d;
-  --ts-slate: #2d313d;
+  --ts-violet: #6F48D0;
+  --ts-coral: #D63F33;
+  --ts-teal: #0C8577;
+  --ts-saffron: #B87200;
+  --ts-tile: #FFFDF8;
+  --ts-edge: #E6DCC6;
   --ts-pick: #7cc8ff;
 }
 
@@ -24,9 +25,9 @@
   height: var(--th);
   border-radius: calc(var(--tw) * 0.16);
   overflow: hidden;
-  background: var(--ts-slate);
+  background: var(--ts-tile);
   border: clamp(1.25px, calc(var(--tw) * 0.035), 2px) solid var(--ink);
-  box-shadow: inset 0 calc(var(--tw) * -0.06) 0 #1E2029, 0 calc(var(--tw) * 0.07) 0 var(--ink);
+  box-shadow: inset 0 calc(var(--tw) * -0.06) 0 var(--ts-edge), 0 calc(var(--tw) * 0.07) 0 var(--ink);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
@@ -52,7 +53,7 @@
 :is(.ts, .ts-rules) .c-teal { color: var(--ts-teal); }
 :is(.ts, .ts-rules) .c-saffron { color: var(--ts-saffron); }
 /* The wild (joker): a four-color mosaic with a star. */
-:is(.ts, .ts-rules) .tile.wild { color: #fffaf0; }
+:is(.ts, .ts-rules) .tile.wild { color: var(--ink); }
 :is(.ts, .ts-rules) .tile.wild::before { background: linear-gradient(90deg, var(--ts-violet) 0 25%, var(--ts-coral) 25% 50%, var(--ts-teal) 50% 75%, var(--ts-saffron) 75%); }
 :is(.ts, .ts-rules) .tile.wild .wild-face { width: 76%; height: auto; margin-top: calc(var(--tw) * 0.1); }
 
@@ -73,7 +74,7 @@
 
 .ts-rules .tile-guide, .ts-rules .combo-list { list-style: none; padding: 0; }
 .ts-rules .tile-guide li, .ts-rules .combo-list li { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; padding: 7px 10px; border-radius: 10px; background: rgba(255, 253, 248, 0.62); }
-.ts-rules .swatch { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: var(--ts-slate); }
+.ts-rules .swatch { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: var(--ts-tile); border: 1.25px solid var(--ink); }
 .ts-rules .swatch .mark { width: 14px; height: 14px; fill: currentColor; }
 
 /* ================================================================ phone */
@@ -93,14 +94,14 @@
 .ts-timer { font-weight: 900; font-size: 20px; font-variant-numeric: tabular-nums; padding: 4px 10px; border-radius: 8px; background: rgba(255, 253, 248, 0.6); }
 .ts-timer.low { background: var(--bad); color: #fff; }
 .ts-phone .pool-pill { display: flex; align-items: center; gap: 6px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.ts-phone .pool-pill i { width: 14px; height: 19px; border-radius: 3px; background: var(--ts-slate); box-shadow: inset 0 3px 0 var(--ts-teal), 2px -2px 0 -0.5px #4a5060; }
+.ts-phone .pool-pill i { width: 14px; height: 19px; border-radius: 3px; background: var(--ts-tile); box-shadow: inset 0 3px 0 var(--ts-teal), 0 0 0 1.5px var(--ink); }
 
 .ts-phone .others { display: flex; gap: 6px; overflow-x: auto; padding: 8px 10px 0; scrollbar-width: none; }
 .ts-phone .others:empty { display: none; }
 .ts-phone .others::-webkit-scrollbar { display: none; }
 .ts-phone .opp { flex: none; display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px; background: rgba(255, 253, 248, 0.64); font-size: 14px; font-weight: 700; white-space: nowrap; }
 .ts-phone .opp .n { font-variant-numeric: tabular-nums; color: var(--ink-dim); }
-.ts-phone .opp .n::before { content: ""; display: inline-block; width: 8px; height: 11px; margin-right: 4px; border-radius: 2px; background: var(--ts-slate); box-shadow: inset 0 2px 0 var(--ts-teal); vertical-align: -1px; }
+.ts-phone .opp .n::before { content: ""; display: inline-block; width: 8px; height: 11px; margin-right: 4px; border-radius: 2px; background: var(--ts-tile); box-shadow: inset 0 2px 0 var(--ts-teal), 0 0 0 1px var(--ink); vertical-align: -1px; }
 .ts-phone .opp.acting { box-shadow: inset 0 0 0 2px var(--accent); background: rgba(255, 207, 63, 0.18); }
 .ts-phone .opp.offline { opacity: 0.55; }
 .ts-phone .opp .tag { font-size: 11px; padding: 1px 6px; border-radius: 99px; background: rgba(41, 32, 54, 0.084); }
@@ -127,17 +128,17 @@
 .ts-phone .tile { touch-action: none; }
 .ts-phone .sets .tile { touch-action: pan-y; }
 .ts-phone .tile.mine { box-shadow: inset 0 0 0 1px rgba(41, 32, 54, 0.117), 0 0 0 2px var(--accent); }
-.ts-phone .tile.selected { overflow: visible; transform: translateY(-14%); box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--ts-pick), 0 4px 0 var(--ink); z-index: 2; }
+.ts-phone .tile.selected { overflow: visible; transform: translateY(-14%); box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--info), 0 4px 0 var(--ink); z-index: 2; }
 .ts-phone .tile.drag-src { opacity: 0.25; }
 .ts-phone .tile.lifted { overflow: visible; transform: translateY(-12%) scale(1.12); box-shadow: 0 0 0 3px var(--accent), 0 4px 0 var(--ink); transition: transform 0.12s ease-out; z-index: 2; }
 .ts-phone .tile.fresh { animation: ts-drawn 0.6s cubic-bezier(0.2, 1.4, 0.5, 1); }
 @keyframes ts-drawn { from { transform: translateY(-60%) scale(0.7); opacity: 0; } }
-.ts-phone .sets .tile.last { box-shadow: 0 0 0 2px var(--accent), inset 0 calc(var(--tw) * -0.06) 0 #171920; }
+.ts-phone .sets .tile.last { box-shadow: 0 0 0 2px var(--accent), inset 0 calc(var(--tw) * -0.06) 0 var(--ts-edge); }
 .ts-phone .tile.hole { opacity: 0.25; background: transparent; box-shadow: inset 0 0 0 2px rgba(41, 32, 54, 0.91); pointer-events: none; }
 .ts-phone .tile.hole::before { opacity: 0.4; }
 .ts-phone .tile.moved, .ts-phone .tile:has(.from-tag) { overflow: visible; }
 .ts-phone .tile .from-tag { position: absolute; top: -7px; right: -7px; min-width: 17px; height: 17px; padding: 0 4px; display: grid; place-items: center; border-radius: 9px; background: var(--ts-pick); color: #10202c; font-style: normal; font-size: 10px; font-weight: 800; line-height: 1; box-shadow: 0 2px 0 var(--ink); pointer-events: none; z-index: 1; }
-.ts-phone .set-tag { position: absolute; top: -9px; left: -5px; z-index: 1; min-width: 18px; height: 18px; padding: 0 5px; display: grid; place-items: center; border-radius: 9px; background: #4a4466; color: var(--ink); font-size: 11px; font-weight: 800; line-height: 1; pointer-events: none; }
+.ts-phone .set-tag { position: absolute; top: -9px; left: -5px; z-index: 1; min-width: 18px; height: 18px; padding: 0 5px; display: grid; place-items: center; border-radius: 9px; background: var(--ink); color: var(--paper); font-size: 11px; font-weight: 800; line-height: 1; pointer-events: none; }
 .ts-phone .bad-badge { position: absolute; bottom: -8px; right: -6px; z-index: 1; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: var(--bad); color: #fff; font-size: 12px; font-weight: 900; pointer-events: none; }
 .ts-phone .set.empty-slot { background: transparent; box-shadow: inset 0 0 0 2px rgba(41, 32, 54, 0.182); }
 .ts-phone .set.origin-hint { box-shadow: 0 0 0 3px var(--ts-pick); }
@@ -216,9 +217,9 @@
 .ts-table .pool { margin-top: auto; display: flex; align-items: center; gap: 2vh; font-size: 1.9vh; color: var(--ink-dim); }
 .ts-table .pool b { display: block; font-size: 4.4vh; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1; }
 .ts-table .pool-stack { position: relative; width: 4.4vh; height: 6vh; }
-.ts-table .pool-stack i { position: absolute; inset: 0; border-radius: 0.7vh; background: var(--ts-slate); box-shadow: inset 0 0.8vh 0 var(--ts-teal), inset 0 0 0 1px rgba(41, 32, 54, 0.13), 0 0.3vh 0 #0e0f14; }
-.ts-table .pool-stack i:nth-child(2) { transform: translate(0.5vh, -0.5vh); box-shadow: inset 0 0.8vh 0 var(--ts-coral), inset 0 0 0 1px rgba(41, 32, 54, 0.13), 0 0.3vh 0 #0e0f14; }
-.ts-table .pool-stack i:nth-child(3) { transform: translate(1vh, -1vh); box-shadow: inset 0 0.8vh 0 var(--ts-saffron), inset 0 0 0 1px rgba(41, 32, 54, 0.13), 0 0.3vh 0 #0e0f14; }
+.ts-table .pool-stack i { position: absolute; inset: 0; border-radius: 0.7vh; background: var(--ts-tile); box-shadow: inset 0 0.8vh 0 var(--ts-teal), 0 0 0 0.2vh var(--ink), 0 0.5vh 0 var(--ink); }
+.ts-table .pool-stack i:nth-child(2) { transform: translate(0.5vh, -0.5vh); box-shadow: inset 0 0.8vh 0 var(--ts-coral), 0 0 0 0.2vh var(--ink), 0 0.5vh 0 var(--ink); }
+.ts-table .pool-stack i:nth-child(3) { transform: translate(1vh, -1vh); box-shadow: inset 0 0.8vh 0 var(--ts-saffron), 0 0 0 0.2vh var(--ink), 0 0.5vh 0 var(--ink); }
 
 .ts-table .board { position: relative; min-width: 0; min-height: 0; padding: 1vh 0.6vw; overflow: hidden; display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 1.6vh; }
 .ts-table .board-head { display: flex; align-items: center; gap: 2vw; min-height: 7vh; }
@@ -237,7 +238,7 @@
 
 .ts-table .board-inner { --tw: 60px; min-height: 0; height: 100%; padding-top: 1.2vh; display: flex; flex-wrap: wrap; align-content: flex-start; align-items: flex-start; gap: calc(var(--tw) * 0.32) calc(var(--tw) * 0.36); }
 .ts-table .board-inner .set { position: relative; }
-.ts-table .board-inner .tile.last { box-shadow: 0 0 0 calc(var(--tw) * 0.07) var(--accent), inset 0 calc(var(--tw) * -0.06) 0 #171920; }
+.ts-table .board-inner .tile.last { box-shadow: 0 0 0 calc(var(--tw) * 0.07) var(--accent), inset 0 calc(var(--tw) * -0.06) 0 var(--ts-edge); }
 .ts-table .set-owner { position: absolute; left: calc(var(--tw) * 0.12); top: calc(var(--tw) * -0.3); z-index: 1; max-width: calc(100% - var(--tw) * 0.24); padding: 0.1em 0.6em; border-radius: 99px; background: var(--accent); color: var(--ink); font-size: max(11px, calc(var(--tw) * 0.24)); font-weight: 800; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 .ts-table .board-empty { margin: auto; align-self: center; width: 100%; text-align: center; font-size: 3.4vh; color: var(--ink-dim); }
 .ts-table .set.changed { animation: ts-set-flash 1.4s ease-out; }

@@ -217,7 +217,7 @@ The rummikub repo already ships as "Tile Rummy", but its cream tiles with colore
 2. **Cobble** (laying runs like cobblestones; playful)
 3. **Runestack** (runs + stacks; a bit more "game-y")
 
-**Placeholder: Tessera.** Original tile design for it: dark slate tiles with a colored enamel band, four non-traditional colors (teal, coral, saffron, violet) each with its own shape mark (circle, triangle, square, diamond) so colors are distinguishable without color vision; jokers become a "wild" mosaic tile. It ports last, so there is time to change the name.
+**Placeholder: Tessera.** Original tile design for it: cream tiles (matching Mahjong and the app theme; dark slate until Dec 2026) with a colored band, four non-traditional colors (teal, coral, saffron, violet) each with its own shape mark (circle, triangle, square, diamond) so colors are distinguishable without color vision; jokers become a "wild" mosaic tile. It ports last, so there is time to change the name.
 
 Traditional games keep their names; their cards and tiles are CSS/SVG drawn and get a shared Game Night card back.
 
