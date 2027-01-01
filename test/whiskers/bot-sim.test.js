@@ -16,7 +16,7 @@ test(`${MATCHES} bot matches end with every card accounted for`, () => {
   let reshuffles = 0;
   for (let g = 0; g < MATCHES; g++) {
     const rng = seededRng(500 + g);
-    const n = 2 + (g % 7);
+    const n = 2 + (g % 11);
     let s = createGame();
     for (let i = 1; i <= n; i++) s = addPlayer(s, { id: `b${i}`, name: `B${i}`, bot: 'normal' });
     if (g % 3 === 1) s = setSetting(s, 'stacking', true);

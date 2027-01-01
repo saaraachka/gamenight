@@ -69,6 +69,7 @@ export function createPhoneView(root, ctx) {
   const iAmDef = () => S?.defender === S?.you;
   const uncovered = () => (S?.table || []).map((x, i) => (x.d ? -1 : i)).filter((i) => i >= 0);
   /** The one hint kept on purpose: cards you could throw in right now. */
+  const sitting = () => !!S?.bigTable && !S.attackers.includes(S.you);
   const throwable = () => (S?.table?.length && !iAmDef() ? legal().attack : []);
   const canTransferNow = () => !!(S?.settings.transfer && iAmDef() && !S.taking && S.table.length && !S.table.some((x) => x.d));
   function canSelect() {
@@ -169,14 +170,17 @@ export function createPhoneView(root, ctx) {
       else { title = 'Waiting'; sub = `${nameOf(S.attacker)} is about to lead`; }
     } else if (p.kind === 'defend') {
       if (iAmDef()) { title = 'Your defense'; sub = canTransferNow() ? 'Beat each card, transfer, or take' : 'Beat each card, or take them'; }
+      else if (sitting()) { title = `${D} is defending`; sub = 'You sit this one out'; }
       else { title = `${D} is defending`; sub = throwable().length ? 'Highlighted cards can be thrown in' : 'Nothing of yours matches the table'; }
     } else if (p.kind === 'throw') {
       if (iAmDef()) { title = 'All covered'; sub = 'Waiting for everyone to tap Done'; }
       else if (L.canDone) { title = 'All covered'; sub = throwable().length ? 'Throw in a highlighted card, or tap Done' : 'Tap Done when you have nothing to add'; }
+      else if (sitting()) { title = 'All covered'; sub = 'You sit this one out'; }
       else { title = 'All covered'; sub = "You're done · waiting on the others"; }
     } else {
       if (iAmDef()) { title = "You're taking"; sub = 'The others can add more before you pick up'; }
       else if (L.canDone) { title = `${D} is taking`; sub = throwable().length ? 'Add a highlighted card, or tap Done' : 'Tap Done when you have nothing to add'; }
+      else if (sitting()) { title = `${D} is taking`; sub = 'You sit this one out'; }
       else { title = `${D} is taking`; sub = "You're done · waiting on the others"; }
     }
     $('turn').textContent = title;

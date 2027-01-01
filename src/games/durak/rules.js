@@ -9,7 +9,7 @@ import {
 import { chooseBotAction } from './bot.js';
 import { tableCues, phoneCues, mustAct } from './cues.js';
 
-const CARD_RE = /^\d{1,2}[SCDH]$/;
+const CARD_RE = /^\d{1,2}[SCDH]2?$/;
 const ACTIONS = new Set(['attack', 'defend', 'transfer', 'take', 'done']);
 
 export default {
@@ -22,7 +22,7 @@ export default {
   botNames: ['Robo Ivan', 'Robo Olga', 'Robo Misha', 'Robo Katya', 'Robo Pasha', 'Robo Sveta'],
   options: [
     { key: 'transfer', label: 'Perevodnoy', help: 'The defender can pass the attack on with a card of the same rank.', choices: [[false, 'Off'], [true, 'On']], default: false },
-    { key: 'fullDeck', label: 'Deck', help: '36 cards (6 to ace) is classic; the full deck adds 2 to 5.', choices: [[false, '36 cards'], [true, 'Full 52']], default: false },
+    { key: 'fullDeck', label: 'Deck', help: '36 cards (6 to ace) is classic; the full deck adds 2 to 5. With 7 or more players, two of them are shuffled together.', choices: [[false, '36 cards'], [true, 'Full 52']], default: false },
     { key: 'timer', label: 'Timer', help: 'Time to lead, defend or throw in. Runs out: you lead your lowest card, take, or pass.', choices: [[0, 'Off'], [15, '15s'], [30, '30s'], [60, '1 min']], default: 0, live: true },
   ],
 

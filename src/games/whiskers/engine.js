@@ -18,8 +18,10 @@ import {
 } from './cards.js';
 
 export const MIN_PLAYERS = 2;
-export const MAX_PLAYERS = 8;
+export const MAX_PLAYERS = 12;
 export const HAND_SIZE = 7;
+/** With nine or more, five cards each: the one deck goes round and rounds stay quick. */
+export const handSize = (players) => (players > 8 ? 5 : HAND_SIZE);
 export const TIMER_OPTIONS = [0, 15, 30, 60];
 export const TARGET_OPTIONS = [100, 200, 500];
 export const CATCH_PENALTY = 2;
@@ -104,7 +106,7 @@ function dealRound(s, rng) {
   s.dealer = s.order[(s.roundNumber - 1 + (s.matchNumber - 1)) % s.order.length];
   s.seed = Math.floor(rng() * 2 ** 31);
   const deck = shuffle(makeDeck(), rng);
-  s.hands = Object.fromEntries(s.order.map((p) => [p, deck.splice(0, HAND_SIZE)]));
+  s.hands = Object.fromEntries(s.order.map((p) => [p, deck.splice(0, handSize(s.order.length))]));
   // Turn up the first card. Anything but a number goes back into the pile
   // somewhere random, and the next card is turned up instead.
   let first = deck.pop();

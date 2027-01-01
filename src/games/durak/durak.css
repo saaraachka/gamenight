@@ -180,3 +180,18 @@
 .dk-phone .mu-side b { font-size: 18px; line-height: 1.15; }
 .dk-phone .mu-side.me { background: var(--yellow-soft); box-shadow: none; }
 @media (max-height: 700px) { .dk-phone .mu-side .mu-cat { width: 36px; height: 36px; } }
+
+/* Big tables: up to ten people wait down the side, and twelve finish. */
+.dk-table .side-seats.compact { gap: 0.9vh; }
+.dk-table .side-seats.compact .side-seat { padding: 0.7vh 1.4vh; gap: 0; }
+.dk-table .side-seats.compact .side-seat .name { font-size: 2.3vh; }
+.dk-table .side-seats.compact .side-seat .seat-cat { width: 4vh; height: 4vh; }
+.dk-table .side-seats.compact .side-seat .meta { font-size: 1.6vh; }
+.dk-table .side-seats.compact .fan { display: none; }
+body.tv .dk-tv-over.crowd .go-mood .mood-cat { width: 8vh; height: 8vh; }
+body.tv .dk-tv-over.crowd .go-mood { gap: 0.6vh; }
+.dk-tv-over.crowd .overlay-card { padding: 2vh 4vw; }
+.dk-tv-over.crowd .overlay-card h2 { font-size: 4vh; }
+.dk-tv-over.crowd .overlay-card p { margin: 0.4vh 0 0.8vh; font-size: 1.9vh; }
+.dk-tv-over.crowd .scores { font-size: 2vh; }
+.dk-tv-over.crowd .scores td { padding: 0.45vh 1vh; }

@@ -13,6 +13,8 @@ export function howTo(settings = {}) {
     <h3>The goal</h3>
     <p>Be the first to play all your cards. Whoever goes out scores the cards left in everyone else’s hands. First to <b>${T}</b> points wins the match.</p>
 
+    <p>Everyone is dealt 7 cards, or 5 when nine or more are playing.</p>
+
     <h3>The cards</h3>
     <p>Four colours, each with its own emblem: ${colorChip('P')} ${colorChip('F')} ${colorChip('Y')} ${colorChip('M')}. Each has numbers 0 to 9 and three action cards:</p>
     <ul class="combo-list">

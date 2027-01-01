@@ -19,6 +19,9 @@ export function howTo(settings = {}) {
       <li>An attack is never more than 6 cards, and never more cards than the defender is holding.</li>
     </ul>
 
+    <h3>Big tables (7 to 12 players)</h3>
+    <p>Two decks are shuffled together, and only the two players <b>either side of the defender</b> attack and throw in. Everyone else sits that bout out. Two identical cards don't beat each other.</p>
+
     <h3>Taking</h3>
     <p>If the defender can't, or won't, beat everything, they <b>take</b> every card on the table into their hand. The others may still throw in matching ranks as they pick up. Taking means losing your turn to attack: the player after you attacks next.</p>
     <p>If every card is beaten, those cards are discarded and the defender attacks next.</p>

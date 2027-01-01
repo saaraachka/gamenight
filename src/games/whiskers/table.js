@@ -115,6 +115,7 @@ export function createTableView(root, ctx) {
     });
     setHtml($('seats'), html.join(''));
     $('seats').style.setProperty('--n', V.order.length);
+    root.classList.toggle('crowd', V.order.length > 8);
   }
 
   function renderSide() {

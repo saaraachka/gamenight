@@ -17,7 +17,7 @@ export default {
   id: 'whiskers',
   name: 'Whiskers',
   blurb: 'Match the colour or the symbol, shed your cards, and meow at one.',
-  players: { min: MIN_PLAYERS, max: MAX_PLAYERS, best: '3–6' },
+  players: { min: MIN_PLAYERS, max: MAX_PLAYERS, best: '3–8' },
   theme: { felt: '#2c2142', icon: '🐾' },
   botNames: ['Robo Mittens', 'Robo Biscuit', 'Robo Pickles', 'Robo Socks', 'Robo Noodle', 'Robo Pepper', 'Robo Tofu', 'Robo Waffles'],
   options: [

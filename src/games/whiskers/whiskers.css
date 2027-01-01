@@ -220,3 +220,30 @@
 .wk-rules .combo-list { list-style: none; padding: 0; display: grid; gap: 6px; }
 .wk-rules .combo-list li { display: block; padding: 8px 10px; border-radius: 10px; background: rgba(255, 253, 248, 0.62); }
 .wk-rules .wk-chip { font-size: 0.85em; }
+
+/* Nine to twelve players on the TV. */
+.wk-table.crowd .seats { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.8vh 0.8vw; }
+.wk-table.crowd .seat { padding: 0.6vh 1vh; gap: 0.8vh; }
+.wk-table.crowd .seat .seat-cat { width: 5vh; height: 5vh; }
+.wk-table.crowd .seat .name { font-size: 2.2vh; }
+.wk-table.crowd .seat .who { gap: 0.2vh; }
+.wk-table.crowd .seat .meta { font-size: 1.6vh; min-height: 2.8vh; gap: 0.6vh; }
+.wk-table.crowd .seat .wk-fan { display: none; }
+.wk-table.crowd .tag { font-size: 1.5vh; padding: 0.2vh 0.8vh; }
+.wk-table.crowd .scoreboard h3 { margin-bottom: 0.6vh; }
+.wk-table.crowd .scoreboard ol { gap: 0.5vh; }
+.wk-table.crowd .scoreboard li { font-size: 2.1vh; gap: 0.2vh 1vh; }
+.wk-table.crowd .scoreboard li .bar { height: 0.6vh; }
+.wk-table.crowd .overlay-card { padding: 1.4vh 3vw; }
+.wk-table.crowd .overlay-card h2 { font-size: 3.4vh; }
+.wk-table.crowd .overlay-card p { font-size: 1.9vh; margin: 0.3vh 0 0.6vh; }
+.wk-table.crowd .overlay-card p.small { font-size: 1.6vh; margin: 0.5vh 0 0; }
+.wk-table.crowd .go-icon { margin-bottom: 0.4vh; }
+.wk-table.crowd .go-icon .wk-card.big { --cw: 6vh; }
+.wk-table.crowd .champ-cat { width: 10vh; height: 10vh; }
+.wk-table.crowd .champ-cat .champ-face { inset: 0; }
+.wk-table.crowd .scores { font-size: 2vh; }
+.wk-table.crowd .scores th { padding: 0.2vh 1vh; font-size: 1.5vh; }
+.wk-table.crowd .scores td { padding: 0.35vh 1vh; }
+.wk-table.crowd .scores .row-cat { width: 3.6vh; height: 3.6vh; }
+.wk-table.crowd .scores td.hand .wk-card.mini { --cw: 2.3vh; margin: 0 0.1vh; }

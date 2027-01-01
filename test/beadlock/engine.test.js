@@ -14,7 +14,7 @@ const move = (s, board, x = {}) => ({ type: 'board', board, level: s.level, puzz
 const ok = (r) => { assert.ok(r.ok, r.error); return r.state; };
 
 test('one to eight players, and no bots', () => {
-  assert.deepEqual([beadlock.players.min, beadlock.players.max, beadlock.players.bots], [1, 8, false]);
+  assert.deepEqual([beadlock.players.min, beadlock.players.max, beadlock.players.bots], [1, 12, false]);
   assert.equal(beadlock.bot, undefined);
 });
 

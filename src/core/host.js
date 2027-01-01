@@ -162,7 +162,9 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
       return changed ? commit() : broadcastSoon(0);
     }
     if (R.phase !== 'lobby') return reject(dev, 'This game has already started. Ask the host to go back to the lobby so you can join.');
-    if (R.players.length >= plugin().players.max) return reject(dev, `The room is full (${plugin().players.max} players for ${plugin().name}).`);
+    // Until a game is picked, the room takes as many as the biggest game does.
+    const cap = R.chosen === null ? Math.max(...registry.list().map((g) => g.players.max)) : plugin().players.max;
+    if (R.players.length >= cap) return reject(dev, R.chosen === null ? `The room is full (${cap} players).` : `The room is full (${cap} players for ${plugin().name}).`);
     R.keys[dev] = m.key;
     const seat2 = { id: `p${++R.nextPid}`, name, dev, bot: null };
     seat2.cat = freeCat(cleanCat(m.cat), seat2);

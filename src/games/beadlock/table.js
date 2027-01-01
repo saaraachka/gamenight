@@ -49,6 +49,7 @@ export function createTableView(root, ctx) {
       const tag = r?.place ? `<span class="tag done">${ordinal(r.place)} · ${fmtTime(r.ms)}</span>` : r ? `<span class="tag">${outText(r)}</span>` : `<b class="n">${p.filled}/${V.total}</b>`;
       return `<div class="seat${r?.place === 1 ? ' champ' : ''}${r && !r.place ? ' out' : ''}${off}">${cat(p.id, 'seat-cat')}<div class="who"><div class="name"><span>${escapeHtml(p.name)}</span>${tag}</div><span class="bar"><i style="width:${Math.round((p.filled / V.total) * 100)}%"></i></span></div></div>`;
     }).join(''));
+    root.classList.toggle('crowd', V.players.length > 8);
     const showing = V.phase === 'over' && Date.now() >= holdUntil;
     $('over').hidden = !showing;
     if (!showing) return;
@@ -57,7 +58,7 @@ export function createTableView(root, ctx) {
     const L = levelById(V.level.id);
     const rank = (p) => (p.result?.place || 100) * 100 - p.filled;
     setHtml($('goRows'), V.players.slice().sort((a, b) => rank(a) - rank(b)).map((p) => `<div class="go-one${p.result?.place === 1 ? ' won' : ''}">${boardSvg(lettersOf(L, p.board), { loose: p.result?.place ? LETTERS : L.loose, label: `${p.name}’s board` })}<div class="go-name">${cat(p.id, 'row-cat')}<b>${escapeHtml(p.name)}</b><span>${p.result?.place ? `${ordinal(p.result.place)} · ${fmtTime(p.result.ms)}` : `${p.filled}/${V.total}`}</span></div></div>`).join(''));
-    $('goRows').style.setProperty('--n', Math.min(4, V.players.length));
+    $('goRows').style.setProperty('--n', V.players.length > 8 ? 6 : Math.min(4, V.players.length));
   }
   function renderClock() {
     const el = $('clock'); const c = meta.clock;

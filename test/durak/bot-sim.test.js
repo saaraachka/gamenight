@@ -18,13 +18,13 @@ test(`${GAMES} bot games end with every card accounted for`, () => {
   const stats = { draws: 0, transfers: 0, takes: 0, timeouts: 0 };
   for (let g = 0; g < GAMES; g++) {
     const rng = seededRng(1000 + g);
-    const n = 2 + (g % 5);
+    const n = 2 + (g % 11);
     let s = createGame();
     for (let i = 1; i <= n; i++) s = addPlayer(s, { id: `b${i}`, name: `B${i}`, bot: 'normal' });
     s = setSetting(s, 'transfer', g % 2 === 0);
     s = setSetting(s, 'fullDeck', g % 3 === 0);
     s = startGame(s, rng).state;
-    const total = makeDeck(s.settings.fullDeck).length;
+    const total = makeDeck(s.settings.fullDeck, n > 6 ? 2 : 1).length;
     let steps = 0;
     while (s.phase === 'playing') {
       assert.ok(++steps < 5000, `game ${g} did not end`);

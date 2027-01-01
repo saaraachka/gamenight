@@ -14,7 +14,10 @@
 import { makeDeck, shuffle, rankOf, suitOf, beats, cardValue, cardLabel } from './cards.js';
 
 export const MIN_PLAYERS = 2;
-export const MAX_PLAYERS = 6;
+export const MAX_PLAYERS = 12;
+/** More than this many players is a big table: two decks, and only the
+ *  defender's neighbours attack, so a bout never waits on ten people. */
+export const BIG_TABLE = 6;
 export const HAND_SIZE = 6;
 export const MAX_ATTACK = 6;
 export const TIMER_OPTIONS = [0, 15, 30, 60]; // seconds per step; 0 = off
@@ -102,7 +105,7 @@ export function startGame(state, rng = Math.random) {
   s.hands = Object.fromEntries(s.order.map((p) => [p, []]));
   // The deck is a stack: deck[0] is the bottom card, turned face up as the
   // trump, and cards are drawn from the end, so the trump card goes last.
-  s.deck = shuffle(makeDeck(s.settings.fullDeck), rng);
+  s.deck = shuffle(makeDeck(s.settings.fullDeck, s.order.length > BIG_TABLE ? 2 : 1), rng);
   for (let i = 0; i < HAND_SIZE; i++) for (const p of s.order) if (s.deck.length) s.hands[p].push(s.deck.pop());
   if (s.deck.length) {
     s.trumpCard = s.deck[0];
@@ -174,7 +177,8 @@ const tableRanks = (s) => new Set(s.table.flatMap((x) => [x.a, x.d]).filter(Bool
 
 /** Everyone who may add cards to this bout: in the game, not defending, holding cards. */
 export function attackersOf(s) {
-  return s.order.filter((p) => p !== s.defender && !s.out.includes(p) && s.hands[p].length > 0);
+  const may = s.order.length > BIG_TABLE ? [s.attacker, nextIn(s, s.defender)] : s.order;
+  return s.order.filter((p) => may.includes(p) && p !== s.defender && !s.out.includes(p) && s.hands[p].length > 0);
 }
 
 /** Is there room for one more attack card right now? */
@@ -189,7 +193,7 @@ export function attackOptions(s, pid) {
   if (s.phase !== 'playing' || pid === s.defender || s.out.includes(pid)) return [];
   const hand = s.hands[pid] || [];
   if (s.table.length === 0) return pid === s.attacker ? hand.slice() : [];
-  if (!roomForMore(s)) return [];
+  if (!roomForMore(s) || !attackersOf(s).includes(pid)) return [];
   const ranks = tableRanks(s);
   return hand.filter((c) => ranks.has(rankOf(c)));
 }
@@ -266,6 +270,7 @@ export function act(state, pid, action) {
       if (!has(c)) return fail(state, "That card isn't in your hand.");
       if (pid === s.defender) return fail(state, "You're defending this bout.");
       if (s.table.length === 0 && pid !== s.attacker) return fail(state, `Wait for ${name(s.attacker)} to lead.`);
+      if (s.table.length > 0 && !attackersOf(s).includes(pid)) return fail(state, `Only the players on either side of ${name(s.defender)} can throw in.`);
       if (s.table.length > 0 && !tableRanks(s).has(rankOf(c))) return fail(state, 'You can only throw in a rank that is already on the table.');
       if (s.table.length >= s.limit) return fail(state, `No more cards this bout (limit ${s.limit}).`);
       if (!s.taking && unbeatenCount(s) >= s.hands[s.defender].length) return fail(state, `${name(s.defender)} has no cards left to cover another one.`);
@@ -321,6 +326,7 @@ export function act(state, pid, action) {
     case 'done': {
       if (pid === s.defender) return fail(state, "You're defending.");
       if (!s.table.length) return fail(state, 'Lead a card first.');
+      if (!attackersOf(s).includes(pid)) return fail(state, "You're sitting this bout out.");
       if (!s.taking && !allBeaten(s)) return fail(state, `Wait until ${name(s.defender)} has beaten everything.`);
       s.done[pid] = true;
       s.lastEvent = { type: 'done', pid };
@@ -456,6 +462,8 @@ export function publicView(s) {
     taking: s.taking,
     done: Object.keys(s.done).filter((k) => s.done[k]),
     limit: s.limit,
+    attackers: attackersOf(s), // who may throw in this bout
+    bigTable: s.order.length > BIG_TABLE,
     deckCount: s.deck.length,
     trump: s.trump,
     trumpCard: s.trumpCard,

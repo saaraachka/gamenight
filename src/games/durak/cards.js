@@ -7,20 +7,21 @@ export const SUIT_SYMBOL = { S: '♠', C: '♣', D: '♦', H: '♥' };
 export const SUIT_NAME = { S: 'spades', C: 'clubs', D: 'diamonds', H: 'hearts' };
 export const RED = new Set(['D', 'H']);
 
-export const rankOf = (c) => Number(c.slice(0, -1));
-export const suitOf = (c) => c.slice(-1);
+// The second deck at a big table marks its cards with a trailing 2: "6H2".
+export const rankOf = (c) => parseInt(c, 10);
+export const suitOf = (c) => (c.endsWith('2') ? c.slice(-2, -1) : c.slice(-1));
 
 export function rankLabel(r) {
   return { 11: 'J', 12: 'Q', 13: 'K', 14: 'A' }[r] || String(r);
 }
 export const cardLabel = (c) => `${rankLabel(rankOf(c))}${SUIT_SYMBOL[suitOf(c)]}`;
 
-/** 36 cards (6 through ace), or the full 52 (2 through ace). */
-export function makeDeck(full = false) {
+/** 36 cards (6 through ace), or the full 52 (2 through ace). `decks: 2` shuffles two together. */
+export function makeDeck(full = false, decks = 1) {
   const low = full ? 2 : 6;
   const deck = [];
   for (const s of SUITS) for (let r = low; r <= 14; r++) deck.push(`${r}${s}`);
-  return deck;
+  return decks === 2 ? deck.concat(deck.map((c) => `${c}2`)) : deck;
 }
 
 export function shuffle(arr, rng = Math.random) {

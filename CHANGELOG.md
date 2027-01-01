@@ -4,6 +4,7 @@ Newest first. Each entry is one commit or a small group of them.
 
 ## Unreleased
 
+- Big tables: Durak, Whiskers and Beadlock take up to 12. Durak shuffles in a second deck from 7 players, and only the defender's two neighbours attack. Whiskers deals 5 cards each from 9 players. A room takes everyone until a game is picked.
 - Every game has its own picture showing how it plays, instead of a cat: a beaten attack and a shield (Durak), the 2 with a crown (Big Two), a broom over the coins (Scopa), a run and its 40 (Scala 40), and tiles, dominoes, cards and beads for the rest. On the home grid, each game's page and the TV lobby; cats are now only the players. The pictures are vectors in `src/core/ui/game-art.js`.
 
 - Beadlock, a bead puzzle for 1–8: twelve pieces of joined beads fill a 5 × 11 board exactly. 50 challenges (Starter, Medium, Hard, Expert, Shapes) with the open space always one block on one side, so no gap gives a missing piece away, plus free play on the empty board. Alone you can pick any puzzle, and hints use a solver that also knows when something has to come out first. With friends it's a race on the same puzzle: everyone sees how many beads the others have down, never where; the race ends when everyone's done or at the first solve, with optional hints and a timer.

@@ -7,7 +7,7 @@
 import { N, LETTERS, PIECES, cellsAt } from './pieces.js';
 import { LEVELS, FREE, levelById } from './levels.js';
 
-export const MAX_PLAYERS = 8;
+export const MAX_PLAYERS = 12;
 const EMPTY = () => new Array(12).fill(null);
 
 export function startPuzzle({ players, settings, prev = null, rng = Math.random, now = Date.now() }) {

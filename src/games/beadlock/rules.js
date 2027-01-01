@@ -11,7 +11,7 @@ export default {
   id: 'beadlock',
   name: 'Beadlock',
   blurb: 'Fit the bead pieces together until every socket is full. Relax with it alone, or race your friends on the same puzzle.',
-  players: { min: 1, max: MAX_PLAYERS, best: '1–6', bots: false },
+  players: { min: 1, max: MAX_PLAYERS, best: '1–12', bots: false },
   theme: { felt: '#3b2142' },
   options: [
     { key: 'mode', label: 'Board', help: 'Challenge starts with some pieces locked in. Free play is the empty board and all twelve pieces.', choices: [['challenge', 'Challenge'], ['free', 'Free play']], default: 'challenge' },

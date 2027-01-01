@@ -60,7 +60,7 @@ export function createTableView(root, ctx) {
     renderSeats();
     renderFelt();
     renderStatus();
-    $('rules').textContent = `${V.settings.transfer ? 'Perevodnoy' : 'Podkidnoy'} · ${V.settings.fullDeck ? '52' : '36'} cards`;
+    $('rules').textContent = `${V.settings.transfer ? 'Perevodnoy' : 'Podkidnoy'} · ${V.bigTable ? '2 × ' : ''}${V.settings.fullDeck ? '52' : '36'} cards`;
     renderOver();
     announce(prev);
   }
@@ -103,6 +103,7 @@ export function createTableView(root, ctx) {
       const pid = V.order[(start + k) % n];
       if (pid !== V.attacker && pid !== V.defender) others.push(pid);
     }
+    $('side').classList.toggle('compact', others.length > 4);
     setHtml($('side'), others.length
       ? '<h4>Around the table</h4>' + others.map((pid) => {
         const s = seat(pid);
@@ -159,7 +160,7 @@ export function createTableView(root, ctx) {
     if (V.phase === 'over') s = 'Game over';
     else if (!p) s = '';
     else if (p.kind === 'lead') s = `${A} leads the attack on ${D}`;
-    else if (p.kind === 'defend') s = `${D} is defending · others can throw in matching ranks`;
+    else if (p.kind === 'defend') s = `${D} is defending · ${V.bigTable ? 'the players either side' : 'others'} can throw in matching ranks`;
     else if (p.kind === 'throw') s = `All covered · waiting for ${list(p.actors)} to throw in or tap Done`;
     else s = `${D} is taking · waiting for ${list(p.actors)} to add extras or tap Done`;
     setHtml($('status'), s);
@@ -187,6 +188,7 @@ export function createTableView(root, ctx) {
     const losses = (pid) => V.players.find((p) => p.id === pid)?.losses ?? 0;
     const rows = V.out.map((pid, i) => `<tr><td>${ordinal(i + 1)}</td><td>${escapeHtml(nameOf(pid))}</td><td>${losses(pid)}</td></tr>`);
     if (durak) rows.push(`<tr class="durak"><td>Durak</td><td>${escapeHtml(nameOf(durak))}</td><td>${losses(durak)}</td></tr>`);
+    $('over').classList.toggle('crowd', rows.length > 6);
     setHtml($('goRows'), rows.join(''));
   }
 
