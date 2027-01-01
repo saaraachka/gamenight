@@ -23,6 +23,7 @@ export async function createClient({ code, role = 'player', net, me, keys, timer
   const S = {
     status: 'connecting', // connecting | waiting | joined | rejected | not-found | closed
     reason: '',
+    hold: null, // {reason, seats, fresh}: the host can't seat us yet, or asks who we are
     room: null,
     priv: null,
     clock: null,
@@ -69,10 +70,11 @@ export async function createClient({ code, role = 'player', net, me, keys, timer
   const seated = () => !!S.room?.players?.some((p) => p.dev === me.dev);
 
   let helloTimer = null;
+  let claim = null; // {claim: pid} or {fresh: true}, once the player answered
   function hello() {
     timers.clearTimeout(helloTimer);
     if (role !== 'player' || S.status === 'rejected' || S.status === 'closed') return;
-    bus.send({ t: 'hello', dev: me.dev, name, cat: me.cat || 0, key: keys.publicJwk });
+    bus.send({ t: 'hello', dev: me.dev, name, cat: me.cat || 0, key: keys.publicJwk, ...claim });
     // Repeat until the host has us (it may be reloading, or busy).
     helloTimer = timers.setTimeout(() => !seated() && hello(), HELLO_RETRY_MS);
   }
@@ -127,7 +129,15 @@ export async function createClient({ code, role = 'player', net, me, keys, timer
     if (!m || typeof m !== 'object') return;
     if (m.to && m.to !== me.dev) return;
     if (m.t === 'state') return onState(m);
-    if (m.t === 'reject') {
+    if (m.t === 'hold') {
+      if (seated()) return;
+      const seats = (Array.isArray(m.seats) ? m.seats : []).slice(0, 20);
+      // The seat we asked for went to someone else: ask again.
+      if (claim?.claim && !seats.some((p) => p.id === claim.claim)) claim = null;
+      S.hold = { reason: String(m.reason || ''), seats, fresh: !!m.fresh };
+      S.status = 'waiting';
+      emit();
+    } else if (m.t === 'reject') {
       S.status = 'rejected';
       S.reason = String(m.reason || 'The host turned you away.');
       emit();
@@ -172,6 +182,7 @@ export async function createClient({ code, role = 'player', net, me, keys, timer
       S.status = 'waiting';
       hello();
     }
+    if (seated()) { S.hold = null; claim = null; }
     pending = 0;
     emit(prev);
   }
@@ -223,6 +234,7 @@ export async function createClient({ code, role = 'player', net, me, keys, timer
       code,
       status: S.status,
       reason: S.reason,
+      hold: S.hold,
       net: S.net,
       room,
       you: youSeat?.id ?? null,
@@ -270,6 +282,11 @@ export async function createClient({ code, role = 'player', net, me, keys, timer
         await new Promise((r) => timers.setTimeout(r, 250));
       }
       api.close();
+    },
+    /** "That's me": take over a seat whose phone is gone; no pid = join as someone new. */
+    claimSeat(pid) {
+      claim = pid ? { claim: pid } : { fresh: true };
+      hello();
     },
     resync() {
       bus.send({ t: 'sync' });

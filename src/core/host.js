@@ -6,7 +6,7 @@
 // DOM-free: everything environmental (network, storage, timers, randomness) is
 // injected, so whole games run in Node tests.
 
-import { addGame, newNight, nightView } from './night.js';
+import { addGame, movePerson, newNight, nightView } from './night.js';
 import { createKeyring, seal, open, isPublicJwk, keyId } from './seal.js';
 import { cleanName, cleanCat, randomCat } from './ids.js';
 import { OFFLINE_GRACE_MS, SAVE_EVERY_MS } from './config.js';
@@ -96,6 +96,8 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
 
   const bus = net.openBus({ code, meta: { pk: `host:${me.dev}`, role: 'host', dev: me.dev, name: R.hostName } });
   let online = new Set(); // devices present on the channel
+  let sawPresence = false; // until then nobody can be called away
+  const heldTold = new Set(); // devices the host was told are waiting to get in
   let tvCount = 0;
   let netStatus = 'connecting';
 
@@ -106,6 +108,7 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
   });
   bus.on('presence', (list) => {
     online = new Set(list.filter((m) => m.role === 'player' || m.role === 'host').map((m) => m.dev));
+    sawPresence = true;
     tvCount = list.filter((m) => m.role === 'tv').length;
     emitChange();
     tick();
@@ -137,6 +140,48 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
     bus.send({ t: 'reject', to: dev, reason });
   }
 
+  // -- coming back. A phone that reopens the room is the same device and just
+  // gets its seat. But a phone can lose its identity (cleared browser, private
+  // tab, Safari vs. the Home Screen app, a borrowed phone): it may take over a
+  // seat whose own phone is gone, by name or by picking itself from a list.
+
+  const sameName = (a, b) => cleanName(a).toLowerCase() === cleanName(b).toLowerCase();
+  const awaySeats = () => (sawPresence ? R.players.filter((p) => p.dev && !p.bot && p.dev !== me.dev && !online.has(p.dev)) : []);
+
+  function takeSeat(seat, dev, m) {
+    const old = seat.dev;
+    delete R.keys[old];
+    delete R.nonces[old];
+    seat.dev = dev;
+    R.keys[dev] = m.key;
+    R.night = movePerson(R.night, old, dev);
+    welcomeBack(seat);
+    ev.emit('back', seat.name);
+    commit();
+  }
+  function welcomeBack(seat) {
+    delete seat.standIn;
+    if (R.gs && plugin().back) R.gs = plugin().back(R.gs, seat.id);
+  }
+  function addSeat(dev, name, m) {
+    R.keys[dev] = m.key;
+    const seat = { id: `p${++R.nextPid}`, name, dev, bot: null };
+    seat.cat = freeCat(cleanCat(m.cat), seat);
+    R.players.push(seat);
+    // Their seat is long gone, but tonight's points are still under their name.
+    const was = Object.entries(R.night?.people || {}).find(([d, p]) => d !== dev && sameName(p.name, name) && !R.players.some((x) => x.dev === d));
+    if (was) R.night = movePerson(R.night, was[0], dev);
+    return seat;
+  }
+  /** Not in yet, but not turned away either: the phone keeps asking. */
+  function hold(dev, name, reason, { seats = [], fresh = false } = {}) {
+    bus.send({ t: 'hold', to: dev, reason, fresh, seats: seats.map((p) => ({ id: p.id, name: p.name, cat: cleanCat(p.cat) })) });
+    if (!seats.length && !heldTold.has(dev)) {
+      heldTold.add(dev);
+      ev.emit('held', name);
+    }
+  }
+
   function onHello(m) {
     const dev = typeof m.dev === 'string' ? m.dev.slice(0, 40) : '';
     if (!dev || dev === me.dev || !isPublicJwk(m.key)) return;
@@ -157,19 +202,34 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
         changed = true;
       }
       if (seat.standIn) {
-        delete seat.standIn; // they're back: hand the seat back from the bot
+        welcomeBack(seat); // hand the seat back from the bot
         changed = true;
       }
       return changed ? commit() : broadcastSoon(0);
     }
-    if (R.phase !== 'lobby') return reject(dev, 'This game has already started. Ask the host to go back to the lobby so you can join.');
+    const away = awaySeats();
+    const back = away.find((p) => p.id === m.claim) || (m.fresh ? null : away.find((p) => sameName(p.name, name)));
+    if (back) return takeSeat(back, dev, m);
+    if (R.phase !== 'lobby') {
+      const P = plugin();
+      const room = !!P.join && !!R.gs && R.players.length < P.players.max;
+      if (away.length && !(room && m.fresh)) return hold(dev, name, 'Were you already playing? Tap your name to get your seat back.', { seats: away, fresh: room });
+      if (!room) {
+        const mine = R.players.some((p) => sameName(p.name, name));
+        return hold(dev, name, mine
+          ? `${name} still looks connected on another phone or tab. Close it there, and you’ll get the seat back here in a minute.`
+          : 'This game has already started. Stay on this page and you’ll be let in as soon as it’s back at the lobby.');
+      }
+      const seat = addSeat(dev, name, m); // some games take people at any point
+      R.gs = P.join(R.gs, { id: seat.id, name });
+      ev.emit('joined', name);
+      return commit();
+    }
     // Until a game is picked, the room takes as many as the biggest game does.
     const cap = R.chosen === null ? Math.max(...registry.list().map((g) => g.players.max)) : plugin().players.max;
+    if (R.players.length >= cap && away.length) return hold(dev, name, 'The room is full. If you were in it, tap your name to get your seat back.', { seats: away });
     if (R.players.length >= cap) return reject(dev, R.chosen === null ? `The room is full (${cap} players).` : `The room is full (${cap} players for ${plugin().name}).`);
-    R.keys[dev] = m.key;
-    const seat2 = { id: `p${++R.nextPid}`, name, dev, bot: null };
-    seat2.cat = freeCat(cleanCat(m.cat), seat2);
-    R.players.push(seat2);
+    addSeat(dev, name, m);
     ev.emit('joined', name);
     commit();
   }
@@ -585,6 +645,7 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
     },
     toLobby() {
       R.phase = 'lobby';
+      heldTold.clear();
       // Drop seats of people who left mid-game.
       R.players = R.players.filter((p) => !p.standIn);
       commit();

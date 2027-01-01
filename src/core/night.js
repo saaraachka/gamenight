@@ -33,6 +33,13 @@ export function addGame(night, { gameId, places, seats }) {
   return next;
 }
 
+/** Someone came back on another phone or browser: their points follow them. */
+export function movePerson(night, from, to) {
+  if (!night?.people?.[from] || from === to || night.people[to]) return night;
+  const swap = (o) => Object.fromEntries(Object.entries(o).map(([dev, v]) => [dev === from ? to : dev, v]));
+  return { ...night, people: swap(night.people), last: night.last && { ...night.last, gains: swap(night.last.gains) } };
+}
+
 /** For everyone to see, best first: {games, last, rows: [{dev, name, cat, points, wins, played, gain, place}]}. */
 export function nightView(night, seats = []) {
   if (!night?.games) return null;

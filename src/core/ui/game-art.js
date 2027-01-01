@@ -121,7 +121,13 @@ const hairball = () => {
     + `<path d="M62 104h76c0 52-76 52-76 0z" fill="${INK}"/><path d="M80 134c10-12 30-12 40 0-10 11-30 11-40 0z" fill="#FF8C86" stroke="none"/><path d="M71 107h58v7H71z" fill="#fff" stroke="none"/></g>`;
 };
 
-const ART = { durak, bigtwo, scopa, scala40, mahjong, tessera, kozel, whiskers, beadlock, talltails, hairball };
+// An aux plug on its cable, with the music coming off it.
+const aux = () => `<g stroke="${INK}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">`
+  + `<path d="M62 150c-34 4-46 40-14 40s70-4 104-18" fill="none" stroke-width="18"/><path d="M62 150c-34 4-46 40-14 40s70-4 104-18" fill="none" stroke="#FF8C86" stroke-width="7"/>`
+  + `<g transform="rotate(45 100 100)"><path d="M92 12q8-10 16 0v62H92z" fill="#FFF7E6"/><path d="M92 32h16M92 50h16" fill="none"/><rect x="82" y="72" width="36" height="14" rx="4" fill="#FFCF48"/><path d="M76 86h48v46q0 14-14 18v16H90v-16q-14-4-14-18z" fill="#4B6BD6"/><path d="M90 104h20M90 118h20" fill="none"/></g>`
+  + `<path d="M34 34v44M34 34l30-9v43" fill="none"/><ellipse cx="25" cy="79" rx="10" ry="8" fill="#FFCF48"/><ellipse cx="55" cy="69" rx="10" ry="8" fill="#FFCF48"/></g>`;
+
+const ART = { durak, bigtwo, scopa, scala40, mahjong, tessera, kozel, whiskers, beadlock, talltails, hairball, aux };
 export const hasArt = (gameId) => Object.hasOwn(ART, gameId);
 
 /** A game's picture as inline SVG (decorative: the game's name is always beside it). */

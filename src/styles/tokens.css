@@ -48,6 +48,7 @@
   --beadlock: #E8BDEB;       /* orchid */
   --talltails: #A9DDE0;      /* lagoon */
   --hairball: #F59C8E;       /* salmon */
+  --aux: #93B5F7;            /* cornflower */
 
   --g: var(--yellow);
 
@@ -127,6 +128,7 @@
 [data-game="beadlock"] { --g: var(--beadlock); }
 [data-game="talltails"] { --g: var(--talltails); }
 [data-game="hairball"] { --g: var(--hairball); }
+[data-game="aux"] { --g: var(--aux); }
 /* The derived shades are re-evaluated where --g changes. */
 [data-game] {
   --felt: color-mix(in srgb, var(--g) 26%, #F3EDE3);

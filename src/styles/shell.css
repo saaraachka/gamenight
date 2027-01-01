@@ -610,3 +610,9 @@ button.avatar:active { transform: translateY(2px); }
 .st-rule { margin: 8px 0 0; font-size: var(--fs-small); color: var(--ink-2); }
 .over-bar { flex-wrap: wrap; }
 .over-bar .night-line { flex: 1 1 100%; margin: 0; padding: 2px 0; background: none; border: 0; color: var(--ink); font: 700 14px var(--font-body); text-align: center; text-decoration: underline; text-underline-offset: 3px; }
+
+/* "Which one are you?": taking a seat back from a phone that's gone. */
+.seat-pick { display: grid; gap: 10px; margin: 4px 0 16px; }
+.seat-pick .btn { width: 100%; justify-content: flex-start; gap: 12px; }
+.seat-pick .btn.quiet { justify-content: center; }
+.seat-pick .cat-stack { width: 36px; height: 36px; flex: none; }

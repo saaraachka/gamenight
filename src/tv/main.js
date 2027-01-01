@@ -230,6 +230,7 @@ function renderGame(v, P) {
   if (tableViewId !== v.room.gameId) {
     destroyTable();
     tableView = P.createTableView($('table'), {
+      muted: () => sfx.muted,
       catOf: (pid) => V.room.players.find((x) => x.id === pid)?.cat || null,
       isOnline: (pid) => {
         const p = V.room.players.find((x) => x.id === pid);

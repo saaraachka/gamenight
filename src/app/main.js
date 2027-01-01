@@ -259,6 +259,12 @@ function setupHome() {
   });
   $('inviteHome').addEventListener('click', () => { setUrl({}); showHome(); });
   $('msgHome').addEventListener('click', () => leaveToHome());
+  $('msgPick').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-seat]');
+    if (!b) return;
+    session?.claimSeat?.(b.dataset.seat || null);
+    b.disabled = true;
+  });
 
   const renderInstall = () => ($('installBtn').hidden = !install.available);
   install.onChange(renderInstall);
@@ -326,11 +332,14 @@ function showInvite(code) {
   if (!me.name) $('inviteName').focus();
 }
 
-function message({ title, text = '', icon = 'spin', retry = null }) {
+function message({ title, text = '', icon = 'spin', retry = null, retryLabel = 'Try again', pick = '' }) {
   $('msgTitle').textContent = title;
   $('msgText').textContent = text;
   $('msgIcon').className = `spinner ${icon === 'bad' ? 'bad' : icon === 'done' ? 'done' : ''}`;
   $('msgRetry').hidden = !retry;
+  $('msgRetry').textContent = retryLabel;
+  setHtml($('msgPick'), pick);
+  $('msgPick').hidden = !pick;
   $('msgRetry').onclick = retry;
   show('message');
 }
@@ -402,6 +411,8 @@ async function enterRoom(code, role, gameId, opts = {}) {
   session.on('update', onUpdate);
   if (role === 'host') {
     session.on('joined', (name) => toast(`${name} joined`));
+    session.on('back', (name) => toast(`${name} is back`));
+    session.on('held', (name) => toast(`${name} is waiting to get in. They can join at the lobby.`));
     // Test bench only: ?botspeed=0.1 makes bots move ten times faster.
     if ((NET === 'local' || solo) && Number(params.get('botspeed')) > 0) session.setBotSpeed(Number(params.get('botspeed')));
   }
@@ -448,7 +459,14 @@ function onUpdate(v) {
   if (v.status === 'rejected') {
     store.del('session');
     closeSession();
-    return message({ title: "Couldn't join", text: v.reason, icon: 'bad' });
+    const removed = /removed you/.test(v.reason);
+    return message({
+      title: removed ? 'You’re out of the room' : "Couldn't join",
+      text: removed ? 'The host removed you. If that was a mistake, you can go straight back in.' : v.reason,
+      icon: 'bad',
+      retry: () => enterRoom(v.code, 'player'),
+      retryLabel: removed ? 'Rejoin' : 'Try again',
+    });
   }
   if (v.status === 'not-found') {
     store.del('session');
@@ -466,6 +484,14 @@ function onUpdate(v) {
     return message({ title: `Joining ${v.code}…`, text: v.net === 'connected' ? 'Waiting for the host…' : 'Connecting…' });
   }
   if (!v.isHost && v.status === 'waiting') {
+    if (v.hold && v.hostOnline) {
+      const { seats, fresh, reason } = v.hold;
+      const pick = seats.length
+        ? seats.map((p) => `<button class="btn" data-seat="${escapeHtml(p.id)}">${catImg(p.cat)}<span>I’m ${escapeHtml(p.name)}</span></button>`).join('')
+          + (fresh ? '<button class="btn quiet" data-seat="">I’m new here</button>' : '')
+        : '';
+      return message({ title: seats.length ? 'Welcome back?' : 'Almost in', text: reason, pick });
+    }
     return message({ title: `Joining ${v.code}…`, text: v.hostOnline ? 'Asking the host for a seat…' : `Waiting for ${v.room.hostName || 'the host'} to come back…` });
   }
 
@@ -749,7 +775,7 @@ function renderStage(v, P) {
     gameViewId = v.room.gameId;
     reactor = createReactor(root, (pid) => V?.room?.players.find((x) => x.id === pid)?.cat || null);
   }
-  gameView.update(v.mine, { clock: v.clock, sending: v.sending });
+  gameView.update(v.mine, { clock: v.clock, sending: v.sending, tv: v.tvCount > 0, host: v.isHost });
   reactor?.update(prevPublic, v.room.game);
   // Sounds: this phone's own cues; the table's too when no TV is in the room.
   for (const c of P.cues.phone(prevMine, v.mine)) cue(c);
@@ -813,10 +839,9 @@ function renderPaused(v) {
   $('pausedLeave').hidden = !v.paused || v.isHost || solo;
 }
 
-/** A player leaves for good: tell the host if it's there, forget the room. */
+/** A player leaves: tell the host if it's there. Home keeps a Back to room button, in case it was a slip. */
 async function leaveRoom() {
   try { await session?.leave?.(); } catch {}
-  store.del('lastRoom');
   leaveToHome();
 }
 $('pausedLeave').addEventListener('click', (e) => {

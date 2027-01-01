@@ -1,0 +1,102 @@
+/* Pass the Aux: phone (.ax-phone) and TV (.ax-table). */
+.ax [hidden] { display: none !important; }
+.ax .ax-q { font-family: var(--font-display); font-weight: 800; line-height: 1.25; letter-spacing: var(--track-tight); text-wrap: balance; }
+.ax .ax-clock { font-weight: 900; font-variant-numeric: tabular-nums; padding: 2px 10px; border-radius: var(--r-xs); background: var(--card); }
+.ax .ax-clock.low { background: var(--bad); color: #fff; }
+.ax .ax-art { flex: none; object-fit: cover; background: var(--g); border-radius: var(--r-xs); }
+.ax .ax-name { min-width: 0; flex: 1; display: block; text-align: left; }
+.ax .ax-name b, .ax .ax-name small { display: block; overflow: hidden; text-overflow: ellipsis; }
+.ax .ax-name b { font-family: var(--font-display); font-weight: 800; }
+.ax .ax-name small { color: var(--ink-2); font-weight: 500; }
+
+.ax-phone { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.ax-phone .ax-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px var(--margin) 24px; }
+.ax-phone header { display: flex; justify-content: space-between; align-items: center; min-height: 32px; color: var(--ink-2); font-size: var(--fs-small); }
+.ax-phone .ax-q { font-size: 24px; margin: 8px 0 20px; }
+.ax-phone form { display: flex; gap: 10px; margin-bottom: 16px; }
+.ax-phone input { flex: 1; min-width: 0; box-sizing: border-box; appearance: none; -webkit-appearance: none; font: 700 17px var(--font-body); padding: 12px var(--pad); border: var(--outline); border-radius: var(--r-md); background: var(--card); color: var(--ink); user-select: text; -webkit-user-select: text; }
+.ax-phone form .btn { flex: none; }
+.ax-phone .ax-msg { margin: 0 0 12px; color: var(--bad-ink); font-weight: 700; }
+.ax-phone .ax-msg:empty { display: none; }
+.ax-phone .ax-note { margin: 0 0 12px; }
+.ax-phone .ax-list { display: grid; gap: 10px; }
+.ax-phone .ax-list + .btn, .ax-phone .ax-song + .btn { width: 100%; margin-top: 12px; }
+.ax-phone .ax-song { display: flex; align-items: center; min-width: 0; background: var(--card); border: var(--bw) solid var(--line-2); border-radius: var(--r-md); }
+.ax-phone .ax-song.sel { border-color: var(--ink); background: var(--yellow); }
+.ax-phone .ax-song.sel small { color: var(--ink); }
+.ax-phone .ax-song.best { border-color: var(--ink); background: var(--g-soft); }
+.ax-phone .ax-song.off:not(.sel) .ax-tap { opacity: 0.55; }
+.ax-phone .ax-tap { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 8px; color: var(--ink); background: none; border: 0; font-size: 16px; }
+.ax-phone .ax-tap .ax-art { width: 52px; height: 52px; }
+.ax-phone .ax-name b { font-size: 16px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ax-phone .ax-name small { font-size: 13px; margin-top: 2px; }
+.ax-phone .ax-play { flex: none; width: 44px; height: 44px; margin-right: 8px; padding: 0; display: grid; place-items: center; color: var(--ink); background: var(--g-soft); border: var(--outline); border-radius: 50%; }
+.ax-phone .ax-play svg { width: 20px; height: 20px; }
+.ax-phone .ax-now { text-align: center; }
+.ax-phone .ax-now .ax-art { display: block; width: min(60vw, 34vh); height: min(60vw, 34vh); margin: 0 auto 16px; border: var(--outline); border-radius: var(--r-lg); }
+.ax-phone .ax-now h2 { margin: 0; font-size: 22px; line-height: 1.25; text-wrap: balance; }
+.ax-phone .ax-now p { margin: 4px 0 0; color: var(--ink-2); }
+.ax-phone .ax-now .ax-play { width: 60px; height: 60px; margin: 16px auto 8px; background: var(--yellow); }
+.ax-phone .ax-now .ax-play svg { width: 28px; height: 28px; }
+.ax-phone .ax-here { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; padding: 12px var(--pad); text-align: left; font: 700 16px var(--font-body); color: var(--ink); background: var(--card); border: var(--bw) solid var(--line-2); border-radius: var(--r-md); }
+.ax-phone .ax-here small { display: block; font-weight: 500; font-size: 13px; color: var(--ink-2); }
+.ax-phone .ax-here .toggle { pointer-events: none; flex: none; }
+.ax-phone .ax-foot { padding: 12px var(--margin) calc(12px + env(safe-area-inset-bottom)); background: var(--card); border-top: var(--outline); display: grid; gap: 10px; }
+.ax-phone .ax-foot p { margin: 0; text-align: center; color: var(--ink-2); font-size: var(--fs-small); }
+.ax-scores { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 4px; }
+.ax-scores li { display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-radius: var(--r-sm); font-weight: 700; }
+.ax-scores li.me { background: var(--yellow-soft); }
+.ax-scores .ax-cat { width: 30px; height: 30px; flex: none; }
+.ax-scores small { margin-left: auto; color: var(--good); font-weight: 800; }
+.ax-scores b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.ax-scores small + b { margin-left: 6px; }
+.ax-end { text-align: center; }
+.ax-end .mood-cat { width: 104px; height: 104px; margin: 0 auto; }
+.ax-end h2 { margin: 8px 0 0; font-size: 26px; }
+
+.ax-table { position: absolute; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 2vh; padding: 3vh 3vw 7vh; background: var(--felt); }
+.ax-table header { display: flex; align-items: center; gap: 2vw; font-size: 2.8vh; }
+.ax-table header span:last-child { margin-left: auto; font-weight: 700; color: var(--ink-2); }
+.ax-table .ax-q { font-size: 4.6vh; margin: 0; }
+.ax-table[data-phase="pick"] .ax-q { font-size: 9vh; margin: auto 0; max-width: 80vw; }
+.ax-table .ax-main { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+.ax-table[data-phase="pick"] .ax-main, .ax-table[data-phase="over"] .ax-main { display: none; }
+.ax-table .ax-now { display: flex; align-items: center; gap: 4vw; }
+.ax-table .ax-now > div { flex: 1; min-width: 0; }
+.ax-table .ax-now .ax-art { width: 44vh; height: 44vh; border: 0.4vh solid var(--ink); border-radius: 2.4vh; box-shadow: 0 1vh 0 var(--ink); }
+.ax-table .ax-now h2 { margin: 0; font-size: 7vh; line-height: 1.12; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ax-table .ax-now p { margin: 1.4vh 0 0; font-size: 3.8vh; color: var(--ink-2); }
+.ax-table .ax-now .btn, .ax-table .ax-now .ax-oops { margin-top: 4vh; font-size: 3vh; }
+.ax-table .ax-bar { height: 1.8vh; margin-top: 4vh; border: 0.3vh solid var(--ink); border-radius: 1vh; background: var(--card); overflow: hidden; }
+.ax-table .ax-bar i { display: block; height: 100%; background: var(--g); transform: scaleX(0); transform-origin: left; transition: transform 250ms linear; }
+.ax-table .ax-list { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 1.1vh 1.2vw; }
+.ax-table .ax-song { min-width: 0; display: flex; align-items: center; gap: 1vw; padding: 0.9vh 1vw; background: var(--card); border-radius: 1.4vh; }
+.ax-table .ax-song.best { background: var(--yellow); }
+.ax-table .ax-song .ax-art { width: 7.2vh; height: 7.2vh; border-radius: 0.8vh; }
+.ax-table .ax-name b { font-size: 2.6vh; white-space: nowrap; }
+.ax-table .ax-name small { font-size: 2vh; white-space: nowrap; }
+.ax-table .ax-name em { font-style: normal; font-weight: 800; color: var(--ink); }
+.ax-table .ax-song strong { flex: none; font-size: 2.4vh; }
+.ax-table[data-phase="over"] header { font-size: 5vh; }
+.ax-table .ax-seats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.8vh 0.8vw; }
+.ax-table[data-phase="over"] .ax-seats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2vh 1.4vw; margin: auto 0; }
+.ax-table .ax-seat { display: flex; align-items: center; gap: 0.6vw; padding: 0.6vh 0.8vw; border-radius: 1.2vh; background: var(--felt-light); font-size: 2vh; font-weight: 700; min-width: 0; }
+.ax-table[data-phase="over"] .ax-seat { font-size: 3vh; padding: 1.4vh 1.2vw; }
+.ax-table .ax-seat span:not(.ax-cat) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ax-table .ax-seat b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.ax-table .ax-seat i { font-style: normal; color: var(--good); font-weight: 900; }
+.ax-table .ax-seat small { color: var(--good); font-weight: 800; }
+.ax-table .ax-seat.in { background: var(--good-soft); }
+.ax-table .ax-seat.champ { background: var(--yellow); }
+.ax-table .ax-seat.off { opacity: 0.5; }
+.ax-table .ax-cat { width: 4.4vh; height: 4.4vh; flex: none; }
+.ax-table .ax-list.many { gap: 0.8vh 1vw; }
+.ax-table .many .ax-song { padding: 0.5vh 0.8vw; }
+.ax-table .many .ax-song .ax-art { width: 5.4vh; height: 5.4vh; }
+.ax-table .many .ax-name b { font-size: 2.2vh; }
+.ax-table .many .ax-name small, .ax-table .many .ax-song strong { font-size: 1.8vh; }
+.ax-table .ax-list.few { gap: 1.8vh 1.4vw; }
+.ax-table .few .ax-song { padding: 1.2vh 1.2vw; }
+.ax-table .few .ax-song .ax-art { width: 11vh; height: 11vh; }
+.ax-table .few .ax-name b { font-size: 3.4vh; }
+.ax-table .few .ax-name small, .ax-table .few .ax-song strong { font-size: 2.6vh; }

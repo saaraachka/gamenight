@@ -147,13 +147,14 @@ test('host restores from the sealed database copy when its local storage is gone
   r.phone.close();
 });
 
-test('late joiners are turned away mid-game; spoofed actions are ignored', async () => {
+test('late joiners wait mid-game; spoofed actions are ignored', async () => {
   const r = await setup({ bots: 1 });
   r.host.start();
   const L = await device('Late');
   const late = await createClient({ code: r.code, role: 'player', net: r.N, me: L.me, keys: L.keys });
-  await until(() => late.view().status === 'rejected', { what: 'rejected' });
-  assert.match(late.view().reason, /already started/);
+  await until(() => late.view().hold, { what: 'told to wait' });
+  assert.match(late.view().hold.reason, /already started/);
+  assert.equal(late.view().hold.seats.length, 0);
   late.close();
 
   // Someone pretending to be Ana, with their own key.
