@@ -4,6 +4,7 @@ Newest first. Each entry is one commit or a small group of them.
 
 ## Unreleased
 
+- Tall Tails: a new bluffing party game for 3 to 16. Write a fake ending for a true fact, then find the real one. 78 original questions, a New Year's set, and no waiting on people who wandered off.
 - Big tables: Durak, Whiskers and Beadlock take up to 12. Durak shuffles in a second deck from 7 players, and only the defender's two neighbours attack. Whiskers deals 5 cards each from 9 players. A room takes everyone until a game is picked.
 - Every game has its own picture showing how it plays, instead of a cat: a beaten attack and a shield (Durak), the 2 with a crown (Big Two), a broom over the coins (Scopa), a run and its 40 (Scala 40), and tiles, dominoes, cards and beads for the rest. On the home grid, each game's page and the TV lobby; cats are now only the players. The pictures are vectors in `src/core/ui/game-art.js`.
 

@@ -101,7 +101,14 @@ const beadlock = () => {
     + `<g transform="translate(29 27)">${piece([[2, 1], [2, 2], [1, 2]], [[0, 1], [1, 2]], '#FF62A8', '#DB3C84')}</g></g>`;
 };
 
-const ART = { durak, bigtwo, scopa, scala40, mahjong, tessera, kozel, whiskers, beadlock };
+// Two speech bubbles: one tells the truth, one has a cat's tail.
+const talltails = () => `<g stroke="${INK}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">`
+  + `<path d="M24 24h92a14 14 0 0 1 14 14v44a14 14 0 0 1-14 14H62l-22 22V96H24A14 14 0 0 1 10 82V38a14 14 0 0 1 14-14z" fill="${INK}" transform="translate(0 7)"/><path d="M24 24h92a14 14 0 0 1 14 14v44a14 14 0 0 1-14 14H62l-22 22V96H24A14 14 0 0 1 10 82V38a14 14 0 0 1 14-14z" fill="${CREAM}"/>`
+  + `<path d="M46 61l17 16 31-33" fill="none" stroke="#2F9E66" stroke-width="13"/>`
+  + `<rect x="74" y="99" width="112" height="70" rx="15" fill="${INK}"/><path d="M164 160c2 26-26 38-38 24-8-10 4-20 11-13" fill="none" stroke-width="17"/><rect x="74" y="92" width="112" height="70" rx="15" fill="${YELLOW}"/><path d="M164 160c2 26-26 38-38 24-8-10 4-20 11-13" fill="none" stroke="${YELLOW}" stroke-width="7"/></g>`
+  + `<g fill="${INK}"><circle cx="104" cy="127" r="8"/><circle cx="130" cy="127" r="8"/><circle cx="156" cy="127" r="8"/></g>`;
+
+const ART = { durak, bigtwo, scopa, scala40, mahjong, tessera, kozel, whiskers, beadlock, talltails };
 export const hasArt = (gameId) => Object.hasOwn(ART, gameId);
 
 /** A game's picture as inline SVG (decorative: the game's name is always beside it). */

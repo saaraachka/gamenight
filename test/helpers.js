@@ -13,9 +13,10 @@ import tessera from '../src/games/tessera/rules.js';
 import kozel from '../src/games/kozel/rules.js';
 import whiskers from '../src/games/whiskers/rules.js';
 import beadlock from '../src/games/beadlock/rules.js';
+import talltails from '../src/games/talltails/rules.js';
 
 // The pure side of every game (the views need a browser).
-export const registry = makeRegistry([durak, bigtwo, scopa, scala40, mahjong, tessera, kozel, whiskers, beadlock]);
+export const registry = makeRegistry([durak, bigtwo, scopa, scala40, mahjong, tessera, kozel, whiskers, beadlock, talltails]);
 
 export function memBacking() {
   const m = new Map();
