@@ -2,6 +2,7 @@
 // it). The rules (engine.js, cards.js, combos.js, bot.js) are the original
 // repo's, unchanged; this file adapts them to the plugin interface in PLAN.md.
 
+import { placesBy } from '../../core/night.js';
 import {
   createGame, addPlayer, startGame, act, timeout, pending, publicView, playerView, renamePlayer, setSetting,
   MIN_PLAYERS, MAX_PLAYERS,
@@ -65,6 +66,8 @@ export default {
   cues: { table: tableCues, phone: phoneCues },
   mustAct,
   /** One line for the lobby list from the last game's public view. Points are bad. */
+  /** Finishing places for tonight's standings. Fewest cards left. */
+  places: (pub) => pub.result && placesBy(pub.players, (p) => (p.id === pub.winner ? 1 : -(pub.result.find((r) => r.pid === p.id)?.left ?? 99))),
   tally(pub, pid) {
     const p = pub?.players?.find((x) => x.id === pid);
     if (!p || (!p.points && !p.wins)) return '';

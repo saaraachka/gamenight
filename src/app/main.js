@@ -16,7 +16,8 @@ import { createHost } from '../core/host.js';
 import { createClient } from '../core/client.js';
 import { createSounds } from '../core/sound.js';
 import { haptics, notifications, notifyTurn, shareInvite, copyText, keepAwake, install, isStandalone, isIOS } from '../core/native.js';
-import { escapeHtml, setHtml, confirmTwice } from '../core/ui/html.js';
+import { escapeHtml, setHtml, confirmTwice, plural } from '../core/ui/html.js';
+import { standingsHtml, ordinal } from '../core/ui/standings.js';
 import { createRemote } from '../core/ui/remote.js';
 import { GAME_CONTROLS } from '../core/ui/remote-targets.js';
 import { registry, COMING_SOON } from '../games/registry.js';
@@ -565,6 +566,8 @@ function renderLobby(v, P) {
   const fits = (g) => (hasBots(g) ? n : people) <= g.players.max && (n >= g.players.min || !!g.players.fillWithBots);
   const fitNote = (g) => (fits(g) ? '' : n > g.players.max ? `Max ${g.players.max}` : `Needs ${g.players.min}`);
   const playersPanel = `<section class="section"><div class="section-head"><h2>Players</h2><span class="count">${n}${room.chosen || solo ? ` of ${P.players.max}` : ''}</span></div><ul class="players tiles">${rows.join('')}</ul></section>`;
+  const night = solo ? null : room.night;
+  const nightPanel = night ? `<section class="section"><div class="section-head"><h2>Tonight</h2><span class="count">${plural(night.games, 'game')}</span></div>${standingsHtml(night, { me: room.players.find((p) => p.id === v.you)?.dev })}</section>` : '';
   const leaveBtn = `<button class="btn quiet" data-do="${solo ? 'solo-back' : 'leave'}">${solo ? 'Quit to games' : host ? 'Close room' : 'Leave room'}</button>`;
 
   let html;
@@ -597,6 +600,7 @@ function renderLobby(v, P) {
       </div>
     </div>
     ${playersPanel}
+    ${nightPanel}
     ${host
       ? `<button class="btn primary big" data-do="choose">Choose a game${icon('next')}</button>`
       : `<p class="lobby-note">${escapeHtml(room.hostName || 'The host')} is choosing a game…</p>`}
@@ -780,14 +784,21 @@ function renderOverBar(v) {
       : `<div class="waiting">Waiting for ${escapeHtml(v.room.hostName || 'the host')} ${escapeHtml(I.waiting || 'to carry on')}…</div>`);
   }
   if (!over) return;
+  const row = solo ? null : v.room.night?.rows.find((r) => r.dev === v.room.players.find((p) => p.id === v.you)?.dev);
+  const nightLine = row && v.room.night.last === v.room.gameId ? `<button class="night-line" data-do="standings">Tonight: ${row.gain ? `+${row.gain}, ` : ''}you’re ${ordinal(row.place)} with ${row.points}</button>` : '';
   // Games where every hand stands alone (Mahjong) can call it "Next hand".
   const A = registry.get(v.room.gameId)?.again || { label: 'Deal again', waiting: 'to deal again' };
-  setHtml(bar, v.isHost
+  setHtml(bar, nightLine + (v.isHost
     ? `<button class="btn primary" data-do="again">${escapeHtml(A.label)}</button><button class="btn ghost" data-do="lobby">Game setup</button>`
-    : `<div class="waiting">Waiting for ${escapeHtml(v.room.hostName || 'the host')} ${escapeHtml(A.waiting)}…</div>`);
+    : `<div class="waiting">Waiting for ${escapeHtml(v.room.hostName || 'the host')} ${escapeHtml(A.waiting)}…</div>`));
 }
 $('overBar').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-do]');
+  if (b?.dataset.do === 'standings') {
+    renderMenu();
+    $('sheet').hidden = false;
+    return $('menuNight')?.scrollIntoView({ block: 'start' });
+  }
   if (!b || !V?.isHost) return;
   if (b.dataset.do === 'again' || b.dataset.do === 'next') {
     const err = b.dataset.do === 'next' ? session.nextRound() : session.dealAgain();
@@ -837,6 +848,7 @@ function renderMenu() {
     <button class="menu-item" data-m="qr">Show QR code${go()}</button>
     ${P.howTo ? `<button class="menu-item" data-m="how">How to play ${escapeHtml(P.name)}${go()}</button>` : ''}
   </div>`);
+  if (!solo && V.room.night) parts.push(`<div class="menu-group" id="menuNight"><h4>Tonight · ${plural(V.room.night.games, 'game')}</h4>${standingsHtml(V.room.night, { me: V.room.players.find((p) => p.id === V.you)?.dev })}</div>`);
   if (host && inGame) {
     const live = optionsFor(P).filter((o) => o.live);
     const liveHtml = live.map((o) => optionHtml(o, V.room.settings[o.key], true)).join('');

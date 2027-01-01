@@ -5,6 +5,7 @@
 // 'scored' phase so everyone can read the scores; the host moves on with the
 // shell's "Next round" button (the `interlude` hook).
 
+import { placesBy } from '../../core/night.js';
 import {
   createGame, addPlayer, startGame, nextRound, act, timeout, pending, publicView, playerView, renamePlayer, setSetting,
   MIN_PLAYERS, MAX_PLAYERS,
@@ -76,6 +77,8 @@ export default {
   cues: { table: tableCues, phone: phoneCues },
   mustAct,
   /** One line for the lobby list: times the goat tonight. */
+  /** Finishing places for tonight's standings. Furthest from being the goat. */
+  places: (pub) => placesBy(pub.players, (p) => -p.score),
   tally(pub, pid) {
     const n = pub?.players?.find((x) => x.id === pid)?.goats;
     return n ? `козёл ×${n}` : '';

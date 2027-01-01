@@ -10,6 +10,7 @@
 // call it. That window has its own clock (12s, even with the timer off), and
 // it must not restart each time someone passes: `clockKey` names the window.
 
+import { placesBy } from '../../core/night.js';
 import {
   createGame, addPlayer, startGame, act, timeout, pending, publicView, playerView, renamePlayer, setSetting,
   CLAIM_SECONDS, SEATS,
@@ -87,6 +88,8 @@ export default {
   cues: { table: tableCues, phone: phoneCues },
   mustAct,
   /** One line for the lobby list: points and hands won tonight. */
+  /** Finishing places for tonight's standings. The winner, then whoever paid least. A drawn hand counts for nobody. */
+  places: (pub) => pub.winner && placesBy(pub.players, (p) => pub.result.payments[p.id] || 0),
   tally(pub, pid) {
     const p = pub?.players?.find((x) => x.id === pid);
     if (!p || (!p.points && !p.wins)) return '';

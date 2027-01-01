@@ -6,6 +6,7 @@
 // DOM-free: everything environmental (network, storage, timers, randomness) is
 // injected, so whole games run in Node tests.
 
+import { addGame, newNight, nightView } from './night.js';
 import { createKeyring, seal, open, isPublicJwk, keyId } from './seal.js';
 import { cleanName, cleanCat, randomCat } from './ids.js';
 import { OFFLINE_GRACE_MS, SAVE_EVERY_MS } from './config.js';
@@ -270,8 +271,18 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
   let deadlineSeq = -1;
   let deadlineKey = null;
 
+  /** Tonight's points, once per finished game. */
+  function countGame() {
+    if (R.phase !== 'over') return void (R.counted = false);
+    if (R.counted || !R.gs) return;
+    R.counted = true;
+    const P = plugin();
+    R.night = addGame(R.night || newNight(), { gameId: P.id, places: P.places?.(P.publicView(R.gs)), seats: R.players });
+  }
+
   function commit() {
     R.seq++;
+    countGame();
     updateDeadline();
     saveLocal();
     saveRemoteSoon();
@@ -326,6 +337,7 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
       players: R.players.map((p) => ({ id: p.id, name: p.name, dev: p.dev, bot: p.bot, cat: cleanCat(p.cat), standIn: !!p.standIn })),
       settings: settings(),
       game: R.gs ? P.publicView(R.gs) : null,
+      night: nightView(R.night, R.players), // standings over all the games played in this room
       seq: R.seq,
     };
   }
@@ -507,7 +519,7 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
       R.chosen = id;
       if (R.gameId === id) return commit();
       R.gameId = id;
-      R.gs = null; // scores don't carry over between different games
+      R.gs = null; // each game keeps its own scores; tonight's points carry on
       if (noBots()) R.players = R.players.filter((p) => !p.bot);
       R.settings[id] ||= defaultSettings(plugin());
       commit();

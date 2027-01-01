@@ -6,6 +6,7 @@
 // 'scored' phase so everyone can read the scoring; the host moves on with the
 // shell's "Next hand" button (the `interlude` hook).
 
+import { placesBy } from '../../core/night.js';
 import {
   createGame, addPlayer, startGame, nextHand, act, timeout, pending, publicView, playerView, renamePlayer, setSetting,
   MIN_PLAYERS, MAX_PLAYERS,
@@ -70,6 +71,8 @@ export default {
   cues: { table: tableCues, phone: phoneCues },
   mustAct,
   /** One line for the lobby list: matches won tonight. */
+  /** Finishing places for tonight's standings. Most points. */
+  places: (pub) => placesBy(pub.players, (p) => (p.id === pub.winner ? Infinity : p.points)),
   tally(pub, pid) {
     const w = pub?.players?.find((x) => x.id === pid)?.wins;
     return w ? `${w} match${w === 1 ? '' : 'es'} won` : '';

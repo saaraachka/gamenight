@@ -31,6 +31,7 @@
 .hb-scores small { margin-left: auto; color: var(--good); font-weight: 800; }
 .hb-scores small + b { margin-left: 6px; }
 .hb-end { text-align: center; }
+.hb-end .mood-cat { width: 104px; height: 104px; margin: 0 auto; }
 .hb-end h2 { margin: 8px 0 0; font-size: 26px; }
 
 .hb-table { position: absolute; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 2vh; padding: 3vh 3vw 8vh; }

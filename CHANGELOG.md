@@ -4,6 +4,8 @@ Newest first. Each entry is one commit or a small group of them.
 
 ## Unreleased
 
+- Tonight's points: one scoring system over every game. Each finished game pays 5 for a win, 3 for second, 2 for third and 1 for everyone else (last place always gets 1; ties share), and the total carries on when the room changes game. The TV shows the standings after each result and in the lobby; phones show them under the result, in the menu and on the room page. Bots take places but aren't listed, and a drawn Mahjong hand or an unsolved Beadlock counts for nobody. A game gives its finishing order with `places(publicView)`.
+- TV lobby: nine to sixteen players fit on the screen.
 - Hairball: a new party game of funny answers for 3 to 16. Two people answer the same silly question, the room votes, and a final has everyone answering the same one. 102 original questions; up to six players write two answers a round, bigger groups one so the voting doesn't drag.
 - TV: a TV page left open since before a game was added now updates itself and comes back to the room when that game is picked. Before, the game never appeared (an error, and the old screen stayed up). A browser test puts every game in the registry on a Fire TV-sized screen, lobby and table, and tries an out-of-date TV page too.
 - Tall Tails: a new bluffing party game for 3 to 16. Write a fake ending for a true fact, then find the real one. 78 original questions, a New Year's set, and no waiting on people who wandered off.

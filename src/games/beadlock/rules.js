@@ -1,6 +1,7 @@
 // Beadlock's rules side of the Game Night plugin (pure; the host and tests
 // use it). This file adapts engine.js to the plugin interface in PLAN.md.
 
+import { placesBy } from '../../core/night.js';
 import { startPuzzle, act, timeout, leave, pending, publicView, playerView, MAX_PLAYERS } from './engine.js';
 import { TIERS } from './levels.js';
 import { tableCues, phoneCues, mustAct } from './cues.js';
@@ -54,6 +55,8 @@ export default {
   cues: { table: tableCues, phone: phoneCues },
   mustAct,
   /** One line for the lobby list: races won tonight. */
+  /** Finishing places for tonight's standings. In the order they solved it, if anyone did. */
+  places: (pub) => pub.players.some((p) => p.result?.place) && placesBy(pub.players, (p) => -(p.result?.place || 99)),
   tally(pub, pid) {
     const n = pub?.players?.find((x) => x.id === pid)?.wins;
     return n ? `won ×${n}` : '';

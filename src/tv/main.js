@@ -20,6 +20,7 @@ import { registry } from '../games/registry.js';
 import qrcode from '../vendor/qrcode.mjs';
 import { ROOT, inviteLink } from '../core/paths.js';
 import { registerServiceWorker } from '../core/sw-register.js';
+import { standingsHtml } from '../core/ui/standings.js';
 import { avatar } from '../core/ui/cats.js';
 import { gameArt } from '../core/ui/game-art.js';
 
@@ -126,10 +127,12 @@ function onUpdate(v) {
     destroyTable();
     renderLobby(v, P);
     show('lobby');
+    showNight(v);
   } else {
     if ($('game').hidden) document.activeElement?.blur(); // the buttons hide during play
     renderGame(v, P);
     show('game');
+    showNight(v);
   }
   $('paused').hidden = !v.hostAway;
   $('pausedText').textContent = `Waiting for ${v.room.hostName || 'the host'} to come back. The game continues as soon as they reopen Game Night.`;
@@ -156,6 +159,29 @@ function updatePage() {
   } catch {} // no storage: can't tell a first try from a loop, so leave it to them
 }
 
+// After a game the TV shows its result, then tonight's standings, then the
+// result again until the host carries on.
+const RESULT_MS = 9000;
+const STANDINGS_MS = 14000;
+let nightTimer = null;
+let nightFor = null;
+function showNight(v) {
+  const over = v.room.phase === 'over' && v.room.night && v.room.night.last === v.room.gameId;
+  const key = over ? `${v.code}-${v.room.night.games}` : null;
+  if (!over) $('night').hidden = true;
+  else setHtml($('nightBody'), standingsHtml(v.room.night));
+  if (key === nightFor) return;
+  nightFor = key;
+  clearTimeout(nightTimer);
+  $('night').hidden = true;
+  if (!over) return;
+  $('nightTitle').textContent = v.room.night.games === 1 ? 'Tonight so far' : `Tonight after ${v.room.night.games} games`;
+  nightTimer = setTimeout(() => {
+    $('night').hidden = false;
+    nightTimer = setTimeout(() => ($('night').hidden = true), STANDINGS_MS);
+  }, RESULT_MS);
+}
+
 function renderLobby(v, P) {
   const room = v.room;
   const picked = !!room.chosen;
@@ -173,14 +199,23 @@ function renderLobby(v, P) {
   const hostSeat = room.players.find((p) => p.dev === room.hostDev);
   setHtml($('hostLine'), `${hostSeat ? avatar(hostSeat, v.hostOnline, { game }) : ''}<span>Hosted by <b>${escapeHtml(room.hostName || 'the host')}</b></span>`);
   setHtml($('lobbyGame'), !picked ? '<span class="tv-choosing">Choosing a game…</span>' : P ? `<span>${escapeHtml(P.name)}${P.native ? `<small>${escapeHtml(P.native)}</small>` : ''}</span>${gameArt(P.id, 'tv-art')}` : '');
+  // With points on the board, the list is tonight's table: best first.
+  const night = room.night;
+  const mine = (p) => (p.dev && night?.rows.find((r) => r.dev === p.dev)) || null;
+  const seats = night ? room.players.slice().sort((a, b) => (mine(b)?.points || 0) - (mine(a)?.points || 0)) : room.players;
+  $('lobby').classList.toggle('crowd', room.players.length > 8);
+  $('playersTitle').textContent = night ? 'Tonight' : 'Players';
   $('playerCount').textContent = picked && P ? `${room.players.length}/${P.players.max}` : `${room.players.length}`;
   const online = (p) => p.bot || (p.dev === room.hostDev ? v.hostOnline : v.online.has(p.dev));
-  setHtml($('players'), room.players.map((p) => `<li>${avatar(p, online(p), { game })}<span>${escapeHtml(p.name)}</span>${p.dev === room.hostDev ? '<span class="right">host</span>' : room.game && P?.tally ? `<span class="right">${escapeHtml(P.tally(room.game, p.id))}</span>` : ''}</li>`).join(''));
+  setHtml($('players'), seats.map((p) => `<li${mine(p)?.place === 1 ? ' class="first"' : ''}>${avatar(p, online(p), { game })}<span>${escapeHtml(p.name)}</span>${night ? (p.bot ? '' : `<span class="right pts">${mine(p)?.points || 0}</span>`) : p.dev === room.hostDev ? '<span class="right">host</span>' : room.game && P?.tally ? `<span class="right">${escapeHtml(P.tally(room.game, p.id))}</span>` : ''}</li>`).join(''));
   $('rules').textContent = picked && P ? P.options.map((o) => `${o.label}: ${o.choices.find(([val]) => val === room.settings[o.key])?.[1] ?? ''}`).join(' · ') : '';
   $('lobbyNote').textContent = `${room.hostName || 'The host'} picks the game and starts it from their phone.`;
 }
 
 function destroyTable() {
+  clearTimeout(nightTimer);
+  nightFor = null;
+  $('night').hidden = true;
   tableView?.destroy();
   tableView = null;
   reactor?.destroy();

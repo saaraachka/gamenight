@@ -590,3 +590,23 @@ button.avatar:active { transform: translateY(2px); }
 .lobby-inner > :last-child:not(.lobby-actions) { margin-bottom: calc(var(--s8) + env(safe-area-inset-bottom, 0px)); }
 .lobby-inner { padding-bottom: 0; }
 .sheet-actions .btn { white-space: nowrap; padding: 0 var(--s3); }
+
+/* ================================================================ tonight's standings (phones and TV) */
+.standings { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.standings li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: var(--r-md); background: var(--card); border: 2px solid transparent; font-weight: 700; min-width: 0; }
+.standings li.first { background: var(--yellow); border-color: var(--ink); }
+.standings li.me:not(.first) { border-color: var(--ink); }
+.standings .st-place { width: 1.5em; flex: none; text-align: center; font-family: var(--font-display); font-weight: 900; font-variant-numeric: tabular-nums; }
+.standings .st-cat { width: 34px; height: 34px; flex: none; }
+.standings .st-who { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.standings .st-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.standings .st-bar { display: block; height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 12%, transparent); overflow: hidden; }
+.standings .st-bar i { display: block; height: 100%; border-radius: 99px; background: var(--ink); }
+.standings .st-gain { flex: none; padding: 1px 8px; border-radius: 99px; background: var(--good-soft); color: var(--ink); font-size: 13px; font-weight: 800; }
+.standings .st-pts { flex: none; min-width: 2.6em; text-align: right; line-height: 1.1; }
+.standings .st-pts b { display: block; font-family: var(--font-display); font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.standings .st-pts small { font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+.standings li.first .st-pts small { color: var(--ink); }
+.st-rule { margin: 8px 0 0; font-size: var(--fs-small); color: var(--ink-2); }
+.over-bar { flex-wrap: wrap; }
+.over-bar .night-line { flex: 1 1 100%; margin: 0; padding: 2px 0; background: none; border: 0; color: var(--ink); font: 700 14px var(--font-body); text-align: center; text-decoration: underline; text-underline-offset: 3px; }

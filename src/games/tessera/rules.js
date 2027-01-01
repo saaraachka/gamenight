@@ -114,6 +114,8 @@ export default {
   cues: { table: tableCues, phone: phoneCues },
   mustAct,
   /** One line for the lobby list: points tonight. */
+  /** Finishing places for tonight's standings. The round's own places. */
+  places: (pub) => pub.result && Object.fromEntries(pub.result.placements.map((x) => [x.id, x.place])),
   tally(pub, pid) {
     const p = pub?.players?.find((x) => x.id === pid);
     if (!p) return '';

@@ -1,4 +1,5 @@
 // Tall Tails' rules side of the Game Night plugin (pure).
+import { placesBy } from '../../core/night.js';
 import { startGame, next, act, timeout, leave, pending, publicView, playerView, tidy, MIN_PLAYERS, MAX_PLAYERS } from './engine.js';
 import { tableCues, phoneCues, mustAct } from './cues.js';
 
@@ -42,6 +43,8 @@ export default {
   privateView: playerView,
   cues: { table: tableCues, phone: phoneCues },
   mustAct,
+  /** Finishing places for tonight's standings. Most points. */
+  places: (pub) => placesBy(pub.players, (p) => p.score),
   tally(pub, pid) {
     const n = pub?.players?.find((x) => x.id === pid)?.wins;
     return n ? `won ×${n}` : '';

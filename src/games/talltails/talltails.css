@@ -34,6 +34,7 @@
 .tt-scores b { margin-left: auto; font-variant-numeric: tabular-nums; }
 .tt-scores small + b { margin-left: 6px; }
 .tt-end { text-align: center; }
+.tt-end .mood-cat { width: 104px; height: 104px; margin: 0 auto; }
 .tt-end h2 { margin: 8px 0 0; font-size: 26px; }
 
 .tt-table { position: absolute; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 2vh; padding: 3vh 3vw 7vh; background: var(--felt); }

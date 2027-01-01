@@ -61,3 +61,33 @@ body.tv.in-game { background: var(--felt); }
 .tv-controls .chip { min-height: 40px; font-size: 14px; }
 .tv-controls .chip .ico { width: 18px; height: 18px; }
 .tv-controls .chip.armed { --fill: var(--yellow); }
+
+/* Tonight's standings, over the result of the last game. */
+.tv-night { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: var(--felt); animation: rise var(--t-react) var(--ease); }
+.tv .night-card { width: min(84vw, 130vh); display: grid; gap: 2.4vh; }
+.tv .night-card h2 { margin: 0; text-align: center; font-size: 6vh; font-weight: 900; }
+.tv .standings { gap: 1.2vh; }
+.tv .standings.crowd { grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(8, auto); gap: 0.8vh 1.6vw; }
+.tv .standings li { gap: 1.6vh; padding: 1vh 2.4vh; border-radius: 2vh; font-size: 3vh; border-width: 0.3vh; }
+.tv .standings .st-cat { width: 6vh; height: 6vh; }
+.tv .standings .st-bar { height: 1.2vh; }
+.tv .standings .st-gain { font-size: 2.4vh; padding: 0.3vh 1.2vh; }
+.tv .standings .st-pts b { font-size: 4vh; }
+.tv .standings .st-pts small { font-size: 1.7vh; }
+.tv .standings.crowd li { font-size: 2.4vh; padding: 0.5vh 1.6vh; }
+.tv .standings.crowd .st-cat { width: 4.6vh; height: 4.6vh; }
+.tv .standings.crowd .st-pts b { font-size: 3vh; }
+.tv .st-rule { font-size: 2.1vh; text-align: center; }
+.tv .players li.first { background: var(--yellow); }
+.tv .players li .right.pts { color: var(--ink); font-family: var(--font-display); font-size: 3.2vh; font-weight: 900; }
+
+/* Nine to sixteen in the room. */
+.tv-lobby.crowd { padding-block: 4vh 11vh; }
+.tv-lobby.crowd .tv-side { gap: 1.4vh; }
+.tv-lobby.crowd .tv-game-name { min-height: 12vh; padding-block: 1.6vh; font-size: 5vh; }
+.tv-lobby.crowd .tv-art { width: 11vh; height: 11vh; }
+.tv-lobby.crowd .players { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9vh; }
+.tv-lobby.crowd .players li { padding: 0.5vh 1.2vh; gap: 0.9vh; font-size: 2.3vh; border-radius: 1.5vh; }
+.tv-lobby.crowd .players .avatar { width: 4.8vh; height: 4.8vh; }
+.tv-lobby.crowd .players li .right.pts { font-size: 2.6vh; }
+.tv-lobby.crowd #rules, .tv-lobby.crowd #lobbyNote { font-size: 1.9vh; }

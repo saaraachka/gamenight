@@ -40,7 +40,7 @@
     <div class="tv-side">
       <div id="hostLine" class="tv-host"></div>
       <div id="lobbyGame" class="tv-game-name"></div>
-      <h2>Players <span id="playerCount" class="muted"></span></h2>
+      <h2><span id="playersTitle">Players</span> <span id="playerCount" class="muted"></span></h2>
       <ul id="players" class="players"></ul>
       <p id="rules" class="muted"></p>
       <p id="lobbyNote" class="muted"></p>
@@ -51,6 +51,10 @@
     <div id="table" class="tv-table"></div>
     <div class="tv-corner"><span id="cornerGame"></span> · Room <b id="cornerCode"></b> · host <span id="cornerHost"></span></div>
   </section>
+
+  <div id="night" class="tv-night" hidden>
+    <div class="night-card"><h2 id="nightTitle"></h2><div id="nightBody"></div></div>
+  </div>
 
   <div id="paused" class="tv-paused" hidden>
     <div class="paused-card"><div class="spinner"></div><h2>Paused</h2><p id="pausedText" class="muted"></p></div>

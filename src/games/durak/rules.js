@@ -2,6 +2,7 @@
 // original repo's, unchanged; this file adapts them to the plugin interface
 // described in PLAN.md.
 
+import { placesBy } from '../../core/night.js';
 import {
   createGame, addPlayer, startGame, act, timeout, pending, publicView, playerView, renamePlayer, setSetting,
   MIN_PLAYERS, MAX_PLAYERS,
@@ -67,6 +68,8 @@ export default {
   cues: { table: tableCues, phone: phoneCues },
   mustAct,
   /** One line for the lobby list from the last game's public view, e.g. "durak ×2". */
+  /** Finishing places for tonight's standings. Out of cards first is best; the durak is last. */
+  places: (pub) => placesBy(pub.players, (p) => (pub.out.includes(p.id) ? pub.players.length - pub.out.indexOf(p.id) : 0)),
   tally(pub, pid) {
     const n = pub?.players?.find((p) => p.id === pid)?.losses;
     return n ? `durak ×${n}` : '';

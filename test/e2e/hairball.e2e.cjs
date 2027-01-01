@@ -67,9 +67,31 @@ const assert = (ok, msg) => { if (!ok) throw new Error(msg); };
     await host.waitForFunction((s) => window.__gn.view.mine.step !== s, g.step, { timeout: 5000 });
   }
   assert(seen.at(-1) === 'over', 'the game ends');
-  await host.click('[data-do="again"]');
-  await phones[1].waitForFunction(() => window.__gn.view.mine?.gameNo === 2 && window.__gn.view.mine.phase === 'write');
+  // Tonight's standings: a line on the phones, a card on the TV, and the lobby after.
+  await phones[1].click('#overBar [data-do="standings"]');
+  assert(await phones[1].locator('#menuNight .standings li').count() === N, 'everyone is in the standings');
+  if (OUT) { await phones[1].waitForTimeout(400); await phones[1].screenshot({ path: `${OUT}hb${N}-phone-standings.png` }); }
+  await phones[1].click('#sheetClose');
+  if (OUT) await host.screenshot({ path: `${OUT}hb${N}-host-over.png` });
+  await tv.waitForSelector('#night:not([hidden]) .standings li', { timeout: 15000 });
+  const off = await tv.evaluate(() => [...document.querySelectorAll('#night li, #night h2, #night p')].filter((e) => { const r = e.getBoundingClientRect(); return r.top < 0 || r.left < 0 || r.right > innerWidth || r.bottom > innerHeight; }).length);
+  if (OUT) { await tv.waitForTimeout(500); await tv.screenshot({ path: `${OUT}hb${N}-tv-night.png` }); }
+  assert(!off, `${off} standings rows off the TV`);
+  await host.click('#overBar [data-do="lobby"]');
+  await tv.waitForSelector('#lobby:not([hidden]) .players .pts');
+  await host.waitForSelector('#lobby .players');
+  await tv.waitForTimeout(400);
+  const cut = await tv.evaluate(() => { const top = document.querySelector('.tv-controls').getBoundingClientRect().top; return [...document.querySelectorAll('#lobby li, #bigCode span, #lobbyNote, .tv-join .brand, #hostLine')].filter((e) => { const r = e.getBoundingClientRect(); return r.top < 0 || r.bottom > top; }).length; });
+  assert(!cut, `${cut} things cut off in the TV lobby`);
+  if (OUT) { await tv.waitForTimeout(600); await tv.screenshot({ path: `${OUT}hb${N}-tv-lobby-night.png` }); }
+  await host.click('[data-do="unchoose"]');
+  await phones[1].waitForSelector('#lobby .standings');
+  if (OUT) await phones[1].screenshot({ path: `${OUT}hb${N}-phone-room.png`, fullPage: true });
+  await host.evaluate(() => window.__gn.session?.setGame?.('hairball'));
+  if (!(await host.locator('[data-do="start"]').count())) { await host.click('[data-do="choose"]').catch(() => {}); await host.click('.game-card[data-game="hairball"]'); }
+  await host.click('[data-do="start"]:not(:disabled)');
+  await phones[1].waitForFunction(() => window.__gn.view.mine.phase === 'write');
   assert(!errors.length, errors.join(' | '));
-  console.log(`ok   ${N} players, ${seen.filter((x) => x === 'vote').length} votes, champion on TV, second game dealt`);
+  console.log(`ok   ${N} players, ${seen.filter((x) => x === 'vote').length} votes, champion on TV, standings kept, second game dealt`);
   await browser.close();
 })().catch((e) => { console.error(e); process.exit(1); });

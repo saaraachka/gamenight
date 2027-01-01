@@ -80,6 +80,22 @@ test('a full game: host + phone + bot, hands stay private, game ends', async () 
   host.close();
 });
 
+test('tonight’s points reach the phones once per game and outlive a change of game', async () => {
+  const r = await setup({ bots: 1 });
+  const { host, phone } = r;
+  assert.equal(host.view().room.night, null);
+  assert.equal(host.start(), null);
+  assert.equal(await playOut(r), true, 'game finished');
+  await until(() => phone.view().room.night?.games === 1, { what: 'phone sees the standings' });
+  const before = phone.view().room.night.rows;
+  assert.equal(before.length, 2, 'people, not the bot');
+  assert.ok(before.every((x) => x.points === x.gain && x.points >= 1));
+  host.toLobby();
+  host.setGame('bigtwo');
+  await until(() => phone.view().room.gameId === 'bigtwo', { what: 'new game' });
+  assert.deepEqual(phone.view().room.night.rows, before);
+});
+
 test('a phone that refreshes mid-game gets its hand back from the saved room', async () => {
   const r = await setup({ bots: 1 });
   r.host.start();
