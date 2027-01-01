@@ -108,7 +108,20 @@ const talltails = () => `<g stroke="${INK}" stroke-width="6" stroke-linejoin="ro
   + `<rect x="74" y="99" width="112" height="70" rx="15" fill="${INK}"/><path d="M164 160c2 26-26 38-38 24-8-10 4-20 11-13" fill="none" stroke-width="17"/><rect x="74" y="92" width="112" height="70" rx="15" fill="${YELLOW}"/><path d="M164 160c2 26-26 38-38 24-8-10 4-20 11-13" fill="none" stroke="${YELLOW}" stroke-width="7"/></g>`
   + `<g fill="${INK}"><circle cx="104" cy="127" r="8"/><circle cx="130" cy="127" r="8"/><circle cx="156" cy="127" r="8"/></g>`;
 
-const ART = { durak, bigtwo, scopa, scala40, mahjong, tessera, kozel, whiskers, beadlock, talltails };
+// A fuzzy hairball, laughing at its own joke.
+const hairball = () => {
+  const tufts = Array.from({ length: 36 }, (_, i) => {
+    const a = (i * Math.PI) / 18;
+    const r = i % 2 ? 68 : 86 + (i % 4) * 2;
+    return `${i ? 'L' : 'M'}${(100 + Math.cos(a) * r).toFixed(1)} ${(98 + Math.sin(a) * r).toFixed(1)}`;
+  }).join('');
+  return `<g stroke="${INK}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">`
+    + `<path d="${tufts}z" fill="${INK}" transform="translate(0 7)"/><path d="${tufts}z" fill="#9A6AF2"/>`
+    + `<path d="M58 84l16-13 16 13M110 84l16-13 16 13" fill="none" stroke-width="8"/>`
+    + `<path d="M62 104h76c0 52-76 52-76 0z" fill="${INK}"/><path d="M80 134c10-12 30-12 40 0-10 11-30 11-40 0z" fill="#FF8C86" stroke="none"/><path d="M71 107h58v7H71z" fill="#fff" stroke="none"/></g>`;
+};
+
+const ART = { durak, bigtwo, scopa, scala40, mahjong, tessera, kozel, whiskers, beadlock, talltails, hairball };
 export const hasArt = (gameId) => Object.hasOwn(ART, gameId);
 
 /** A game's picture as inline SVG (decorative: the game's name is always beside it). */

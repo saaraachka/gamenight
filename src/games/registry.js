@@ -11,8 +11,9 @@ import kozel from './kozel/index.js';
 import whiskers from './whiskers/index.js';
 import beadlock from './beadlock/index.js';
 import talltails from './talltails/index.js';
+import hairball from './hairball/index.js';
 
-export const registry = makeRegistry([durak, kozel, bigtwo, scopa, scala40, mahjong, tessera, whiskers, beadlock, talltails]);
+export const registry = makeRegistry([durak, kozel, bigtwo, scopa, scala40, mahjong, tessera, whiskers, beadlock, talltails, hairball]);
 
 /** Shown on the home screen, greyed out, until they're ported. */
 export const COMING_SOON = [];

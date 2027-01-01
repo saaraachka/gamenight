@@ -47,6 +47,7 @@
   --whiskers: #C9E3A0;       /* pistachio */
   --beadlock: #E8BDEB;       /* orchid */
   --talltails: #A9DDE0;      /* lagoon */
+  --hairball: #F59C8E;       /* salmon */
 
   --g: var(--yellow);
 
@@ -125,6 +126,7 @@
 [data-game="whiskers"] { --g: var(--whiskers); }
 [data-game="beadlock"] { --g: var(--beadlock); }
 [data-game="talltails"] { --g: var(--talltails); }
+[data-game="hairball"] { --g: var(--hairball); }
 /* The derived shades are re-evaluated where --g changes. */
 [data-game] {
   --felt: color-mix(in srgb, var(--g) 26%, #F3EDE3);

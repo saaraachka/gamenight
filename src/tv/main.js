@@ -57,6 +57,8 @@ async function boot() {
     connect(c);
   });
   const toEnter = () => {
+    clearTimeout(updateTimer);
+    updateTimer = null;
     client?.close();
     client = null;
     destroyTable();
@@ -113,7 +115,11 @@ function onUpdate(v) {
     return show('wait');
   }
   const P = registry.get(v.room.gameId);
-  if (v.room.chosen || v.room.phase !== 'lobby') document.body.dataset.game = v.room.gameId;
+  const needed = v.room.chosen || v.room.phase !== 'lobby'; // not while "Choosing a game…"
+  if (!P && needed) return updatePage();
+  clearTimeout(updateTimer);
+  updateTimer = null;
+  if (needed) document.body.dataset.game = v.room.gameId;
   else delete document.body.dataset.game;
   document.body.classList.toggle('in-game', v.room.phase !== 'lobby');
   if (v.room.phase === 'lobby') {
@@ -127,6 +133,27 @@ function onUpdate(v) {
   }
   $('paused').hidden = !v.hostAway;
   $('pausedText').textContent = `Waiting for ${v.room.hostName || 'the host'} to come back. The game continues as soon as they reopen Game Night.`;
+}
+
+// A TV page can stay open for days, so the room may pick a game that was added
+// since it loaded. Reload to get it (the reload comes back to this room), at
+// once and then every so often in case the new version isn't out everywhere.
+const UPDATE_RETRY_MS = 30000;
+let updateTimer = null;
+function updatePage() {
+  destroyTable();
+  $('paused').hidden = true;
+  $('waitTitle').textContent = 'Updating this screen…';
+  $('waitText').textContent = 'This game is newer than the page on this TV. If nothing happens, refresh the page.';
+  show('wait');
+  if (updateTimer) return;
+  try {
+    const wait = Number(sessionStorage.getItem('gn:tvUpdate') || 0) + UPDATE_RETRY_MS - Date.now();
+    updateTimer = setTimeout(() => {
+      sessionStorage.setItem('gn:tvUpdate', String(Date.now()));
+      location.reload();
+    }, Math.max(0, wait));
+  } catch {} // no storage: can't tell a first try from a loop, so leave it to them
 }
 
 function renderLobby(v, P) {
