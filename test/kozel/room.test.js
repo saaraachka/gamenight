@@ -39,11 +39,12 @@ test('Kozel: host + phone + bot play a match to the goat, Next round between rou
   const phone = track(await createClient({ code, role: 'player', net: N, me: P.me, keys: P.keys }));
   await until(() => phone.view().status === 'joined', { what: 'phone seated' });
   host.addBot();
-  assert.equal(host.setOption('target', 51), undefined);
+  // 101, because one bad round can reach 51 and this needs a pause between rounds.
+  assert.equal(host.setOption('target', 101), undefined);
   assert.equal(host.nextRound(), 'Not between rounds.');
   assert.equal(host.start(), null);
   await until(() => phone.view().mine?.hand?.length === 7, { what: 'phone got 7 tiles' });
-  assert.equal(host.view().room.game.settings.target, 51);
+  assert.equal(host.view().room.game.settings.target, 101);
   assert.equal(host.view().room.game.bazaar, 28 - 21);
 
   // A snoop on the channel sees counts and the line, never a hand.
@@ -93,7 +94,7 @@ test('Kozel: host + phone + bot play a match to the goat, Next round between rou
   await until(() => phone.view().room.phase === 'over', { what: 'phone sees the goat' });
   const g = host.view().room.game;
   assert.ok(g.goat?.length);
-  for (const pid of g.goat) assert.ok(g.players.find((p) => p.id === pid).score >= 51);
+  for (const pid of g.goat) assert.ok(g.players.find((p) => p.id === pid).score >= 101);
   assert.ok(rounds >= 1, 'at least one round was scored before the end');
 
   // Deal again: a fresh match, scores back to zero, the goat tally carried.
