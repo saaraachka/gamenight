@@ -31,6 +31,7 @@ const toAction = (move) => (move?.sets ? { type: 'commit', sets: move.sets } : {
 
 export default {
   id: 'tessera',
+  kind: 'tiles',
   name: 'Tessera',
   blurb: 'Lay runs and groups of numbered tiles, rework the table, empty your rack.',
   players: { min: MIN_PLAYERS, max: MAX_PLAYERS, best: '3–4' },

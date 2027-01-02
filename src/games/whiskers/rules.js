@@ -16,6 +16,7 @@ import { tableCues, phoneCues, mustAct } from './cues.js';
 
 export default {
   id: 'whiskers',
+  kind: 'cards',
   name: 'Whiskers',
   blurb: 'Match the colour or the symbol, shed your cards, and meow at one.',
   players: { min: MIN_PLAYERS, max: MAX_PLAYERS, best: '3–8' },

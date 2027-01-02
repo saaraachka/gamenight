@@ -19,6 +19,7 @@ import { tableCues, phoneCues, isMyTurn } from './cues.js';
 
 export default {
   id: 'scala40',
+  kind: 'cards',
   name: 'Scala 40',
   blurb: 'Italian rummy: open with 40, meld, go out.',
   players: { min: MIN_PLAYERS, max: MAX_PLAYERS, best: '2–6' },

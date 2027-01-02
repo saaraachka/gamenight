@@ -6,6 +6,7 @@ import { openBus, createDb } from '../src/core/net/local.js';
 import { makeRegistry } from '../src/core/registry.js';
 import durak from '../src/games/durak/rules.js';
 import bigtwo from '../src/games/bigtwo/rules.js';
+import threerows from '../src/games/threerows/rules.js';
 import scopa from '../src/games/scopa/rules.js';
 import scala40 from '../src/games/scala40/rules.js';
 import mahjong from '../src/games/mahjong/rules.js';
@@ -18,7 +19,7 @@ import hairball from '../src/games/hairball/rules.js';
 import aux from '../src/games/aux/rules.js';
 
 // The pure side of every game (the views need a browser).
-export const registry = makeRegistry([durak, bigtwo, scopa, scala40, mahjong, tessera, kozel, whiskers, beadlock, talltails, hairball, aux]);
+export const registry = makeRegistry([durak, bigtwo, threerows, scopa, scala40, mahjong, tessera, kozel, whiskers, beadlock, talltails, hairball, aux]);
 
 export function memBacking() {
   const m = new Map();

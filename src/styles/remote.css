@@ -32,8 +32,8 @@ body.tv.remote .tv-controls:focus-within { opacity: 1; }
 @media (min-width: 800px) and (max-height: 640px) {
   body.tv-fit.in-game .room-bar { min-height: 46px; padding-block: 3px; }
   body.tv-fit.in-game .room-bar .icon-btn { width: 36px; height: 36px; }
-  body.tv-fit .game-root :is(.dk-top, .b2-top, .sc-top, .s4-top, .mj-top, .ts-top, .kz-top, .wk-top, .bl-top) { min-height: 38px; padding-block: 4px; }
-  body.tv-fit .game-root :is(.dk-top, .b2-top, .sc-top, .s4-top, .mj-top, .ts-top, .kz-top, .wk-top, .bl-top) .turn { display: flex; align-items: baseline; gap: 12px; }
+  body.tv-fit .game-root :is(.dk-top, .b2-top, .sc-top, .s4-top, .mj-top, .ts-top, .kz-top, .wk-top, .bl-top, .tr-top) { min-height: 38px; padding-block: 4px; }
+  body.tv-fit .game-root :is(.dk-top, .b2-top, .sc-top, .s4-top, .mj-top, .ts-top, .kz-top, .wk-top, .bl-top, .tr-top) .turn { display: flex; align-items: baseline; gap: 12px; }
 
   body.tv-fit .game-root :is(.hand-area, .rack-area) { min-height: 176px; padding: 6px 290px 6px 14px; }
   body.tv-fit .game-root .actions {

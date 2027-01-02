@@ -8,32 +8,32 @@ body .game-root { font-family: var(--font-body); color: var(--ink); }
 body .game-root b, body .game-root strong { font-weight: 700; }
 
 /* ------------------------------------------------------------ status bar */
-body .game-root :is(.dk-top, .b2-top, .sc-top, .s4-top, .mj-top, .ts-top, .kz-top, .wk-top, .bl-top) {
+body .game-root :is(.dk-top, .b2-top, .sc-top, .s4-top, .mj-top, .ts-top, .kz-top, .wk-top, .bl-top, .tr-top) {
   background: var(--paper);
   border-bottom: 2px solid var(--line);
   padding: 8px var(--s4);
   min-height: 52px;
   transition: background-color var(--t-ui) var(--ease), border-color var(--t-ui);
 }
-body .game-root :is(.dk-top, .b2-top, .sc-top, .s4-top, .mj-top, .ts-top, .kz-top, .wk-top, .bl-top) .turn b,
-body .game-root :is(.dk-top, .b2-top, .sc-top, .s4-top, .mj-top, .ts-top, .kz-top, .wk-top, .bl-top) > div > b:first-child {
+body .game-root :is(.dk-top, .b2-top, .sc-top, .s4-top, .mj-top, .ts-top, .kz-top, .wk-top, .bl-top, .tr-top) .turn b,
+body .game-root :is(.dk-top, .b2-top, .sc-top, .s4-top, .mj-top, .ts-top, .kz-top, .wk-top, .bl-top, .tr-top) > div > b:first-child {
   font-family: var(--font-display); font-weight: 800; font-size: 19px; letter-spacing: var(--track-tight);
 }
-body .game-root :is(.dk-top, .b2-top, .sc-top, .s4-top, .mj-top, .ts-top, .kz-top, .wk-top, .bl-top) .muted { color: var(--ink-2); }
-body .game-root .must-act :is(.dk-top, .b2-top, .sc-top, .s4-top, .mj-top, .ts-top, .kz-top, .wk-top, .bl-top) {
+body .game-root :is(.dk-top, .b2-top, .sc-top, .s4-top, .mj-top, .ts-top, .kz-top, .wk-top, .bl-top, .tr-top) .muted { color: var(--ink-2); }
+body .game-root .must-act :is(.dk-top, .b2-top, .sc-top, .s4-top, .mj-top, .ts-top, .kz-top, .wk-top, .bl-top, .tr-top) {
   background: var(--yellow);
   border-bottom-color: var(--ink);
   color: var(--ink);
 }
-body .game-root .must-act :is(.dk-top, .b2-top, .sc-top, .s4-top, .mj-top, .ts-top, .kz-top, .wk-top, .bl-top) .muted { color: var(--ink); opacity: 0.75; }
+body .game-root .must-act :is(.dk-top, .b2-top, .sc-top, .s4-top, .mj-top, .ts-top, .kz-top, .wk-top, .bl-top, .tr-top) .muted { color: var(--ink); opacity: 0.75; }
 
 /* timers in the status bar (each game names its own) */
-body .game-root :is(.dk-timer, .b2-timer, .sc-timer, .s4-timer, .mj-timer, .ts-timer, .kz-timer, .wk-timer, .bl-timer, .timer) {
+body .game-root :is(.dk-timer, .b2-timer, .sc-timer, .s4-timer, .mj-timer, .ts-timer, .kz-timer, .wk-timer, .bl-timer, .tr-timer, .timer) {
   font-family: var(--font-display); font-weight: 900; font-variant-numeric: tabular-nums;
   background: var(--card); color: var(--ink); border: 2px solid var(--ink); border-radius: var(--r-xs);
   padding: 2px 8px; box-shadow: none;
 }
-body .game-root :is(.dk-timer, .b2-timer, .sc-timer, .s4-timer, .mj-timer, .ts-timer, .kz-timer, .wk-timer, .bl-timer, .timer).low { background: var(--bad); color: #fff; }
+body .game-root :is(.dk-timer, .b2-timer, .sc-timer, .s4-timer, .mj-timer, .ts-timer, .kz-timer, .wk-timer, .bl-timer, .tr-timer, .timer).low { background: var(--bad); color: #fff; }
 
 /* ------------------------------------------------------------ opponents */
 body .game-root .others { gap: var(--s2); padding: var(--s2) var(--s3) 0; }
@@ -112,7 +112,7 @@ body .game-root .over-list .opp-cat, body .game-root .over-list .cat-face { widt
 body.tv :is(.overlay-card) { background: var(--paper) !important; border: 0.3vh solid var(--ink); box-shadow: 0 0.8vh 0 var(--ink) !important; }
 body.tv :is(.overlay-card) h2 { color: var(--ink) !important; font-family: var(--font-display); }
 body.tv :is(.banner) { border: 0.3vh solid var(--ink); box-shadow: 0 0.6vh 0 var(--ink) !important; font-family: var(--font-display); }
-body.tv :is(.dk-tv-over, .b2-tv-over, .sc-tv-over, .s4-tv-over, .mj-tv-over, .ts-tv-over, .kz-tv-over, .wk-tv-over, .bl-tv-over) { background: rgba(41, 32, 54, 0.4) !important; }
+body.tv :is(.dk-tv-over, .b2-tv-over, .sc-tv-over, .s4-tv-over, .mj-tv-over, .ts-tv-over, .kz-tv-over, .wk-tv-over, .bl-tv-over, .tr-tv-over) { background: rgba(41, 32, 54, 0.4) !important; }
 body.tv .go-mood { display: flex; justify-content: center; gap: 2vh; margin-bottom: 1vh; }
 body.tv .go-mood .mood-cat { width: 16vh; height: 16vh; }
 

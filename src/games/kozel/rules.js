@@ -16,6 +16,7 @@ import { tableCues, phoneCues, mustAct } from './cues.js';
 
 export default {
   id: 'kozel',
+  kind: 'tiles',
   name: 'Kozel',
   native: 'Козёл',
   blurb: 'Dominoes, the Draw game. First to 101 is the goat.',

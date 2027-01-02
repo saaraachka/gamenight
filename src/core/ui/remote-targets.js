@@ -16,6 +16,8 @@ export const GAME_CONTROLS = [
   // Scala 40: whole melds while you hold cards to add, single cards to borrow otherwise.
   { sel: '.s4-phone .melds .meld[data-meld]', when: () => has(picked) },
   { sel: '.s4-phone .my-play .melds .meld .card[data-card]', when: () => !has(picked) },
+  // Three Rows: cards already in a row (the rows themselves are buttons).
+  { sel: '.tr-phone .tr-row .card[data-card]', when: () => has('.must-act') },
   // Tessera: tiles to pick, then sets (and the new-set strip) to put them in.
   { sel: '.ts-phone .rack .tile[data-id]' },
   { sel: '.ts-phone .my-turn .sets .tile[data-id]', when: () => !has(pickedTile) },

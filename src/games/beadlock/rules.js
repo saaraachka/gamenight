@@ -10,6 +10,7 @@ const int = (v, max) => Number.isInteger(v) && v >= 0 && v <= max;
 
 export default {
   id: 'beadlock',
+  kind: 'puzzles',
   name: 'Beadlock',
   blurb: 'Fit the bead pieces together until every socket is full. Relax with it alone, or race your friends on the same puzzle.',
   players: { min: 1, max: MAX_PLAYERS, best: '1–12', bots: false },

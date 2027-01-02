@@ -14,6 +14,7 @@ const CARD_RE = /^\d{1,2}[SCDH]$/;
 
 export default {
   id: 'bigtwo',
+  kind: 'cards',
   name: 'Big Two',
   native: '鋤大D',
   blurb: 'Shed your hand with pairs, straights and full houses.',

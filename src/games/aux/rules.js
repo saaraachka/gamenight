@@ -5,6 +5,7 @@ import { tableCues, phoneCues, mustAct } from './cues.js';
 
 export default {
   id: 'aux',
+  kind: 'party',
   name: 'Pass the Aux',
   blurb: 'One prompt, everyone picks a song. Hear them all, vote for the best, then find out whose it was.',
   players: { min: MIN_PLAYERS, max: MAX_PLAYERS, best: '4–10', bots: false },

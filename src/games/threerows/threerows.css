@@ -1,0 +1,121 @@
+/* Three Rows: phone (.tr-phone) and TV (.tr-table). */
+
+.tr .tr-cards { display: flex; gap: var(--gap-c, 4px); }
+.tr .tr-slot { flex: none; width: var(--cw); height: calc(var(--cw) * 1.42); border-radius: calc(var(--cw) * 0.12); border: 2px dashed var(--line-2); }
+.tr-table .tr-slot { background: var(--felt-light); }
+.tr .tr-cards .card { --cw: inherit; }
+.tr .tr-pts { font-family: var(--font-display); font-weight: 900; font-variant-numeric: tabular-nums; color: var(--ink-2); text-align: right; }
+.tr .tr-pts.up { color: #1F7A4C; }
+.tr .tr-pts.down { color: var(--bad-ink); }
+
+/* ================================================================ phone */
+.tr-phone, .tr-phone .tr-play { position: absolute; inset: 0; }
+.tr-phone .tr-play { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; }
+.tr-phone [hidden] { display: none !important; }
+.tr-phone .tr-top { display: flex; align-items: center; gap: 10px; }
+.tr-phone .tr-top .turn { display: grid; flex: 1; min-width: 0; line-height: 1.2; }
+.tr-phone .tr-top .turn span { font-size: 13px; }
+.tr-phone .others { display: flex; overflow-x: auto; scrollbar-width: none; }
+.tr-phone .opp { flex: none; white-space: nowrap; }
+
+.tr-phone .table-area { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 12px; display: grid; align-items: center; grid-row: 3; }
+.tr-phone .tr-rows { --cw: 46px; display: grid; gap: 7px; justify-content: center; }
+.tr-phone .tr-row { display: grid; grid-template-columns: 84px auto; gap: 8px; align-items: stretch; }
+.tr-phone .tr-lbl { display: grid; align-content: center; gap: 2px; padding: 4px 6px; text-align: left; border-radius: var(--r-sm); border: 2px solid transparent; background: none; color: var(--ink); font: inherit; line-height: 1.15; cursor: pointer; }
+.tr-phone .tr-lbl b { font-family: var(--font-display); font-weight: 800; font-size: 17px; }
+.tr-phone .tr-lbl small { font-size: 12px; font-weight: 700; color: var(--ink-2); overflow-wrap: anywhere; }
+.tr-phone .tr-row.open .tr-lbl { background: var(--card); border-color: var(--ink); box-shadow: 0 3px 0 var(--ink); }
+.tr-phone .tr-row.open .tr-slot { border-color: var(--ink-3); background: var(--card); }
+.tr-phone .tr-row .card, .tr-phone .tr-row .tr-slot { cursor: pointer; }
+.tr-phone .tr-row .card.sel { box-shadow: 0 0 0 3px var(--info), 0 6px 0 var(--ink); transform: translateY(-4px); z-index: 2; }
+.tr-phone .tr-play > .info { grid-row: 3; align-self: end; z-index: 3; padding: 0 14px 8px; text-align: center; font-size: 14px; pointer-events: none; }
+.tr-phone .tr-play > .info:empty { display: none; }
+.tr-phone .tr-play > .info .note { display: inline-block; padding: 8px 12px; border-radius: var(--r-sm); background: var(--card); border: 2px solid var(--ink); color: var(--ink); }
+
+.tr-phone .hand-area { padding: 8px 12px 6px; }
+.tr-phone .hand-tools { display: flex; gap: 8px; min-height: 44px; }
+.tr-phone .hand-tools .chip:last-child { margin-left: auto; }
+.tr-phone .hand { --cw: 44px; display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 8px 5px; padding: 8px 0 4px; min-height: calc(var(--cw) * 2.84 + 20px); }
+.tr-phone .hand .card { --cw: inherit; cursor: pointer; }
+.tr-phone .hand .card.sel { transform: translateY(-6px); z-index: 2; }
+.tr-phone .tr-none { align-self: center; max-width: 340px; text-align: center; font-size: 15px; line-height: 1.4; }
+.tr-phone .actions { display: flex; align-items: center; }
+.tr-phone .actions .btn { flex: 1; }
+.tr-phone .actions .waiting { flex: 1.2; font-size: 14px; text-align: center; }
+
+.tr-phone .tr-reveal, .tr-phone .tr-over { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 14px 120px; }
+.tr-phone .tr-sheet { max-width: 520px; margin: 0 auto; display: grid; gap: 12px; }
+.tr-phone .tr-sheet > p { margin: 0; text-align: center; font-size: 14px; }
+.tr-phone .tr-sheet h2 { margin: -6px 0 0; text-align: center; font-size: 26px; font-weight: 900; }
+.tr-phone .tr-totals { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tr-phone .tr-totals li { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 10px 4px 4px; border-radius: var(--r-sm); background: var(--card); font-weight: 700; font-size: 14px; min-width: 0; }
+.tr-phone .tr-totals li.me { background: var(--yellow-soft); }
+.tr-phone .tr-totals .opp-cat { width: 28px; height: 28px; flex: none; }
+.tr-phone .tr-totals .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tr-phone .tr-totals b { font-family: var(--font-display); font-weight: 900; font-size: 18px; min-width: 20px; text-align: right; }
+.tr-phone .tr-sweep { line-height: 1.5; }
+.tr-phone .tr-cmp { display: grid; gap: 8px; padding: 10px 12px; border-radius: var(--r-md); background: var(--card); }
+.tr-phone .tr-cmp h3 { margin: 0; font-size: 16px; font-weight: 800; }
+.tr-phone .tr-line { --cw: 30px; --gap-c: 3px; display: grid; grid-template-columns: minmax(0, 1fr) auto 28px; gap: 8px; align-items: center; }
+.tr-phone .tr-line .who { min-width: 0; font-weight: 700; font-size: 14px; line-height: 1.2; overflow-wrap: anywhere; }
+.tr-phone .tr-line .who small { display: block; min-height: 1.2em; font-size: 12px; font-weight: 500; color: var(--ink-2); }
+/* Small cards: a big rank and suit, nothing else. */
+.tr-phone .tr-line .card .pip, .tr-phone .tr-line .card .br { display: none; }
+.tr-phone .tr-line .card .tl { inset: 0; justify-content: center; }
+.tr-phone .tr-line .card .corner b { font-size: 16px; }
+.tr-phone .tr-line .card .corner i { font-size: 14px; }
+
+.tr-phone .tr-over { display: grid; place-items: center; }
+.tr-phone .over-card { width: 100%; max-width: 420px; text-align: center; display: grid; justify-items: center; }
+.tr-phone .over-card h2, .tr-phone .over-card p { margin: 0; }
+.tr-phone .over-list { list-style: none; padding: 0; margin: 8px 0; width: 100%; display: grid; }
+.tr-phone .over-list li { display: flex; align-items: center; gap: 10px; padding: 8px 14px; font-size: 17px; text-align: left; }
+.tr-phone .over-list .right { margin-left: auto; font-size: 14px; }
+
+/* ================================================================ TV */
+.tr-table { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr auto; gap: 1.6vh; padding: 1.6vh 1vw 1vh; }
+.tr-table .arena-head { display: flex; align-items: center; gap: 2vw; min-height: 6vh; }
+.tr-table .status { flex: 1; min-width: 0; font-family: var(--font-display); font-size: 3.4vh; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tr-table .status em { font-style: normal; }
+.tr-table .clock { font-size: 3.4vh; font-weight: 900; font-variant-numeric: tabular-nums; padding: 0.4vh 1.8vh; border-radius: 1.4vh; background: var(--card); }
+.tr-table .clock.low { background: var(--bad); color: #fff; }
+.tr-table .tr-cols { min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1.2vw; justify-content: center; align-content: center; --cw: min(12vh, 5.2vw); --gap-c: 0.6vh; }
+.tr-table .tr-cols[data-n="4"] { --cw: min(12vh, 4.9vw); --gap-c: 0; }
+/* Four across: cards overlap a little so they can be bigger. */
+.tr-table .tr-cols[data-n="4"] :is(.card, .tr-slot) + :is(.card, .tr-slot) { margin-left: calc(var(--cw) * -0.215); }
+.tr-table .tr-cols[data-n="4"] .card .br { display: none; }
+.tr-table .tr-cols[data-n="4"] .card .pip { right: calc(var(--cw) * 0.12); top: calc(var(--cw) * 0.34); font-size: calc(var(--cw) * 0.56); }
+.tr-table .tr-col { display: grid; gap: 1.6vh; justify-items: center; padding: 1.6vh 1vw 1.4vh; border-radius: 2.6vh; background: var(--felt-light); min-width: 0; }
+.tr-table .tr-col.offline .name { opacity: 0.5; }
+.tr-table .tr-who { width: 100%; display: flex; align-items: center; gap: 1vh; min-width: 0; min-height: 5.6vh; }
+.tr-table .tr-who .name { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.8vh; font-family: var(--font-display); font-size: 3vh; font-weight: 900; }
+.tr-table .tr-who .name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tr-table .tr-who .bot-icon { width: 3vh; height: 3vh; }
+.tr-table .tr-who .tr-pts { font-size: 3vh; }
+.tr-table .tr-score { font-family: var(--font-display); font-size: 4vh; font-weight: 900; font-variant-numeric: tabular-nums; }
+.tr-table .role { padding: 0.3vh 1vh; border-radius: 0.8vh; font-size: 1.9vh; font-weight: 700; background: var(--wash); }
+.tr-table .role.ready { background: var(--good-soft); }
+.tr-table .tr-trow { display: grid; gap: 1vh; justify-items: center; width: 100%; }
+.tr-table .tr-cap { display: flex; justify-content: center; align-items: baseline; gap: 1vh; max-width: 100%; min-height: 3vh; font-size: 2.2vh; line-height: 3vh; font-weight: 700; color: var(--ink-2); }
+.tr-table .tr-cap span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tr-table .tr-cap .tr-pts { font-size: 2.6vh; }
+.tr-table .cheat { font-size: 1.9vh; color: var(--ink-2); text-align: center; padding: 0 22vw; line-height: 1.35; }
+.tr-table .cheat b { color: var(--ink); }
+.tr-table .tr-tv-over { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; }
+.tr-table .tr-tv-over[hidden] { display: none; }
+.tr-table .overlay-card { width: min(110vh, 70vw); padding: 4vh 4vw; border-radius: 3vh; text-align: center; }
+.tr-table .overlay-card h2 { margin: 0 0 2vh; font-size: 6vh; font-weight: 900; }
+.tr-table .scores { width: 100%; border-collapse: collapse; font-size: 3vh; font-variant-numeric: tabular-nums; }
+.tr-table .scores th { font-size: 2vh; color: var(--ink-2); padding: 1vh; }
+.tr-table .scores td { padding: 1.3vh 1vh; border-top: 1px solid var(--line); font-weight: 700; }
+.tr-table .scores :is(td, th):first-child { text-align: left; }
+
+/* ================================================================ how to play */
+.tr-rules .mini-row { margin-left: 4px; }
+
+/* A TV's own browser playing a hand (see remote.css): rows side by side. */
+@media (min-width: 800px) and (max-height: 640px) {
+  body.tv-fit .tr-phone .tr-rows { --cw: 42px; grid-auto-flow: column; gap: 14px; }
+  body.tv-fit .tr-phone .tr-row { grid-template-columns: auto; align-content: start; }
+  body.tv-fit .tr-phone .hand { flex-wrap: nowrap; min-height: 0; }
+}

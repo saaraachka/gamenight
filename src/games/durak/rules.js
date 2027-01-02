@@ -15,6 +15,7 @@ const ACTIONS = new Set(['attack', 'defend', 'transfer', 'take', 'done']);
 
 export default {
   id: 'durak',
+  kind: 'cards',
   name: 'Durak',
   native: 'Дурак',
   blurb: 'Attack, defend, don’t be the fool. The Russian classic.',

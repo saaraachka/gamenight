@@ -20,7 +20,7 @@ export const LOOKS = {
   jewish: [['blue-kippah', 'payos'], ['knit-kippah', null], ['black-kippah', 'payos'], ['blue-kippah', null], ['knit-kippah', 'payos'], ['black-kippah', 'blue-kerchief']],
 };
 /** Which country's wardrobe each game uses. */
-export const GAME_LOOK = { durak: 'russia', kozel: 'russia', bigtwo: 'china', mahjong: 'china', scopa: 'italy', scala40: 'italy', tessera: 'jewish', whiskers: 'bandana', beadlock: 'bandana', talltails: 'bandana', hairball: 'bandana', aux: 'bandana' };
+export const GAME_LOOK = { durak: 'russia', kozel: 'russia', bigtwo: 'china', threerows: 'china', mahjong: 'china', scopa: 'italy', scala40: 'italy', tessera: 'jewish', whiskers: 'bandana', beadlock: 'bandana', talltails: 'bandana', hairball: 'bandana', aux: 'bandana' };
 
 /** [headwear, detail] slugs for a cat in a game, or null outside a game. */
 export function lookFor(cat, gameId) {

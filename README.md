@@ -67,6 +67,18 @@ A colour-matching shedding game for 2–8, every player for themselves. It plays
 - **Scoring.** The round ends the moment someone plays their last card (if it's a swipe or +4, the next player still draws, and those cards count). The winner scores every card left in the other hands: face value for numbers, 20 for naps, zoomies and swipes, 50 for calicos. First to the target (100 / 200 / 500, default 200) wins the match.
 - **Timer** (off by default). Runs out: you draw (or take the stack, or keep the card you drew) and your turn ends.
 
+## Three Rows (十三水): rules as implemented
+
+Chinese poker for 2–4, one deck, 13 cards each, every player for themselves.
+
+- **Rows.** Front 3, middle 5, back 5. Back at least as strong as middle, middle at least as strong as front; anything else can't be locked in, so there are no fouls.
+- **Ranking.** Ordinary poker. Suits never break ties. A-2-3-4-5 is the lowest straight. The front is only three of a kind, a pair or high card; against the middle its missing cards count as nothing.
+- **Scoring.** Each row against each other player's same row: 1 point from the loser, ties nothing. All three rows against someone: 3 more. Every hand sums to zero.
+- **Bonuses** (lobby option, off by default), on top for a row you win: three of a kind in front +2, full house in the middle +1, four of a kind in the middle or back +3, straight flush in the middle or back +4. No special 13-card hands.
+- **Match.** Most points after 1 / 3 / 5 / 10 hands (default 5).
+- **Timer** (off by default). Runs out: the bot's split is used for anyone not locked in.
+- **Bot.** Tries every legal split and adds up each row's chance of winning (`ladder.js`, measured from its own hands).
+
 ## Deployment
 
 `.github/workflows/deploy.yml` tests, builds and publishes to GitHub Pages on every push to `main` or the working branch. Pages must be set to "GitHub Actions" as its source.

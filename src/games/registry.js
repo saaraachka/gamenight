@@ -3,6 +3,7 @@
 import { makeRegistry } from '../core/registry.js';
 import durak from './durak/index.js';
 import bigtwo from './bigtwo/index.js';
+import threerows from './threerows/index.js';
 import scopa from './scopa/index.js';
 import scala40 from './scala40/index.js';
 import mahjong from './mahjong/index.js';
@@ -14,7 +15,7 @@ import talltails from './talltails/index.js';
 import hairball from './hairball/index.js';
 import aux from './aux/index.js';
 
-export const registry = makeRegistry([durak, kozel, bigtwo, scopa, scala40, mahjong, tessera, whiskers, beadlock, talltails, hairball, aux]);
+export const registry = makeRegistry([durak, kozel, bigtwo, threerows, scopa, scala40, mahjong, tessera, whiskers, beadlock, talltails, hairball, aux]);
 
 /** Shown on the home screen, greyed out, until they're ported. */
 export const COMING_SOON = [];

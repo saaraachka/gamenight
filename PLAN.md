@@ -42,6 +42,7 @@ Every game is the same kind of static site, written by the same hand, and they s
 | **Scopa** | 2–4 | Play to 11/16/21, Italian/French cards, timer | standard + `nextHand` | Capture choices, primiera, scopa banners. Deep-blue felt. |
 | **Beadlock** (new, no original repo) | 1–8, no bots | Challenge / free play, five challenge sets, race ends, hints, timer | plugin methods in `engine.js` | A puzzle, not a turn game: `pending` is everyone still working. The phone owns its board and sends a copy after each change; the host checks it. Public view has bead counts only until the race is over. |
 | **Kozel** (new, no original repo) | 2–4 | Goat at 51/101/151, 0-0 alone = 25, timer | standard + `nextRound` | Dominoes, the Draw game. Snake layout (`layout.js`), fish and goat moments, scores kept per side for a later 2v2 mode. Walnut felt. |
+| **Three Rows** (new, no original repo) | 2–4 | Hands 1/3/5/10, bonuses, timer | `startGame, act, next, timeout` | Chinese poker. Everyone arranges at once; rows are revealed one at a time. Teal. |
 
 ## 2. Architecture
 
@@ -136,6 +137,7 @@ A game is one folder under `src/games/<id>/` whose `index.js` default-exports:
 ```js
 export default {
   id: 'durak',
+  kind: 'cards',                             // its section on the game list (KINDS in core/registry.js)
   name: 'Durak',
   blurb: 'Russian attack-and-defend card game',
   players: { min: 2, max: 6, best: '3–4' },  // fillWithBots: true → Start is allowed short-handed; bots take empty seats (Mahjong)

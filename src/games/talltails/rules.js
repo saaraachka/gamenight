@@ -5,6 +5,7 @@ import { tableCues, phoneCues, mustAct } from './cues.js';
 
 export default {
   id: 'talltails',
+  kind: 'party',
   name: 'Tall Tails',
   blurb: 'A true fact with a word missing. Make up an ending, fool your friends, and spot the real one.',
   players: { min: MIN_PLAYERS, max: MAX_PLAYERS, best: '5–16', bots: false },

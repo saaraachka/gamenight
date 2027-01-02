@@ -127,7 +127,14 @@ const aux = () => `<g stroke="${INK}" stroke-width="6" stroke-linejoin="round" s
   + `<g transform="rotate(45 100 100)"><path d="M92 12q8-10 16 0v62H92z" fill="#FFF7E6"/><path d="M92 32h16M92 50h16" fill="none"/><rect x="82" y="72" width="36" height="14" rx="4" fill="#FFCF48"/><path d="M76 86h48v46q0 14-14 18v16H90v-16q-14-4-14-18z" fill="#4B6BD6"/><path d="M90 104h20M90 118h20" fill="none"/></g>`
   + `<path d="M34 34v44M34 34l30-9v43" fill="none"/><ellipse cx="25" cy="79" rx="10" ry="8" fill="#FFCF48"/><ellipse cx="55" cy="69" rx="10" ry="8" fill="#FFCF48"/></g>`;
 
-const ART = { durak, bigtwo, scopa, scala40, mahjong, tessera, kozel, whiskers, beadlock, talltails, hairball, aux };
+// Three rows, front to back: three cards, then five, then five.
+const threerows = () => {
+  const mini = (x, y, suit) => place(x, y, 0, slab(33, 45, 7) + shape(suit, 0, 0, 23, suit === 'heart' ? RED : INK));
+  const line = (y, n, suits, fill) => `<rect x="${100 - n * 19 - 3}" y="${y - 28}" width="${n * 38 + 6}" height="64" rx="13" fill="${fill}"/>` + suits.map((t, i) => mini(100 + (i - (n - 1) / 2) * 38, y, t)).join('');
+  return line(34, 3, ['spade', 'heart', 'spade'], '#FFFDF855') + line(100, 5, ['club', 'heart', 'spade', 'heart', 'club'], '#FFFDF899') + line(166, 5, ['heart', 'heart', 'heart', 'heart', 'heart'], YELLOW);
+};
+
+const ART = { threerows, durak, bigtwo, scopa, scala40, mahjong, tessera, kozel, whiskers, beadlock, talltails, hairball, aux };
 export const hasArt = (gameId) => Object.hasOwn(ART, gameId);
 
 /** A game's picture as inline SVG (decorative: the game's name is always beside it). */

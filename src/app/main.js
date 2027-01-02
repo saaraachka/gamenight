@@ -287,6 +287,12 @@ function gameCard(g, { note = '', unfit = false, count = playerCount(g) } = {}) 
     </button>`;
 }
 
+/** Every game, in sections by type. `opts(g)` adjusts a card. */
+const gameSections = (opts = () => ({})) => registry.sections().map((s) => `<section class="game-section" aria-labelledby="kind-${s.kind}">
+    <h2 id="kind-${s.kind}" class="kind-title">${escapeHtml(s.label)}</h2>
+    <div class="game-grid">${s.games.map((g) => gameCard(g, opts(g))).join('')}</div>
+  </section>`).join('');
+
 /** The game hub, for a solo game or for opening a room. */
 function showHub(mode) {
   hubMode = mode;
@@ -295,7 +301,7 @@ function showHub(mode) {
   $('hubNote').textContent = mode === 'solo'
     ? 'Pick a game. Bots fill the seats where a game needs them; you can add more before you start.'
     : 'Pick a game to open the room with. Once everyone\'s in, you can switch to any game that fits the group.';
-  $('hubGrid').innerHTML = registry.list().map((g) => gameCard(g)).join('');
+  $('hubGrid').innerHTML = gameSections();
   $('hub').querySelector('.home-scroll').scrollTop = 0;
   show('hub');
 }
@@ -571,7 +577,6 @@ function renderLobby(v, P) {
   // Empty seats only mean something once a game is picked.
   if (solo || room.chosen) for (let i = n; i < P.players.min; i++) rows.push(`<li class="empty">${fill ? 'Empty seat. A bot sits here.' : 'Waiting for a player…'}</li>`);
 
-  const games = registry.list();
   const opts = optionsFor(P).map((o) => optionHtml(o, room.settings[o.key], host)).join('');
 
   let actions = '';
@@ -604,7 +609,7 @@ function renderLobby(v, P) {
     <div><button class="btn back-btn" data-do="room-home">${icon('back')}Room</button></div>
     <h1 class="page-title">Choose a game</h1>
     <p class="muted page-note">${n} in the room. Dimmed games need a different number of players; you can still add bots once you're in.</p>
-    <div class="game-grid">${games.map((g) => gameCard(g, { note: fitNote(g), unfit: !fits(g) })).join('')}</div>
+    <div class="game-sections">${gameSections((g) => ({ note: fitNote(g), unfit: !fits(g) }))}</div>
   </div>`;
     } else {
       // The room itself: code and QR first, then who's here.

@@ -17,6 +17,7 @@ import { tableCues, phoneCues, mustAct } from './cues.js';
 
 export default {
   id: 'scopa',
+  kind: 'cards',
   name: 'Scopa',
   blurb: 'Capture cards that add up. Sweep the table.',
   players: { min: MIN_PLAYERS, max: MAX_PLAYERS, best: '2–4' },

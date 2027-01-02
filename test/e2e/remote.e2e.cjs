@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:4173/';
 const OUT = process.env.SHOTS || '';
 const UA = 'Mozilla/5.0 (Linux; Android 9; AFTKA Build/PS7633) AppleWebKit/537.36 (KHTML, like Gecko) Silk/120.4.1 like Chrome/120.0.6099.230 Safari/537.36';
-const GAMES = process.argv.slice(2).length ? process.argv.slice(2) : ['durak', 'bigtwo', 'scopa', 'scala40', 'mahjong', 'tessera', 'kozel', 'whiskers', 'beadlock'];
+const GAMES = process.argv.slice(2).length ? process.argv.slice(2) : ['durak', 'bigtwo', 'threerows', 'scopa', 'scala40', 'mahjong', 'tessera', 'kozel', 'whiskers', 'beadlock'];
 const PLAY_MS = Number(process.env.PLAY_MS || 25000);
 const assert = (ok, msg) => { if (!ok) throw new Error(msg); };
 
@@ -191,6 +191,19 @@ const NEXT = {
     if (!window.__gn.view.mine.legal.myTurn) return null;
     if (/Nothing in your hand/.test(q('.info').textContent)) return '.actions [data-do="pass"]';
     return '[data-r="hint"]';
+  },
+  // Two cards into the back row by hand, one taken back, then Suggest and lock in.
+  threerows: () => {
+    const q = (s) => document.querySelector(s);
+    const v = window.__gn.view.mine;
+    if (v.phase !== 'arrange' || v.set) return null;
+    if (window.__hand !== v.handNo) { window.__hand = v.handNo; window.__k = 0; }
+    const k = ++window.__k;
+    if (k < 3) return '.tr-phone .hand .card:not(.sel)';
+    if (k === 3) return '.tr-lbl[data-row="back"]';
+    if (k === 4) return '.tr-row .card';
+    if (k === 5) return '.actions [data-do="take"]';
+    return q('.tr-phone .actions [data-do="set"]:not(:disabled)') ? '.actions [data-do="set"]' : '[data-r="suggest"]';
   },
   scopa: () => {
     const q = (s) => document.querySelector(s);

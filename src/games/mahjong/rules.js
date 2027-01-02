@@ -24,6 +24,7 @@ const CLAIMS = ['win', 'pung', 'kong', 'chow'];
 
 export default {
   id: 'mahjong',
+  kind: 'tiles',
   name: 'Mahjong',
   native: '麻雀',
   blurb: 'Hong Kong style, four players, faan scoring.',

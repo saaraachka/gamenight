@@ -5,6 +5,7 @@ import { tableCues, phoneCues, mustAct } from './cues.js';
 
 export default {
   id: 'hairball',
+  kind: 'party',
   name: 'Hairball',
   blurb: 'Two people, one silly question. Cough up the funniest answer and let the room vote.',
   players: { min: MIN_PLAYERS, max: MAX_PLAYERS, best: '4–12', bots: false },
