@@ -134,7 +134,25 @@ const threerows = () => {
   return line(34, 3, ['spade', 'heart', 'spade'], '#FFFDF855') + line(100, 5, ['club', 'heart', 'spade', 'heart', 'club'], '#FFFDF899') + line(166, 5, ['heart', 'heart', 'heart', 'heart', 'heart'], YELLOW);
 };
 
-const ART = { threerows, durak, bigtwo, scopa, scala40, mahjong, tessera, kozel, whiskers, beadlock, talltails, hairball, aux };
+const tile = (x, y, rot, l, s = 56, fill = CREAM) => place(x, y, rot, slab(s, s, s * 0.2, fill) + text(l, 0, s * 0.25, s * 0.7, INK));
+
+// Two words crossing, one letter worth ten, on a patchwork of squares.
+const crosspatch = () => {
+  const sq = [['#F8C4CC', 0, 0], ['#BBDCF5', 2, 0], ['#8FCDB0', 0, 2], ['#F2A05C', 2, 2]];
+  return sq.map(([f, x, y]) => `<rect x="${10 + x * 60}" y="${7 + y * 60}" width="60" height="60" rx="9" fill="${f}" stroke="${INK}" stroke-width="5"/>`).join('')
+    + tile(100, 37, 0, 'J') + tile(100, 97, 0, 'A', 56, YELLOW) + tile(100, 157, 0, 'B') + tile(40, 97, 0, 'C') + tile(160, 97, 0, 'T');
+};
+
+// A heap of tiles with one tumbling in.
+const litter = () => tile(40, 150, -14, 'R', 60) + tile(160, 152, 12, 'E', 60) + tile(70, 100, 9, 'T', 60) + tile(132, 104, -10, 'S', 60) + tile(100, 158, 3, 'L', 62, YELLOW) + tile(112, 38, 22, 'P', 60)
+  + `<path d="M58 22q-14 16-8 36M166 30q10 14 4 32" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`;
+
+// The same letters twice: CAT, then ACT.
+const anagrams = () => tile(40, 50, -5, 'C') + tile(100, 46, 3, 'A') + tile(160, 50, 6, 'T')
+  + `<g fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M44 88c4 22 50 12 54 32M96 86c-4 20-50 14-54 34M160 90v30"/></g>`
+  + tile(40, 154, 0, 'A', 56, YELLOW) + tile(100, 154, 0, 'C', 56, YELLOW) + tile(160, 154, 0, 'T', 56, YELLOW);
+
+const ART = { crosspatch, litter, anagrams, threerows, durak, bigtwo, scopa, scala40, mahjong, tessera, kozel, whiskers, beadlock, talltails, hairball, aux };
 export const hasArt = (gameId) => Object.hasOwn(ART, gameId);
 
 /** A game's picture as inline SVG (decorative: the game's name is always beside it). */

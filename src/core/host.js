@@ -63,6 +63,11 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
   }
   R.keys[me.dev] = keys.publicJwk;
   if (!R.settings[R.gameId]) R.settings[R.gameId] = defaultSettings(plugin());
+  // Some games have something to load first (the word games' dictionary). A game
+  // that's already running can't carry on without it; otherwise get a head start.
+  const warmUp = () => Promise.resolve(plugin().prepare?.()).catch((e) => console.warn('could not prepare the game', e));
+  if (R.phase === 'playing') await warmUp();
+  else if (R.chosen) warmUp();
 
   function newRoom() {
     const g = registry.get(gameId) ? gameId : registry.list()[0].id;
@@ -494,17 +499,26 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
 
   let botTimer = null;
   let botSeq = -1;
+  let botKey = null; // the turn a bot is thinking about, in games that name it (botKey)
   function scheduleBots() {
     if (R.phase !== 'playing' || !R.gs) return;
     const P = plugin();
     const p = P.pending(R.gs);
     const bot = p?.actors.find(isBotPid);
     if (!bot || !P.bot || botSeq === R.seq) return;
+    // When everyone plays at once, other people's moves mustn't keep starting
+    // the bots over: while the key stays the same, the one thinking carries on.
+    const key = P.botKey ? P.botKey(R.gs) : null;
+    if (key != null && key === botKey) return;
+    botKey = key;
     botSeq = R.seq;
     timers.clearTimeout(botTimer);
     const delay = (P.botDelay ? P.botDelay(R.gs, p) : 2000) * speed + rng() * 900 * speed;
     botTimer = timers.setTimeout(() => {
-      if (R.seq !== botSeq || R.phase !== 'playing') return;
+      if (key != null) {
+        botKey = null;
+        if (plugin() !== P || R.phase !== 'playing' || P.botKey(R.gs) !== key || !isBotPid(bot)) return scheduleBots();
+      } else if (R.seq !== botSeq || R.phase !== 'playing') return;
       const seq = R.seq;
       const apply = (a) => {
         // An async bot (Tessera thinks in a Web Worker) may answer after the game moved on.
@@ -582,6 +596,7 @@ export async function createHost({ code, token, registry, net, store, me, keys, 
       R.gs = null; // each game keeps its own scores; tonight's points carry on
       if (noBots()) R.players = R.players.filter((p) => !p.bot);
       R.settings[id] ||= defaultSettings(plugin());
+      warmUp();
       commit();
     },
     /** Back from a game's page to the room's game list (lobby only). */

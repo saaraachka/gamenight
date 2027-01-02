@@ -88,7 +88,7 @@ const assert = (ok, msg) => { if (!ok) throw new Error(msg); };
   await phones[1].waitForSelector('#lobby .standings');
   if (OUT) await phones[1].screenshot({ path: `${OUT}hb${N}-phone-room.png`, fullPage: true });
   await host.evaluate(() => window.__gn.session?.setGame?.('hairball'));
-  if (!(await host.locator('[data-do="start"]').count())) { await host.click('[data-do="choose"]').catch(() => {}); await host.click('.game-card[data-game="hairball"]'); }
+  if (!(await host.locator('[data-do="start"]').count())) { await host.click('[data-do="choose"]').catch(() => {}); await host.click('[data-kind="party"]'); await host.click('.game-card[data-game="hairball"]'); }
   await host.click('[data-do="start"]:not(:disabled)');
   await phones[1].waitForFunction(() => window.__gn.view.mine.phase === 'write');
   assert(!errors.length, errors.join(' | '));

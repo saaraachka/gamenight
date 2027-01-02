@@ -4,6 +4,11 @@ Newest first. Each entry is one commit or a small group of them.
 
 ## Unreleased
 
+- Three word games. **Anagrams** (1–16): the same letters for everyone and a minute to find words in them. **Letter Litter** (1–8): everyone races to build their own crossword, and finishing makes the whole table draw. **Crosspatch** (2–4): take turns on one crossword with bonus squares. All with bots, a TV view and rules on the phone.
+- Placing tiles by tapping, two ways: a tile and then a square, or a square and then letters in a row. Tap a tile on the grid to move it, swap it or take it back.
+- A shared dictionary of about 168,000 words, loaded only when a word game is picked.
+- The game list is in tabs (Cards, Tiles, Words, Party, Puzzles) instead of one long page, alone and in a room. Swipe sideways to change tab; it remembers the last one.
+- Host: games can name something to load first (`prepare`), and bots in games where everyone plays at once aren't restarted by other people's moves (`botKey`).
 - Three Rows (Chinese poker, 十三水) for 2–4: split 13 cards into a front of 3 and a middle and back of 5, each at least as strong as the one before, then every row is compared with everyone else's. 1 point a row, 3 extra for winning all three against someone. Everyone arranges at once, so there's no waiting for turns. Lobby: 1 / 3 / 5 / 10 hands, bonuses for rare rows (off by default) and a timer (off by default).
 - Three Rows phone and TV: tap cards, then tap a row; tap two cards to swap them; Suggest lays out a good split you can change; an order that isn't allowed is explained when you try to lock in. The rows turn over one at a time on the TV and on the phones together.
 - The game list has sections: Cards, Tiles, Party games and Puzzles, alone and in a room. A plugin says where it goes with `kind`; the sections are in `core/registry.js`.

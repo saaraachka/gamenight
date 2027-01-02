@@ -17,9 +17,12 @@ import beadlock from '../src/games/beadlock/rules.js';
 import talltails from '../src/games/talltails/rules.js';
 import hairball from '../src/games/hairball/rules.js';
 import aux from '../src/games/aux/rules.js';
+import crosspatch from '../src/games/crosspatch/rules.js';
+import litter from '../src/games/litter/rules.js';
+import anagrams from '../src/games/anagrams/rules.js';
 
 // The pure side of every game (the views need a browser).
-export const registry = makeRegistry([durak, bigtwo, threerows, scopa, scala40, mahjong, tessera, kozel, whiskers, beadlock, talltails, hairball, aux]);
+export const registry = makeRegistry([durak, bigtwo, threerows, scopa, scala40, mahjong, tessera, kozel, whiskers, beadlock, talltails, hairball, aux, crosspatch, litter, anagrams]);
 
 export function memBacking() {
   const m = new Map();

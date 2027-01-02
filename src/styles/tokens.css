@@ -51,6 +51,10 @@
   --aux: #93B5F7;            /* cornflower */
   --threerows: #7CCAD0;      /* teal */
 
+  --crosspatch: #B4C7A0;    /* sage */
+  --litter: #F2C879;        /* sand */
+  --anagrams: #C7A9F0;      /* lilac */
+
   --g: var(--yellow);
 
   /* Card suits (unchanged: these carry meaning). */
@@ -131,6 +135,9 @@
 [data-game="hairball"] { --g: var(--hairball); }
 [data-game="aux"] { --g: var(--aux); }
 [data-game="threerows"] { --g: var(--threerows); }
+[data-game="crosspatch"] { --g: var(--crosspatch); }
+[data-game="litter"] { --g: var(--litter); }
+[data-game="anagrams"] { --g: var(--anagrams); }
 /* The derived shades are re-evaluated where --g changes. */
 [data-game] {
   --felt: color-mix(in srgb, var(--g) 26%, #F3EDE3);

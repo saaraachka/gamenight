@@ -14,8 +14,11 @@ import beadlock from './beadlock/index.js';
 import talltails from './talltails/index.js';
 import hairball from './hairball/index.js';
 import aux from './aux/index.js';
+import crosspatch from './crosspatch/index.js';
+import litter from './litter/index.js';
+import anagrams from './anagrams/index.js';
 
-export const registry = makeRegistry([durak, kozel, bigtwo, threerows, scopa, scala40, mahjong, tessera, whiskers, beadlock, talltails, hairball, aux]);
+export const registry = makeRegistry([durak, kozel, bigtwo, threerows, scopa, scala40, mahjong, tessera, whiskers, beadlock, talltails, hairball, aux, crosspatch, litter, anagrams]);
 
 /** Shown on the home screen, greyed out, until they're ported. */
 export const COMING_SOON = [];

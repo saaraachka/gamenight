@@ -56,7 +56,7 @@ export function reactionsFor(prev, next) {
     case 'draw':
       return [{ pid, mood: (e.count || e.n || 1) > 2 ? 'disappointed' : 'curious' }];
     default: {
-      const big = e.scopa || BIG_KINDS.has(e.kind) || e.type === 'meow';
+      const big = e.scopa || e.big || BIG_KINDS.has(e.kind) || e.type === 'meow';
       if (big) return [{ pid, mood: 'smug' }, ...others('shocked')];
       if (e.left === 1) return [{ pid, mood: 'smug' }, ...others('side-eye')];
       return [{ pid, mood: 'curious' }];

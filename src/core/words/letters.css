@@ -1,0 +1,20 @@
+/* Letter tiles, shared by the word games. Everything scales from --tw. */
+.ltile {
+  --tw: 44px;
+  position: relative; flex: none; display: inline-grid; place-items: center;
+  width: var(--tw); height: var(--tw); padding: 0;
+  border: clamp(1.5px, calc(var(--tw) * 0.045), 2.5px) solid var(--ink);
+  border-radius: calc(var(--tw) * 0.18);
+  background: #FFFDF8; color: var(--ink);
+  box-shadow: 0 clamp(1.5px, calc(var(--tw) * 0.08), 4px) 0 var(--ink);
+  font-family: var(--font-display); font-weight: 900; font-size: calc(var(--tw) * 0.56); line-height: 1;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+}
+.ltile i { position: absolute; right: 9%; bottom: 7%; font-style: normal; font-weight: 800; font-size: calc(var(--tw) * 0.24); line-height: 1; }
+.ltile.blank { color: #6A4BC4; }
+.ltile.sel { box-shadow: 0 0 0 3px var(--info), 0 5px 0 var(--ink); transform: translateY(-4px); z-index: 3; }
+.ltile.mini { --tw: 24px; }
+.lrow { display: inline-flex; gap: 3px; vertical-align: middle; }
+@keyframes ltile-in { from { transform: scale(1.25); opacity: 0.3; } }
+.ltile.fresh { animation: ltile-in 0.22s var(--ease); }

@@ -22,12 +22,10 @@ const assert = (ok, msg) => { if (!ok) throw new Error(msg); };
   const shot = (p, n) => OUT && p.screenshot({ path: `${OUT}tr-${n}.png` });
   const code = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)]).join('');
 
-  // The game list: sections, each with its games.
+  // The game list (words.e2e.cjs checks the tabs).
   const hub = await open('?net=local&slot=hub');
   await hub.click('#soloBtn');
-  const sections = await hub.$$eval('#hubGrid .game-section', (l) => l.map((s) => `${s.querySelector('h2').textContent}: ${s.querySelectorAll('.game-card').length}`));
-  console.log('sections:', sections.join(', '));
-  assert(sections.length === 4, 'four sections');
+  assert(await hub.$('#hubGrid .game-card[data-game="threerows"]'), 'under Cards, the first tab');
   if (OUT) await hub.screenshot({ path: `${OUT}tr-hub.png` });
   if (OUT) { await hub.setViewportSize({ width: 390, height: 2000 }); await shot(hub, 'hub-all'); }
   await hub.close();

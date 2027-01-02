@@ -105,6 +105,7 @@ const assert = (ok, msg) => { if (!ok) throw new Error(msg); };
   await solo.goto(BASE + '?net=local');
   await solo.fill('#nameInput', 'Sarah');
   await solo.click('#soloBtn');
+  await solo.click('[data-kind="puzzles"]');
   await solo.click('.game-card[data-game="beadlock"]');
   await solo.waitForSelector('[data-do="start"]');
   assert(await solo.locator('[data-do="bot"]').count() === 0, 'no Bot button alone');

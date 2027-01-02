@@ -233,7 +233,11 @@ function setupHome() {
     createRoom(); // straight into a new room; games are picked inside it
   });
   $('hubBack').addEventListener('click', () => { setUrl({}); showHome(); });
+  swipeKinds($('hub'));
+  swipeKinds($('lobby'), () => !!$('lobby').querySelector('.kind-tabs'));
   $('hubGrid').addEventListener('click', (e) => {
+    const tab = e.target.closest('[data-kind]');
+    if (tab) return openKind(tab.dataset.kind);
     const t = e.target.closest('[data-game]');
     if (!t) return;
     if (hubMode === 'solo') return createSolo(t.dataset.game);
@@ -287,11 +291,36 @@ function gameCard(g, { note = '', unfit = false, count = playerCount(g) } = {}) 
     </button>`;
 }
 
-/** Every game, in sections by type. `opts(g)` adjusts a card. */
-const gameSections = (opts = () => ({})) => registry.sections().map((s) => `<section class="game-section" aria-labelledby="kind-${s.kind}">
-    <h2 id="kind-${s.kind}" class="kind-title">${escapeHtml(s.label)}</h2>
-    <div class="game-grid">${s.games.map((g) => gameCard(g, opts(g))).join('')}</div>
-  </section>`).join('');
+/** Every game, one tab per type. `opts(g)` adjusts a card. */
+let kind = store.get('kind') || '';
+function gameTabs(opts = () => ({})) {
+  const all = registry.sections();
+  const open = all.find((s) => s.kind === kind) || all[0];
+  return `<div class="kind-tabs" role="tablist" aria-label="Types of games">${all.map((s) => `<button type="button" role="tab" id="tab-${s.kind}" data-kind="${s.kind}" aria-selected="${s === open}" aria-controls="kindPanel">${escapeHtml(s.label)}</button>`).join('')}</div>
+  <div id="kindPanel" class="kind-panel" role="tabpanel" aria-labelledby="tab-${open.kind}"><div class="game-grid">${open.games.map((g) => gameCard(g, opts(g))).join('')}</div></div>`;
+}
+function openKind(k) {
+  if (!registry.sections().some((s) => s.kind === k)) return;
+  kind = k;
+  store.set('kind', k);
+  if (!$('hub').hidden) setHtml($('hubGrid'), gameTabs());
+  else if (V?.room) renderLobby(V, registry.get(V.room.gameId));
+}
+/** A sideways swipe anywhere on the list goes to the next tab. */
+function swipeKinds(el, listening = () => true) {
+  let from = null;
+  el.addEventListener('touchstart', (e) => { from = e.touches.length === 1 && listening() ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+  el.addEventListener('touchend', (e) => {
+    if (!from) return;
+    const dx = e.changedTouches[0].clientX - from[0];
+    const dy = e.changedTouches[0].clientY - from[1];
+    from = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+    const all = registry.sections().map((s) => s.kind);
+    const next = all[Math.max(0, all.indexOf(kind)) + (dx < 0 ? 1 : -1)];
+    if (next) openKind(next);
+  });
+}
 
 /** The game hub, for a solo game or for opening a room. */
 function showHub(mode) {
@@ -301,7 +330,7 @@ function showHub(mode) {
   $('hubNote').textContent = mode === 'solo'
     ? 'Pick a game. Bots fill the seats where a game needs them; you can add more before you start.'
     : 'Pick a game to open the room with. Once everyone\'s in, you can switch to any game that fits the group.';
-  $('hubGrid').innerHTML = gameSections();
+  setHtml($('hubGrid'), gameTabs());
   $('hub').querySelector('.home-scroll').scrollTop = 0;
   show('hub');
 }
@@ -609,7 +638,7 @@ function renderLobby(v, P) {
     <div><button class="btn back-btn" data-do="room-home">${icon('back')}Room</button></div>
     <h1 class="page-title">Choose a game</h1>
     <p class="muted page-note">${n} in the room. Dimmed games need a different number of players; you can still add bots once you're in.</p>
-    <div class="game-sections">${gameSections((g) => ({ note: fitNote(g), unfit: !fits(g) }))}</div>
+    <div class="game-sections">${gameTabs((g) => ({ note: fitNote(g), unfit: !fits(g) }))}</div>
   </div>`;
     } else {
       // The room itself: code and QR first, then who's here.
@@ -670,6 +699,7 @@ $('lobby').addEventListener('click', (e) => {
   if (!b || !V) return;
   const P = registry.get(V.room.gameId);
   if (b.dataset.kick) return session.removePlayer?.(b.dataset.kick);
+  if (b.dataset.kind) return openKind(b.dataset.kind);
   if (b.dataset.game) {
     session.setGame?.(b.dataset.game);
     return $('lobby').scrollTo?.(0, 0);
@@ -688,6 +718,20 @@ $('lobby').addEventListener('click', (e) => {
     case 'unchoose': roomPage = 'pick'; return session.unchooseGame?.();
     case 'start': {
       unlockAudio();
+      if (P.ready && !P.ready()) { // still loading (the word games' dictionary)
+        const s = session;
+        b.disabled = true;
+        b.textContent = 'Loading words…';
+        return P.prepare().then(() => {
+          if (session !== s || V?.room?.phase !== 'lobby') return;
+          const err = session.start();
+          if (err) toast(err, 'bad');
+        }, () => {
+          toast('Couldn’t load the word list. Check your connection and try again.', 'bad');
+          $('lobby')._html = null;
+          if (V?.room?.phase === 'lobby') renderLobby(V, registry.get(V.room.gameId));
+        });
+      }
       const err = session.start();
       if (err) toast(err, 'bad');
       return;

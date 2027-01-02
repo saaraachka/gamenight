@@ -43,6 +43,9 @@ Every game is the same kind of static site, written by the same hand, and they s
 | **Beadlock** (new, no original repo) | 1–8, no bots | Challenge / free play, five challenge sets, race ends, hints, timer | plugin methods in `engine.js` | A puzzle, not a turn game: `pending` is everyone still working. The phone owns its board and sends a copy after each change; the host checks it. Public view has bead counts only until the race is over. |
 | **Kozel** (new, no original repo) | 2–4 | Goat at 51/101/151, 0-0 alone = 25, timer | standard + `nextRound` | Dominoes, the Draw game. Snake layout (`layout.js`), fish and goat moments, scores kept per side for a later 2v2 mode. Walnut felt. |
 | **Three Rows** (new, no original repo) | 2–4 | Hands 1/3/5/10, bonuses, timer | `startGame, act, next, timeout` | Chinese poker. Everyone arranges at once; rows are revealed one at a time. Teal. |
+| **Crosspatch** (new, no original repo) | 2–4 | Bots easy/sharp, timer | `startGame, act, timeout` | Crossword board game (§8). Turns. Board zooms while you place. Sage. |
+| **Letter Litter** (new, no original repo) | 1–8 | Starting tiles, tiles to draw, bot pace, time limit | `startGame, act, timeout` | Crossword race (§8). The phone owns its grid and sends a copy. Sand. |
+| **Anagrams** (new, no original repo) | 1–16 | 6/7 letters, time, rounds | `startGame, act, next, timeout, join` | Words are checked on the phone and again by the host. Lilac. |
 
 ## 2. Architecture
 
@@ -168,6 +171,11 @@ export default {
                                                          // a discard) doesn't restart as each of them answers
   setLive?(state, key, value) → state                    // options marked live: true (e.g. timer mid-game)
 
+  botKey?(state) → string | null                         // for games where everyone plays at once: while this stays the
+                                                         // same, other people's moves don't restart a thinking bot
+  prepare?() → Promise, ready?() → boolean               // something to load before a game can start (the word games'
+                                                         // dictionary); the shell waits for it when you press Start
+
   // views (pure)
   publicView(state) → object                             // TV + everyone; never hands
   privateView(state, pid) → object                       // that player's hand + legal moves (sealed to their phone)
@@ -230,3 +238,13 @@ Traditional games keep their names; their cards and tiles are CSS/SVG drawn and 
 ## 7. Naming: Whiskers
 
 The UNO family of games (match colour or symbol, skip, reverse, +2, wild, wild +4, call out at one card) is played here as **Whiskers**, for the same reason Tile Rummy became Tessera: the rules are fair game, but UNO's name, its red/yellow/green/blue cards and the tilted white oval belong to a branded product. Whiskers has its own vocabulary (nap, zoomies, swipe, calico, "Meow!") and its own cards: four non-traditional colours (orange, teal, violet, pink) each with an emblem (paw, fish, yarn ball, mouse), a cream border round a coloured face with a cat-head silhouette behind the number, dark calicos with a patchwork cat in all four colours, and a plum back with a ring of paw prints round a cat's eye.
+
+## 8. The word games
+
+They share `src/core/words/`: the dictionary (`data.js`, built by `scripts/make-words.mjs` from ENABLE, which is public domain, plus a few dozen modern words, with slurs left out; about 39,000 words are marked common, from SCOWL), crossword grids, the bots' move finder, the letter tile, and `placer.js`, the two ways of putting tiles down by tapping. The dictionary is its own chunk (about 245 KB over the network) and loads when a word game is picked. Bots and "nobody saw" lists only use common words.
+
+Names, for the same reason as Tessera and Whiskers: the rules are fair game, the brands aren't.
+
+- **Crosspatch** is the Scrabble kind of game: one shared crossword, seven tiles, bonus squares. Its bonus layout, letter counts and points are its own.
+- **Letter Litter** is the Bananagrams kind: everyone races to build their own crossword. Its letter mix and words (draw, swap, finish) are its own.
+- **Anagrams** is a plain English word and keeps its name.

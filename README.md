@@ -79,6 +79,14 @@ Chinese poker for 2–4, one deck, 13 cards each, every player for themselves.
 - **Timer** (off by default). Runs out: the bot's split is used for anyone not locked in.
 - **Bot.** Tries every legal split and adds up each row's chance of winning (`ladder.js`, measured from its own hands).
 
+## The word games: rules as implemented
+
+One dictionary for all three (see PLAN.md, §8).
+
+- **Crosspatch**, 2–4. Seven tiles each from a bag of 100 (two blanks). First word through the middle, then every word joins the board; all new words have to be in the list, and a wrong one is refused, not punished. Letter and word bonuses count once. All seven tiles: 50 more. Swap (with 7 or more in the bag) or pass instead. Ends when someone is out with the bag empty, or after two rounds of nothing but swaps and passes; leftovers come off your score and go to whoever went out. Timer runs out: you pass.
+- **Letter Litter**, 1–8. 11 / 15 / 21 tiles each and a pile of 5–25 more per player. Build your own crossword; when every tile is in it and every word is real, everyone draws one. Swap one tile for three any time. When the pile can't go round, the first to finish wins. Time limit (off by default): fewest loose tiles wins.
+- **Anagrams**, 1–16. 6 or 7 letters, 30 s to 2 min, 1 / 3 / 5 rounds. Words of three letters or more: 100, 300, 700, 1,500, 2,500. The same word counts for everyone who finds it. People can join in the middle.
+
 ## Deployment
 
 `.github/workflows/deploy.yml` tests, builds and publishes to GitHub Pages on every push to `main` or the working branch. Pages must be set to "GitHub Actions" as its source.

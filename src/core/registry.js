@@ -1,7 +1,7 @@
 // A list of game plugins with lookup by id, and the sections they're shown in.
 
 /** The game list's sections, in order. Every plugin names one as its `kind`. */
-export const KINDS = [['cards', 'Cards'], ['tiles', 'Tiles'], ['party', 'Party games'], ['puzzles', 'Puzzles']];
+export const KINDS = [['cards', 'Cards'], ['tiles', 'Tiles'], ['words', 'Words'], ['party', 'Party'], ['puzzles', 'Puzzles']];
 
 export function makeRegistry(games) {
   const byId = new Map(games.map((g) => [g.id, g]));

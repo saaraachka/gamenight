@@ -61,6 +61,15 @@ async function open(browser, path, errors) {
 }
 const shot = (page, name) => OUT && page.screenshot({ path: `${OUT}remote-${name}.png` });
 
+/** Show a game's tab on the game list, with the remote. */
+async function tab(page, game) {
+  for (const k of await page.$$eval('.screen:not([hidden]) [data-kind]', (l) => l.map((b) => b.dataset.kind))) {
+    if (await page.$(`.screen:not([hidden]) .game-card[data-game="${game}"]`)) return;
+    await ok(page, `.screen:not([hidden]) [data-kind="${k}"]`);
+    await settle(page);
+  }
+}
+
 async function shell(browser, errors) {
   const page = await open(browser, '?net=local', errors);
   await page.waitForSelector('#home:not([hidden])');
@@ -99,6 +108,7 @@ async function shell(browser, errors) {
   await ok(page, '#soloBtn');
   assert(await page.isVisible('#hub'), 'hub opens');
   await shot(page, 'hub');
+  await tab(page, 'whiskers');
   await go(page, '.game-card[data-game="whiskers"]');
   await page.goBack().catch(() => {});
   await settle(page);
@@ -125,6 +135,7 @@ async function shell(browser, errors) {
   assert(await page.evaluate(() => document.getElementById('howBody').scrollTop) > 100, 'Down scrolls the rules');
   await ok(page, '#howClose');
   await ok(page, '[data-do="choose"]');
+  await tab(page, 'whiskers');
   await ok(page, '.game-card[data-game="whiskers"]');
   await page.waitForSelector('[data-do="start"]');
   await ok(page, '[data-do="bot"]');
@@ -322,6 +333,7 @@ async function play(browser, game, errors) {
   const page = await open(browser, '?net=local&botspeed=0.05', errors);
   await page.waitForSelector('#home:not([hidden])');
   await ok(page, '#soloBtn');
+  await tab(page, game);
   await ok(page, `.game-card[data-game="${game}"]`);
   await page.waitForSelector('[data-do="start"]:not(:disabled)');
   await settle(page);

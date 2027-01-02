@@ -237,8 +237,25 @@ input:focus { box-shadow: 0 0 0 4px var(--yellow); }
 .tag.soft { border-color: transparent; background: var(--wash); }
 .lobby-blurb { margin: 0; font-size: var(--fs-body); line-height: 1.5; color: var(--ink-2); }
 
-.game-sections { display: grid; gap: var(--section); }
-.kind-title { margin: 0 0 var(--s3); font-size: var(--fs-title); font-weight: 900; }
+.game-sections { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--section); }
+/* Types of games: a row of tabs that stays put while the games scroll. */
+.game-sections:has(.kind-tabs) { gap: var(--s4); }
+.kind-tabs {
+  position: sticky; top: 0; z-index: 4;
+  display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none;
+  margin: 0 calc(var(--margin) * -1); padding: 0 calc(var(--margin) - 8px);
+  background: var(--paper); border-bottom: 2px solid var(--line);
+}
+.kind-tabs::-webkit-scrollbar { display: none; }
+.kind-tabs button {
+  position: relative; flex: 1 0 auto; min-height: 48px; padding: 0 7px;
+  font-family: var(--font-display); font-size: 16px; font-weight: 800; color: var(--ink-2); white-space: nowrap;
+  transition: color var(--t-ui);
+}
+.kind-tabs button::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: -2px; height: 5px; border-radius: 4px 4px 0 0; background: var(--ink); transform: scaleX(0); transition: transform var(--t-ui) var(--ease); }
+.kind-tabs button[aria-selected="true"] { color: var(--ink); }
+.kind-tabs button[aria-selected="true"]::after { transform: none; }
+.kind-panel .game-grid { animation: rise var(--t-react) var(--ease); }
 .game-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
 @media (min-width: 640px) { .game-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); } }
 @media (min-width: 980px) { .game-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
